@@ -43,7 +43,6 @@ export interface InjectedProduct {
   style?: string | null
   tag?: string | null
   blurb?: string | null
-  hover?: string | null
 }
 
 interface MJWindow {
@@ -145,7 +144,6 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
       available: sellable.length > 0,
       max: first?.max,
       tag: p.tag === 'New' || p.tag === 'Bestseller' ? p.tag : undefined,
-      hover: p.hover || undefined,
       images: p.images ?? [],
       video: pickVideo(p),
       blurb: p.blurb || undefined,

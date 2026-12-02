@@ -20,7 +20,7 @@ Standard Shopify fields: title, price, inventory, options (e.g. Size), photos an
 
 Optional metafields in the `spec` namespace: `type`, `shape`, `metal`, `purity`, `stone`,
 `stone_detail`, `carat`, `gold_weight` (metal weight in grams), `style`, `tag`, `blurb`,
-`hover`, `video_url`. `shape` and `metal` may list more than one value, separated by commas
+`video_url`. `shape` and `metal` may list more than one value, separated by commas
 (e.g. `Yellow Gold, White Gold`). Anything left blank is simply not shown.
 
 A piece shows "Price on request" and cannot be added to the bag until it has both a price

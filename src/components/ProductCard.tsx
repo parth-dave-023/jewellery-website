@@ -22,7 +22,6 @@ export default function ProductCard({ product }: { product: Product }) {
   const base = cardImageFor(product)
   const alt = hoverImageFor(product)
   const spec = specLine(product)
-  const caption = [product.type, product.shapes[0]].filter(Boolean).join(' · ').toUpperCase()
   const openQuick = () => dispatch({ type: 'openQuick', id: product.id })
 
   return (
@@ -63,7 +62,12 @@ export default function ProductCard({ product }: { product: Product }) {
             className={`card-hover-img ${hovered ? 'show zoomed' : ''}`}
           />
         )}
-        {product.video && <span className="card-video-tag" aria-hidden>▶ VIDEO</span>}
+        {product.video && (
+          <span className="card-video-tag" aria-hidden>
+            <svg width="8" height="9" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
+            VIDEO
+          </span>
+        )}
         {product.tag && (
           <span className={`card-tag ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>
         )}
@@ -77,12 +81,6 @@ export default function ProductCard({ product }: { product: Product }) {
         >
           <HeartIcon size={15} filled={wished} />
         </button>
-        {!product.video && (
-          <>
-            {caption && <span className={`card-cap mono ${hovered ? 'hide' : ''}`}>{caption}</span>}
-            {product.hover && <span className={`card-cap mono alt ${hovered ? '' : 'hide'}`}>{product.hover}</span>}
-          </>
-        )}
         <span className="card-sheen" aria-hidden data-on={hovered} />
         <span className={`card-quick ${hovered ? 'show' : ''}`}>Quick view</span>
       </div>

@@ -79,7 +79,7 @@ export function NewArrivals() {
     <section id="new" className="newin" aria-labelledby="newin-title">
       {feature && (
         <figure className="newin-film">
-          <LoopVideo product={feature} />
+          <LoopVideo product={feature} togglePlacement="top" />
           <figcaption>
             <span className="mono">ON FILM</span>
             <button className="newin-film-link" onClick={() => dispatch({ type: 'openQuick', id: feature.id })}>
@@ -169,9 +169,10 @@ export function InMotion() {
       <div className="films-row">
         {IN_MOTION.map((p) => (
           <figure key={p.id} className="film">
-            <button className="film-frame" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${p.name}`}>
+            <div className="film-frame">
               <LoopVideo product={p} />
-            </button>
+              <button className="film-open" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${p.name}`} />
+            </div>
             <figcaption>
               <span className="film-name">{p.name}</span>
               <span className="film-spec">{specLine(p)}</span>

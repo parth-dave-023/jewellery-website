@@ -95,7 +95,11 @@ export default function QuickView() {
                       aria-label={vid ? 'Play product video' : `View angle ${i + 1}`}
                     >
                       {thumb && <img src={sized(thumb, 200)} alt="" />}
-                      {vid && <span className="qv-thumb-play" aria-hidden>▶</span>}
+                      {vid && (
+                        <span className="qv-thumb-play" aria-hidden>
+                          <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
+                        </span>
+                      )}
                     </button>
                   )
                 })}

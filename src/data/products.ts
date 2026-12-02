@@ -55,7 +55,6 @@ export interface Product {
   /** Units in stock of the default option, when Shopify tracks stock for it. */
   max?: number
   tag?: 'New' | 'Bestseller'
-  hover?: string
   /** Studio photography (square). The first image is the card/hero shot. */
   images: string[]
   video?: ProductVideo
