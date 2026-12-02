@@ -3,15 +3,15 @@ import { previewProducts } from './previewCatalog'
 
 export type ProductType = 'Rings' | 'Necklaces' | 'Earrings' | 'Bracelets' | 'Pendants'
 export type Shape =
-  | 'Round' | 'Oval' | 'Emerald' | 'Princess' | 'Pear'
-  | 'Marquise' | 'Cushion' | 'Asscher' | 'Radiant'
+  | 'Round' | 'Oval' | 'Emerald' | 'Princess' | 'Pear' | 'Marquise'
+  | 'Cushion' | 'Asscher' | 'Radiant' | 'Hexagon' | 'Baguette' | 'Heart'
 export type Metal = 'Yellow Gold' | 'White Gold' | 'Rose Gold' | 'Platinum' | 'Silver'
 export type Style =
-  | 'Solitaire' | 'Halo' | 'Pave' | 'Three-Stone'
-  | 'Eternity' | 'Minimalist' | 'Statement' | 'Cluster'
-export type CaratBucket = 'under05' | '05to1' | '1to2' | '2plus'
+  | 'Tennis' | 'Statement' | 'Halo' | 'Pave' | 'Solitaire'
+  | 'Eternity' | 'Bangle' | 'Minimalist' | 'Three-Stone' | 'Cluster'
+export type CaratBucket = 'under2' | '2to10' | '10to20' | '20plus'
 
-/** One purchasable option of a piece (e.g. a hoop diameter). */
+/** One purchasable option of a piece (e.g. a hoop diameter or a metal). */
 export interface Variant {
   /** Shopify variant id. */
   id: number
@@ -33,9 +33,20 @@ export interface Product {
   /* Facts about the piece. Each one is optional: whatever isn't filled in on
      the Shopify product is left off the page rather than guessed. */
   type?: ProductType
-  shape?: Shape
-  metal?: Metal
+  /** Every stone shape in the piece, main one first. */
+  shapes: Shape[]
+  /** Usually one; several when the piece is offered in more than one metal. */
+  metals: Metal[]
+  /** e.g. 14K, 18K, 925. */
+  purity?: string
+  /** e.g. "Lab-grown diamond (CVD)". Only set when confirmed. */
+  stone?: string
+  /** Count, cut and size of the stones, e.g. "71 round stones, 2.3 mm". */
+  stoneDetail?: string
+  /** Total carat weight. */
   carat?: number
+  /** Net metal weight in grams. */
+  metalWeight?: number
   style?: Style
   /** Lowest price across the piece's options. 0 = not priced yet. */
   price: number
@@ -51,7 +62,7 @@ export interface Product {
   blurb?: string
   /** Shopify variant id of the default option. */
   variantId?: number
-  /** Set only when the piece comes in more than one option (e.g. Size). */
+  /** Set only when the piece comes in more than one option (e.g. Size, Metal). */
   optionName?: string
   variants?: Variant[]
 }
@@ -67,33 +78,36 @@ export const PRODUCTS: Product[] = isShopify
     ? toProducts(previewProducts())
     : []
 
-const ALL_TYPES: ProductType[] = ['Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Pendants']
-const ALL_SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant']
-const ALL_METALS: Metal[] = ['Yellow Gold', 'White Gold', 'Rose Gold', 'Platinum', 'Silver']
-const ALL_STYLES: Style[] = ['Solitaire', 'Halo', 'Pave', 'Three-Stone', 'Eternity', 'Minimalist', 'Statement', 'Cluster']
+const ALL_TYPES: ProductType[] = ['Bracelets', 'Necklaces', 'Earrings', 'Rings', 'Pendants']
+const ALL_SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
+const ALL_METALS: Metal[] = ['White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum', 'Silver']
+const ALL_STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster']
 const ALL_CARAT_BUCKETS: { value: CaratBucket; label: string }[] = [
-  { value: 'under05', label: 'Under 0.5 ct' },
-  { value: '05to1', label: '0.5 – 1 ct' },
-  { value: '1to2', label: '1 – 2 ct' },
-  { value: '2plus', label: '2 ct +' },
+  { value: 'under2', label: 'Under 2 ct' },
+  { value: '2to10', label: '2 – 10 ct' },
+  { value: '10to20', label: '10 – 20 ct' },
+  { value: '20plus', label: '20 ct +' },
 ]
 
 export const caratBucket = (c: number): CaratBucket => {
-  if (c < 0.5) return 'under05'
-  if (c < 1) return '05to1'
-  if (c < 2) return '1to2'
-  return '2plus'
+  if (c < 2) return 'under2'
+  if (c < 10) return '2to10'
+  if (c < 20) return '10to20'
+  return '20plus'
 }
 
 /* Filter options are limited to what the catalogue actually contains, so no
    filter ever leads to an empty shelf. */
 export const TYPES = ALL_TYPES.filter((v) => PRODUCTS.some((p) => p.type === v))
-export const SHAPES = ALL_SHAPES.filter((v) => PRODUCTS.some((p) => p.shape === v))
-export const METALS = ALL_METALS.filter((v) => PRODUCTS.some((p) => p.metal === v))
+export const SHAPES = ALL_SHAPES.filter((v) => PRODUCTS.some((p) => p.shapes.includes(v)))
+export const METALS = ALL_METALS.filter((v) => PRODUCTS.some((p) => p.metals.includes(v)))
 export const STYLES = ALL_STYLES.filter((v) => PRODUCTS.some((p) => p.style === v))
 export const CARAT_BUCKETS = ALL_CARAT_BUCKETS.filter((b) =>
   PRODUCTS.some((p) => p.carat !== undefined && caratBucket(p.carat) === b.value),
 )
+
+/** Pieces marked New in Shopify, in catalogue order. */
+export const NEW_ARRIVALS = PRODUCTS.filter((p) => p.tag === 'New')
 
 /* The price slider spans the real price range; it is hidden until at least two
    different prices exist. */
@@ -122,7 +136,7 @@ export const priceLabel = (p: Product): string => {
 export const canBuy = (p: Product, v?: Variant): boolean =>
   v ? v.available && v.price > 0 : p.available && p.price > 0
 
-const SINGULAR: Record<ProductType, string> = {
+export const SINGULAR: Record<ProductType, string> = {
   Rings: 'Ring',
   Necklaces: 'Necklace',
   Earrings: 'Earrings',
@@ -130,11 +144,29 @@ const SINGULAR: Record<ProductType, string> = {
   Pendants: 'Pendant',
 }
 
+/** "14K White Gold", "Sterling Silver", "14K White or Yellow Gold" — or nothing when unknown. */
+export const metalLabel = (p: Product): string | undefined => {
+  if (!p.metals.length) return undefined
+  if (p.metals.length === 1 && p.metals[0] === 'Silver') return 'Sterling Silver'
+  const golds = p.metals.filter((m) => m.endsWith('Gold'))
+  const named =
+    golds.length === p.metals.length && golds.length > 1
+      ? `${golds.map((m) => m.replace(' Gold', '')).join(' or ')} Gold`
+      : p.metals.join(' or ')
+  return p.purity ? `${p.purity} ${named}` : named
+}
+
+/** "Marquise & Round", for captions and the spec table. */
+export const shapeLabel = (p: Product): string | undefined => (p.shapes.length ? p.shapes.join(' & ') : undefined)
+
+/** Carat weight as jewellers write it: two decimals, no trailing noise. */
+export const caratLabel = (c: number): string => `${c.toFixed(2)} ct`
+
 /** One-line summary under a piece's name, built only from the facts we have. */
 export const specLine = (p: Product): string => {
-  const known = [p.metal, p.carat !== undefined ? `${p.carat} ct` : undefined].filter(Boolean)
+  const known = [metalLabel(p), p.carat !== undefined ? caratLabel(p.carat) : undefined].filter(Boolean)
   if (known.length) return known.join(' · ')
-  return [p.type && SINGULAR[p.type], p.shape && `${p.shape} cut`].filter(Boolean).join(' · ')
+  return [p.type && SINGULAR[p.type], p.shapes[0] && `${p.shapes[0]} cut`].filter(Boolean).join(' · ')
 }
 
 export const METAL_DOTS: Record<Metal, string> = {
@@ -145,17 +177,8 @@ export const METAL_DOTS: Record<Metal, string> = {
   Silver: '#BEC3C6',
 }
 
-const METAL_GRADIENTS: Record<Metal, string> = {
-  'Yellow Gold': 'linear-gradient(140deg,#f4ecd8 0%,#e8d7ae 55%,#dcc389 100%)',
-  'White Gold': 'linear-gradient(140deg,#eef1f3 0%,#e0e4e7 55%,#d3d8db 100%)',
-  'Rose Gold': 'linear-gradient(140deg,#f5e6e1 0%,#eccdc4 55%,#e0b7ac 100%)',
-  Platinum: 'linear-gradient(140deg,#eef0f2 0%,#dde1e4 55%,#cdd2d6 100%)',
-  Silver: 'linear-gradient(140deg,#eef0f1 0%,#dee2e5 55%,#ccd1d4 100%)',
-}
-const NEUTRAL_GRADIENT = 'linear-gradient(140deg,#f3efe6 0%,#e9e3d6 55%,#ded6c5 100%)'
-
-/** Backdrop behind a piece's photo (and what shows if it has no photo yet). */
-export const mediaBackground = (p: Product): string => (p.metal ? METAL_GRADIENTS[p.metal] : NEUTRAL_GRADIENT)
+/** Backdrop behind a piece's photo while it loads (the studio's dark teal). */
+export const mediaBackground = (_p?: Product): string => '#1b3a3d'
 
 /** Ask Shopify's image CDN for a copy no wider than needed. Other URLs pass through untouched. */
 export const sized = (url: string, width: number): string => {
@@ -169,6 +192,9 @@ export const cardImageFor = (p: Product): string | undefined => p.images[0]
 
 /** Second angle shown on card hover, if there is one. */
 export const hoverImageFor = (p: Product): string | undefined => p.images[1]
+
+/** Find a piece by its Shopify handle. */
+export const byHandle = (handle: string): Product | undefined => PRODUCTS.find((p) => p.id === handle)
 
 export interface Filters {
   types: ProductType[]
@@ -191,11 +217,12 @@ export const EMPTY_FILTERS: Filters = {
 export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'carat-desc'
 
 const has = <T,>(list: T[], v: T | undefined): boolean => v !== undefined && list.includes(v)
+const any = <T,>(list: T[], values: T[]): boolean => values.some((v) => list.includes(v))
 
 export const passes = (p: Product, f: Filters): boolean => {
   if (f.types.length && !has(f.types, p.type)) return false
-  if (f.shapes.length && !has(f.shapes, p.shape)) return false
-  if (f.metals.length && !has(f.metals, p.metal)) return false
+  if (f.shapes.length && !any(f.shapes, p.shapes)) return false
+  if (f.metals.length && !any(f.metals, p.metals)) return false
   if (f.styles.length && !has(f.styles, p.style)) return false
   if (f.carats.length && !(p.carat !== undefined && f.carats.includes(caratBucket(p.carat)))) return false
   // A price ceiling only applies once the slider is moved, and then only priced pieces qualify.
@@ -213,7 +240,9 @@ export const countFor = (
   return PRODUCTS.filter((p) => {
     if (!passes(p, f as Filters)) return false
     if (kind === 'carats') return p.carat !== undefined && caratBucket(p.carat) === value
-    const attr = { types: p.type, shapes: p.shape, metals: p.metal, styles: p.style }[kind]
+    if (kind === 'shapes') return (p.shapes as string[]).includes(value)
+    if (kind === 'metals') return (p.metals as string[]).includes(value)
+    const attr = { types: p.type, styles: p.style }[kind]
     return attr === value
   }).length
 }

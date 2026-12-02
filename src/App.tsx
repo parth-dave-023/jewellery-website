@@ -5,15 +5,16 @@ import Hero from './components/Hero'
 import ShapeStrip from './components/ShapeStrip'
 import Collection from './components/Collection'
 import {
-  Bespoke,
-  Craftsmanship,
+  AskUs,
+  CategoryTiles,
   EditsBand,
   Faq,
-  FourCs,
-  Gallery,
+  HowWeList,
+  InMotion,
+  NewArrivals,
   Newsletter,
-  PromiseBand,
 } from './components/Sections'
+import { nativeHtml } from './native'
 import CartView from './components/CartView'
 import CheckoutView from './components/CheckoutView'
 import Confirmation from './components/Confirmation'
@@ -25,18 +26,23 @@ function ShopView() {
   return (
     <>
       <Hero />
+      <CategoryTiles />
       <ShapeStrip />
-      <EditsBand />
+      <NewArrivals />
       <Collection />
-      <Craftsmanship />
-      <FourCs />
-      <PromiseBand />
-      <Bespoke />
-      <Gallery />
+      <EditsBand />
+      <InMotion />
+      <HowWeList />
       <Faq />
+      <AskUs />
       <Newsletter />
     </>
   )
+}
+
+/** A Shopify content page (policy, or a page written in Shopify admin) inside the site's header and footer. */
+function NativePage() {
+  return <main className="native-page container" dangerouslySetInnerHTML={{ __html: nativeHtml ?? '' }} />
 }
 
 function Shell() {
@@ -62,7 +68,7 @@ function Shell() {
   return (
     <>
       <Header />
-      {state.view === 'shop' && <ShopView />}
+      {state.view === 'shop' && (nativeHtml ? <NativePage /> : <ShopView />)}
       {state.view === 'cart' && <CartView />}
       {state.view === 'checkout' && <CheckoutView />}
       {state.view === 'confirmation' && <Confirmation />}

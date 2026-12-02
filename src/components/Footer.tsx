@@ -1,56 +1,92 @@
-import { TYPES } from '../data/products'
+import { NEW_ARRIVALS, SHAPES, TYPES, type Filters } from '../data/products'
+import { shopInfo } from '../shopify'
+import { nativeHtml } from '../native'
 import { useStore } from '../store'
-
-const COMPANY = ['Our story', 'Journal', 'Sustainability', 'Stores']
-const SUPPORT = ['Contact', 'Shipping', 'Returns', 'Ring sizing', 'Care & repair']
 
 export default function Footer() {
   const { shopWithFilters } = useStore()
+
+  /** On the shop page links filter in place; on a Shopify content page they are ordinary links home. */
+  const shopLink = (filters: Partial<Filters>, href: string, label: string) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (nativeHtml) return
+        e.preventDefault()
+        shopWithFilters(filters)
+      }}
+    >
+      {label}
+    </a>
+  )
+  const anchor = (id: string, label: string) => (
+    <a
+      href={`/#${id}`}
+      onClick={(e) => {
+        if (nativeHtml) return
+        e.preventDefault()
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }}
+    >
+      {label}
+    </a>
+  )
 
   return (
     <footer className="footer">
       <div className="container footer-grid">
         <div className="footer-brand">
           <span className="footer-mark">MINIMALIST JEWELLERY</span>
-          <p>
-            Everyday fine jewellery. Certified diamonds, recycled gold, crafted to order in India —
-            made to be worn for life.
-          </p>
+          <p>Tennis lines, fancy cuts and coloured stones — each piece listed with its metal, stones and weights.</p>
         </div>
         <div className="footer-col">
           <h3>SHOP</h3>
           <ul>
             {TYPES.map((t) => (
-              <li key={t}>
-                <button onClick={() => shopWithFilters({ types: [t] })}>{t}</button>
-              </li>
+              <li key={t}>{shopLink({ types: [t] }, `/collections/${t.toLowerCase()}`, t)}</li>
+            ))}
+            {NEW_ARRIVALS.length > 0 && <li>{anchor('new', 'New this season')}</li>}
+          </ul>
+        </div>
+        <div className="footer-col">
+          <h3>BY SHAPE</h3>
+          <ul>
+            {SHAPES.slice(0, 6).map((s) => (
+              <li key={s}>{shopLink({ shapes: [s] }, '/#shop', s)}</li>
             ))}
           </ul>
         </div>
         <div className="footer-col">
-          <h3>COMPANY</h3>
+          <h3>HELP</h3>
           <ul>
-            {COMPANY.map((l) => (
-              <li key={l}>
-                <button title="Coming with the full launch">{l}</button>
+            {shopInfo.contactPage && (
+              <li>
+                <a href={shopInfo.contactPage}>Contact us</a>
               </li>
-            ))}
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h3>SUPPORT</h3>
-          <ul>
-            {SUPPORT.map((l) => (
-              <li key={l}>
-                <button title="Coming with the full launch">{l}</button>
+            )}
+            {shopInfo.email && (
+              <li>
+                <a href={`mailto:${shopInfo.email}`}>Email us</a>
+              </li>
+            )}
+            {shopInfo.aboutPage && (
+              <li>
+                <a href={shopInfo.aboutPage}>About us</a>
+              </li>
+            )}
+            <li>{anchor('faq', 'Questions')}</li>
+            <li>{anchor('films', 'Films')}</li>
+            {shopInfo.policies.map(([label, url]) => (
+              <li key={label}>
+                <a href={url}>{label}</a>
               </li>
             ))}
           </ul>
         </div>
       </div>
       <div className="container footer-base">
-        <span>© {new Date().getFullYear()} Minimalist Jewellery.</span>
-        <span className="mono">IGI · GIA CERTIFIED / SECURE CHECKOUT / MADE IN INDIA</span>
+        <span>© {new Date().getFullYear()} Minimalist Jewellery</span>
+        <span className="mono">PRICES IN USD</span>
       </div>
     </footer>
   )

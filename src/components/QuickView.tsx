@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { PRODUCTS, canBuy, formatPrice, mediaBackground, priceLabel, sized } from '../data/products'
+import { PRODUCTS, caratLabel, canBuy, formatPrice, mediaBackground, metalLabel, priceLabel, shapeLabel, sized } from '../data/products'
+import { shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
 
@@ -41,11 +42,14 @@ export default function QuickView() {
 
   const specs = (
     [
-      ['Type', product.type],
-      ['Stone shape', product.shape],
-      ['Metal', product.metal],
-      ['Total carat', product.carat !== undefined ? `${product.carat} ct` : undefined],
+      ['Metal', metalLabel(product)],
+      ['Stone type', product.stone],
+      ['Stones', product.stoneDetail],
+      ['Stone shape', product.stoneDetail ? undefined : shapeLabel(product)],
+      ['Total carat weight', product.carat !== undefined ? caratLabel(product.carat) : undefined],
+      ['Metal weight', product.metalWeight !== undefined ? `${product.metalWeight.toFixed(2)} g` : undefined],
       ['Style', product.style],
+      ['Category', product.type],
       [optionName, !priced ? product.variants?.map((v) => v.label).join(' · ') : undefined],
     ] as [string, string | undefined][]
   ).filter((row): row is [string, string] => !!row[1])
@@ -174,9 +178,16 @@ export default function QuickView() {
               </button>
             )}
           </div>
-          <p className="qv-footnote">
-            <span className="lb-diamond dark tiny" aria-hidden /> Complimentary insured shipping · lifetime care
-          </p>
+          {!priced && shopInfo.email && (
+            <p className="qv-footnote">
+              <a
+                className="text-link"
+                href={`mailto:${shopInfo.email}?subject=${encodeURIComponent(`Price for ${product.name}`)}`}
+              >
+                Ask for the price →
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </div>

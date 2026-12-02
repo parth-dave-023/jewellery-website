@@ -1,8 +1,8 @@
 // Bridge between the storefront app and the real Shopify store when the app is
-// embedded in the Shopify theme. The theme injects window.MJ_SHOPIFY (a flag +
-// shop info) and window.MJ_PRODUCTS (the live catalogue) before the bundle runs.
-// Outside Shopify (local dev) these are absent; the app then previews a snapshot
-// of the catalogue (see data/previewCatalog.ts) with the demo checkout.
+// embedded in the Shopify theme. The theme injects window.MJ_SHOPIFY (shop info)
+// and window.MJ_PRODUCTS (the live catalogue) before the bundle runs. Outside
+// Shopify (local dev) these are absent; the app then previews a snapshot of the
+// catalogue (see data/previewCatalog.ts) with the demo checkout.
 import type { Product, ProductType, ProductVideo, Shape, Metal, Style, Variant } from './data/products'
 
 export interface InjectedVariant {
@@ -31,9 +31,15 @@ export interface InjectedProduct {
   /** Externally hosted clip, from the spec.video_url metafield. */
   videoUrl?: string | null
   type?: string | null
+  /** One shape, or several separated by commas (e.g. "Marquise, Round"). */
   shape?: string | null
+  /** One metal, or several separated by commas when the piece comes in more than one. */
   metal?: string | null
+  purity?: string | null
+  stone?: string | null
+  stoneDetail?: string | null
   carat?: number | string | null
+  metalWeight?: number | string | null
   style?: string | null
   tag?: string | null
   blurb?: string | null
@@ -41,21 +47,53 @@ export interface InjectedProduct {
 }
 
 interface MJWindow {
-  MJ_SHOPIFY?: { domain: string; currency: string }
+  MJ_SHOPIFY?: {
+    domain: string
+    currency: string
+    email?: string | null
+    policies?: Partial<Record<'privacy' | 'refund' | 'shipping' | 'terms', string | null>>
+    pages?: Partial<Record<'about' | 'contact', string | null>>
+  }
   MJ_PRODUCTS?: InjectedProduct[]
 }
 const w = (typeof window !== 'undefined' ? window : {}) as unknown as MJWindow
 
 export const isShopify: boolean = !!w.MJ_SHOPIFY
 
+/** Shop details the theme passes along: contact email, contact/about pages and policy pages. */
+export const shopInfo = {
+  email: w.MJ_SHOPIFY?.email || undefined,
+  contactPage: w.MJ_SHOPIFY?.pages?.contact || undefined,
+  aboutPage: w.MJ_SHOPIFY?.pages?.about || undefined,
+  policies: [
+    ['Privacy policy', w.MJ_SHOPIFY?.policies?.privacy],
+    ['Refund policy', w.MJ_SHOPIFY?.policies?.refund],
+    ['Shipping policy', w.MJ_SHOPIFY?.policies?.shipping],
+    ['Terms of service', w.MJ_SHOPIFY?.policies?.terms],
+  ].filter((p): p is [string, string] => typeof p[1] === 'string' && p[1].length > 0),
+}
+
 const TYPES: ProductType[] = ['Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Pendants']
-const SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant']
+const SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
 const METALS: Metal[] = ['Yellow Gold', 'White Gold', 'Rose Gold', 'Platinum', 'Silver']
-const STYLES: Style[] = ['Solitaire', 'Halo', 'Pave', 'Three-Stone', 'Eternity', 'Minimalist', 'Statement', 'Cluster']
+const STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster']
 
 /** A spec value is used only if it is one the storefront knows; otherwise it is left blank. */
 const pick = <T extends string>(v: unknown, list: T[]): T | undefined =>
   typeof v === 'string' && (list as string[]).includes(v) ? (v as T) : undefined
+
+/** Comma-separated values, keeping only the ones the storefront knows. */
+const pickAll = <T extends string>(v: unknown, list: T[]): T[] =>
+  typeof v === 'string'
+    ? v.split(',').map((s) => s.trim()).filter((s): s is T => (list as string[]).includes(s))
+    : []
+
+const num = (v: unknown): number | undefined => {
+  const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''))
+  return Number.isFinite(n) && n > 0 ? n : undefined
+}
+
+const text = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
 
 const pickVideo = (p: InjectedProduct): ProductVideo | undefined => {
   const all = (p.video?.sources ?? []).filter((s) => s.url)
@@ -91,14 +129,17 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
     const priced = variants.filter((v) => v.price > 0).map((v) => v.price)
     const first = sellable[0] ?? variants[0]
     const multi = variants.length > 1
-    const caratNum = typeof p.carat === 'number' ? p.carat : parseFloat(String(p.carat ?? ''))
     return {
       id: p.handle || String(p.id),
       name: p.title,
       type: pick(p.type, TYPES) ?? pick(p.productType, TYPES),
-      shape: pick(p.shape, SHAPES),
-      metal: pick(p.metal, METALS),
-      carat: Number.isFinite(caratNum) && caratNum > 0 ? caratNum : undefined,
+      shapes: pickAll(p.shape, SHAPES),
+      metals: pickAll(p.metal, METALS),
+      purity: text(p.purity),
+      stone: text(p.stone),
+      stoneDetail: text(p.stoneDetail),
+      carat: num(p.carat),
+      metalWeight: num(p.metalWeight),
       style: pick(p.style, STYLES),
       price: priced.length ? Math.min(...priced) : 0,
       available: sellable.length > 0,

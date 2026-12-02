@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { PRODUCTS, priceLabel, specLine } from '../data/products'
+import { NEW_ARRIVALS, PRODUCTS, TYPES, metalLabel, priceLabel, specLine, type ProductType } from '../data/products'
+import { isShopify } from '../shopify'
+import { nativeHtml } from '../native'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon } from './Icons'
-
-const ANNOUNCEMENT = 'Complimentary insured shipping across India · Lifetime warranty & servicing'
 
 function SearchOverlay() {
   const { state, dispatch } = useStore()
@@ -30,7 +30,7 @@ function SearchOverlay() {
   const query = q.trim().toLowerCase()
   const hits = query
     ? PRODUCTS.filter((p) =>
-        [p.name, p.type, p.shape, p.metal, p.style].some((v) => v?.toLowerCase().includes(query)),
+        [p.name, p.type, p.style, p.stoneDetail, metalLabel(p), ...p.shapes].some((v) => v?.toLowerCase().includes(query)),
       ).slice(0, 7)
     : []
 
@@ -43,7 +43,7 @@ function SearchOverlay() {
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name, type or stone shape…"
+            placeholder="Search bracelets, emerald, 14K yellow gold…"
             aria-label="Search products"
           />
           <button className="icon-btn" aria-label="Close search" onClick={() => dispatch({ type: 'setSearch', open: false })}>
@@ -69,16 +69,60 @@ function SearchOverlay() {
   )
 }
 
+/** Category links: real URLs (so they work from any page), handled in-app on the shop page. */
+function NavLinks() {
+  const { shopWithFilters } = useStore()
+  const go = (e: React.MouseEvent, filters: { types?: ProductType[] }, anchor?: string) => {
+    if (nativeHtml) return // on a Shopify content page: follow the real link
+    e.preventDefault()
+    if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    else shopWithFilters(filters)
+  }
+  return (
+    <>
+      {TYPES.map((t) => (
+        <a key={t} href={`/collections/${t.toLowerCase()}`} onClick={(e) => go(e, { types: [t] })}>
+          {t}
+        </a>
+      ))}
+      {NEW_ARRIVALS.length > 0 && (
+        <a href="/#new" onClick={(e) => go(e, {}, 'new')}>
+          New
+        </a>
+      )}
+    </>
+  )
+}
+
 export default function Header() {
   const { state, dispatch, cartCount } = useStore()
+  const home = () => {
+    if (nativeHtml) window.location.href = '/'
+    else dispatch({ type: 'go', view: 'shop' })
+  }
 
   return (
     <>
-      <div className="announce">{ANNOUNCEMENT}</div>
+      {NEW_ARRIVALS.length > 0 && (
+        <a
+          className="announce"
+          href="/#new"
+          onClick={(e) => {
+            if (nativeHtml) return
+            e.preventDefault()
+            if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
+            setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+          }}
+        >
+          {NEW_ARRIVALS.length} new pieces this season <span aria-hidden>→</span>
+        </a>
+      )}
       <header className="header">
         <div className="header-inner">
-          <div className="header-left" />
-          <button className="wordmark" onClick={() => dispatch({ type: 'go', view: 'shop' })} aria-label="Minimalist Jewellery — home">
+          <nav className="header-nav" aria-label="Shop">
+            <NavLinks />
+          </nav>
+          <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery — home">
             <span className="wm-main">MINIMALIST</span>
             <span className="wm-sub">Jewellery</span>
           </button>
@@ -86,9 +130,11 @@ export default function Header() {
             <button className="icon-btn" aria-label="Search" onClick={() => dispatch({ type: 'setSearch', open: true })}>
               <SearchIcon />
             </button>
-            <button className="icon-btn" aria-label="Account (demo)" title="Accounts arrive with the full launch">
-              <AccountIcon />
-            </button>
+            {isShopify && (
+              <a className="icon-btn" aria-label="Your account" href="/account">
+                <AccountIcon />
+              </a>
+            )}
             <button
               className="icon-btn"
               aria-label={`Wishlist, ${state.wishlist.length} saved`}
@@ -107,6 +153,9 @@ export default function Header() {
             </button>
           </div>
         </div>
+        <nav className="header-nav-mobile" aria-label="Shop">
+          <NavLinks />
+        </nav>
       </header>
       <SearchOverlay />
     </>

@@ -1,161 +1,115 @@
-import { useState, type FormEvent } from 'react'
-import { BESPOKE_PHOTO, CLOSE_UPS, EDITS, FAQS, FOUR_CS, STORY_ROWS } from '../data/content'
-import { sized } from '../data/products'
+import { useEffect, useState } from 'react'
+import {
+  CATEGORY_TILES,
+  EDITS,
+  FAQS,
+  GLOSSARY,
+  IN_MOTION,
+  NEW_FEATURE,
+  SPEC_EXAMPLE,
+} from '../data/content'
+import {
+  NEW_ARRIVALS,
+  caratLabel,
+  metalLabel,
+  shapeLabel,
+  sized,
+  specLine,
+} from '../data/products'
+import { isShopify, shopInfo } from '../shopify'
 import { useStore } from '../store'
-import { PlusIcon } from './Icons'
+import LoopVideo from './LoopVideo'
+import ProductCard from './ProductCard'
 
-/* ---------- Curated edits ---------- */
+/* ---------- Shop by category ---------- */
 
-export function EditsBand() {
+export function CategoryTiles() {
   const { shopWithFilters } = useStore()
-  if (EDITS.length === 0) return null
+  if (CATEGORY_TILES.length === 0) return null
   return (
-    <section className="edits container">
-      <div className="sec-head">
-        <span className="eyebrow">CURATED FOR YOU</span>
-        <h2>Shop the edits</h2>
-        <p className="sec-sub">A few ways into the collection — one click filters the pieces below.</p>
+    <section className="cats container" aria-labelledby="cats-title">
+      <div className="sec-head row">
+        <div>
+          <span className="eyebrow">THE COLLECTION</span>
+          <h2 id="cats-title">Shop by category</h2>
+        </div>
       </div>
-      <div className="edits-grid">
-        {EDITS.map((e) => (
-          <button key={e.id} className="edit-card" onClick={() => shopWithFilters(e.filters)}>
-            <span className="edit-media">
-              <img src={sized(e.photo.src, 800)} alt="" loading="lazy" />
+      <div className={`cats-grid n${CATEGORY_TILES.length}`}>
+        {CATEGORY_TILES.map((t) => (
+          <a
+            key={t.type}
+            className="cat-tile"
+            href={`/collections/${t.type.toLowerCase()}`}
+            onClick={(e) => {
+              e.preventDefault()
+              shopWithFilters({ types: [t.type] })
+            }}
+          >
+            <span className="cat-media">
+              <img src={sized(t.photo.src, 900)} alt={t.photo.alt} loading="lazy" />
+              {t.alt && <img className="cat-alt" src={sized(t.alt.src, 900)} alt="" aria-hidden loading="lazy" />}
             </span>
-            <span className="edit-title">{e.title}</span>
-            <span className="edit-blurb">{e.blurb}</span>
-            <span className="text-link">Explore →</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/* ---------- Craftsmanship story ---------- */
-
-export function Craftsmanship() {
-  return (
-    <section className="story">
-      <div className="container">
-        <div className="sec-head">
-          <span className="eyebrow">THE HOUSE</span>
-          <h2>Made slowly, on purpose</h2>
-        </div>
-        {STORY_ROWS.map((row, i) => (
-          <div key={row.title} className={`story-row ${i % 2 ? 'flip' : ''} ${row.photo ? '' : 'solo'}`}>
-            {row.photo && (
-              <div className="story-media">
-                <img src={sized(row.photo.src, 1200)} alt={row.photo.alt} loading="lazy" />
-              </div>
-            )}
-            <div className="story-copy">
-              <span className="eyebrow small">{row.eyebrow}</span>
-              <h3>{row.title}</h3>
-              <p>{row.body}</p>
-              {row.stat && (
-                <div className="story-stat">
-                  <span className="stat-value">{row.stat.value}</span>
-                  <span className="stat-label">{row.stat.label}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/* ---------- The 4 Cs ---------- */
-
-export function FourCs() {
-  return (
-    <section className="fourcs">
-      <div className="container">
-        <div className="sec-head">
-          <span className="eyebrow">DIAMOND EDUCATION</span>
-          <h2>Know your diamond — the 4 Cs</h2>
-          <p className="sec-sub">
-            Five minutes here saves lakhs later. This is how we grade every stone we set.
-          </p>
-        </div>
-        <div className="fourcs-grid">
-          {FOUR_CS.map((c) => (
-            <article key={c.name} className="fourc-card">
-              <span className="fourc-letter">{c.letter}</span>
-              <h3>{c.name}</h3>
-              <span className="fourc-short mono">{c.short.toUpperCase()}</span>
-              <p>{c.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------- The promise ---------- */
-
-const PROMISES = [
-  {
-    title: 'Certified & graded',
-    body: 'Every diamond is independently certified by IGI or GIA, with grading you can verify.',
-  },
-  {
-    title: 'Responsibly sourced',
-    body: 'Conflict-free stones and recycled gold, traceable from origin to your hand.',
-  },
-  {
-    title: 'A lifetime of care',
-    body: 'Complimentary cleaning, resizing and servicing — for as long as you wear it.',
-  },
-]
-
-export function PromiseBand() {
-  return (
-    <section id="promise" className="promise">
-      <div className="container">
-        <div className="sec-head">
-          <span className="eyebrow">THE MINIMALIST PROMISE</span>
-          <h2>Bought once, trusted for life</h2>
-        </div>
-        <div className="promise-grid">
-          {PROMISES.map((p) => (
-            <div key={p.title} className="promise-item">
-              <span className="lb-diamond dark" aria-hidden />
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------- Bespoke ---------- */
-
-export function Bespoke() {
-  return (
-    <section className="bespoke container">
-      <div className={`bespoke-inner ${BESPOKE_PHOTO ? '' : 'solo'}`}>
-        <div className="bespoke-copy">
-          <span className="eyebrow small">BESPOKE</span>
-          <h2>Have something in mind?</h2>
-          <p>
-            A sketch on a napkin, your grandmother's stones in a new setting, or a shape we don't
-            carry — our design team turns ideas into CAD renders within a week, and a finished piece
-            in about six.
-          </p>
-          <a className="btn-ink" href="mailto:bespoke@minimalistjewellery.example">
-            Start a bespoke enquiry
+            <span className="cat-label">
+              <span className="cat-name">{t.type}</span>
+              <span className="cat-count">
+                {t.count} {t.count === 1 ? 'piece' : 'pieces'}
+              </span>
+            </span>
           </a>
-          <span className="bespoke-note mono">NO COMMITMENT UNTIL YOU APPROVE THE RENDER</span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ---------- New this season ---------- */
+
+const PAGE = 4
+
+export function NewArrivals() {
+  const { dispatch } = useStore()
+  const feature = NEW_FEATURE
+  const [page, setPage] = useState(0)
+  const pages = Math.ceil(NEW_ARRIVALS.length / PAGE)
+  if (NEW_ARRIVALS.length === 0) return null
+  const shown = NEW_ARRIVALS.slice(page * PAGE, page * PAGE + PAGE)
+  const two = (n: number) => String(n).padStart(2, '0')
+
+  return (
+    <section id="new" className="newin" aria-labelledby="newin-title">
+      {feature && (
+        <figure className="newin-film">
+          <LoopVideo product={feature} />
+          <figcaption>
+            <span className="mono">ON FILM</span>
+            <button className="newin-film-link" onClick={() => dispatch({ type: 'openQuick', id: feature.id })}>
+              {feature.name}{'\u00a0'}<span aria-hidden>→</span>
+            </button>
+          </figcaption>
+        </figure>
+      )}
+      <div className="newin-body">
+        <span className="eyebrow">JUST IN</span>
+        <h2 id="newin-title">New this season</h2>
+        <p className="newin-sub">
+          {NEW_ARRIVALS.length} new pieces, each photographed from three sides — most of them on film too.
+        </p>
+        <div className="newin-grid">
+          {shown.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
         </div>
-        {BESPOKE_PHOTO && (
-          <div className="bespoke-media">
-            <img src={sized(BESPOKE_PHOTO.src, 1200)} alt={BESPOKE_PHOTO.alt} loading="lazy" />
+        {pages > 1 && (
+          <div className="pager" role="group" aria-label="New arrivals pages">
+            <button className="pager-btn" onClick={() => setPage((p) => (p - 1 + pages) % pages)} aria-label="Previous pieces">
+              ←
+            </button>
+            <span className="pager-count mono">
+              {two(page + 1)} / {two(pages)}
+            </span>
+            <button className="pager-btn" onClick={() => setPage((p) => (p + 1) % pages)} aria-label="Next pieces">
+              →
+            </button>
           </div>
         )}
       </div>
@@ -163,29 +117,126 @@ export function Bespoke() {
   )
 }
 
-/* ---------- Close-ups ---------- */
+/* ---------- Collections (curated edits) ---------- */
 
-export function Gallery() {
-  const { dispatch } = useStore()
-  if (CLOSE_UPS.length < 3) return null
+export function EditsBand() {
+  const { shopWithFilters } = useStore()
+  if (EDITS.length === 0) return null
   return (
-    <section className="gallery">
+    <section className="edits container" aria-labelledby="edits-title">
+      <div className="sec-head row">
+        <div>
+          <span className="eyebrow">EDITS</span>
+          <h2 id="edits-title">Ways into the collection</h2>
+        </div>
+        <p className="sec-sub">Each one filters the full collection above.</p>
+      </div>
+      <div className="edits-grid">
+        {EDITS.map((e) => (
+          <button key={e.id} className="edit-card" onClick={() => shopWithFilters(e.filters)}>
+            <span className="edit-media">
+              <img src={sized(e.photo.src, 800)} alt="" loading="lazy" />
+            </span>
+            <span className="edit-head">
+              <span className="edit-title">{e.title}</span>
+              <span className="edit-count mono">{e.count}</span>
+            </span>
+            <span className="edit-blurb">{e.blurb}</span>
+            <span className="text-link">View the edit →</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ---------- In motion ---------- */
+
+export function InMotion() {
+  const { dispatch } = useStore()
+  if (IN_MOTION.length < 2) return null
+  return (
+    <section id="films" className="films" aria-labelledby="films-title">
       <div className="container">
-        <div className="sec-head">
-          <span className="eyebrow">UP CLOSE</span>
-          <h2>The collection in detail</h2>
-          <p className="sec-sub">Tap any piece to see it from every angle.</p>
+        <div className="sec-head row">
+          <div>
+            <span className="eyebrow">IN MOTION</span>
+            <h2 id="films-title">See it move</h2>
+          </div>
+          <p className="sec-sub">A still can’t show how a stone throws light. Every film is the real piece, uncut.</p>
         </div>
       </div>
-      <div className="gallery-scroll">
-        {CLOSE_UPS.map((g) => (
-          <figure key={g.productId} className="gallery-item">
-            <button onClick={() => dispatch({ type: 'openQuick', id: g.productId })} aria-label={`View ${g.alt}`}>
-              <img src={sized(g.src, 640)} alt={g.alt} loading="lazy" />
+      <div className="films-row">
+        {IN_MOTION.map((p) => (
+          <figure key={p.id} className="film">
+            <button className="film-frame" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${p.name}`}>
+              <LoopVideo product={p} />
             </button>
-            <figcaption className="mono">{g.alt}</figcaption>
+            <figcaption>
+              <span className="film-name">{p.name}</span>
+              <span className="film-spec">{specLine(p)}</span>
+            </figcaption>
           </figure>
         ))}
+      </div>
+    </section>
+  )
+}
+
+/* ---------- How we list a piece ---------- */
+
+export function HowWeList() {
+  const { dispatch } = useStore()
+  const p = SPEC_EXAMPLE
+  const rows: [string, string | undefined][] = p
+    ? [
+        ['Metal', metalLabel(p)],
+        ['Stones', p.stoneDetail ?? shapeLabel(p)],
+        ['Total carat weight', p.carat !== undefined ? caratLabel(p.carat) : undefined],
+        ['Metal weight', p.metalWeight !== undefined ? `${p.metalWeight.toFixed(2)} g` : undefined],
+        ['Stone type', p.stone],
+      ]
+    : []
+  return (
+    <section className="listing" aria-labelledby="listing-title">
+      <div className="container listing-inner">
+        {p && (
+          <div className="listing-example">
+            <button className="listing-photo" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${p.name}`}>
+              <img src={sized(p.images[0], 1000)} alt={p.name} loading="lazy" />
+            </button>
+            <div className="tag-card">
+              <p className="tag-title">{p.name}</p>
+              <dl>
+                {rows
+                  .filter((r): r is [string, string] => !!r[1])
+                  .map(([k, v]) => (
+                    <div key={k} className="tag-row">
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </div>
+          </div>
+        )}
+        <div className="listing-copy">
+          <span className="eyebrow">HOW WE LIST A PIECE</span>
+          <h2 id="listing-title">The numbers, written down</h2>
+          <p>
+            A listing should tell you what a jeweller would across the counter: the metal and how pure it is, how many
+            stones there are and how they are cut, the total carat weight and the weight of the metal itself. Lab-grown
+            diamonds are named as lab-grown, along with how they were grown.
+          </p>
+          <dl className="glossary">
+            {GLOSSARY.map((g) => (
+              <div key={g.term} className="gloss-row">
+                <dt className="mono">{g.term}</dt>
+                <dd>{g.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   )
@@ -194,34 +245,68 @@ export function Gallery() {
 /* ---------- FAQ ---------- */
 
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0)
   return (
-    <section className="faq container">
-      <div className="sec-head">
-        <span className="eyebrow">QUESTIONS</span>
-        <h2>Asked often, answered honestly</h2>
+    <section id="faq" className="faq container" aria-labelledby="faq-title">
+      <div className="sec-head row">
+        <div>
+          <span className="eyebrow">QUESTIONS</span>
+          <h2 id="faq-title">Before you ask</h2>
+        </div>
       </div>
-      <div className="faq-list">
-        {FAQS.map((f, i) => {
-          const isOpen = open === i
-          return (
-            <div key={f.q} className={`faq-item ${isOpen ? 'open' : ''}`}>
-              <button
-                className="faq-q"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : i)}
-              >
-                {f.q}
-                <span className={`faq-icon ${isOpen ? 'rot' : ''}`}>
-                  <PlusIcon />
-                </span>
-              </button>
-              <div className="faq-a" hidden={!isOpen}>
-                <p>{f.a}</p>
-              </div>
+      <dl className="faq-grid">
+        {FAQS.map((f) => (
+          <div key={f.q} className="faq-item">
+            <dt>{f.q}</dt>
+            <dd>{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/* ---------- Ask us ---------- */
+
+const mailto = (subject: string) =>
+  shopInfo.email ? `mailto:${shopInfo.email}?subject=${encodeURIComponent(subject)}` : undefined
+
+export function AskUs() {
+  const { dispatch } = useStore()
+  const feature = NEW_FEATURE
+  const photo = feature?.images[2] ?? feature?.images[0]
+  const href = mailto('A question about a piece')
+  return (
+    <section id="contact" className="askus container" aria-labelledby="askus-title">
+      <div className={`askus-inner ${photo ? '' : 'solo'}`}>
+        <div className="askus-copy">
+          <span className="eyebrow">ASK US</span>
+          <h2 id="askus-title">Have a piece in mind?</h2>
+          <p>
+            A price, a length, a different metal, or something made to your own design — write to us and we will reply
+            with the details.
+          </p>
+          {shopInfo.contactPage || href ? (
+            <div className="askus-actions">
+              {shopInfo.contactPage && (
+                <a className="btn-light" href={shopInfo.contactPage}>
+                  Send us a message
+                </a>
+              )}
+              {href && (
+                <a className={shopInfo.contactPage ? 'askus-email' : 'btn-light'} href={href}>
+                  {shopInfo.contactPage ? `or email ${shopInfo.email}` : `Email ${shopInfo.email}`}
+                </a>
+              )}
             </div>
-          )
-        })}
+          ) : (
+            <span className="askus-note mono">CONTACT DETAILS APPEAR ON THE LIVE STORE</span>
+          )}
+        </div>
+        {photo && feature && (
+          <button className="askus-media" onClick={() => dispatch({ type: 'openQuick', id: feature.id })} aria-label={`Open ${feature.name}`}>
+            <img src={sized(photo, 1100)} alt={feature.name} loading="lazy" />
+          </button>
+        )}
       </div>
     </section>
   )
@@ -231,20 +316,42 @@ export function Faq() {
 
 export function Newsletter() {
   const [done, setDone] = useState(false)
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    setDone(true)
-  }
+
+  // Shopify sends subscribers back to the page with ?customer_posted=true.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('customer_posted') === 'true') {
+      setDone(true)
+      setTimeout(() => document.getElementById('newsletter')?.scrollIntoView({ block: 'center', behavior: 'instant' }), 60)
+    }
+  }, [])
+
   return (
-    <section className="newsletter">
+    <section id="newsletter" className="newsletter" aria-labelledby="newsletter-title">
       <div className="container newsletter-inner">
-        <span className="eyebrow">THE INNER CIRCLE</span>
-        <h2>First to see new pieces</h2>
-        <p>One considered email a month — new drops, private previews, no noise.</p>
+        <span className="eyebrow">NEW PIECES, BY EMAIL</span>
+        <h2 id="newsletter-title">Hear when something new arrives</h2>
+        <p>Only when there is something new to show you. Unsubscribe from any email.</p>
         {done ? (
-          <p className="newsletter-done">Welcome to the circle. Your first letter arrives soon.</p>
+          <p className="newsletter-done">Thank you — you are on the list.</p>
+        ) : isShopify ? (
+          // Shopify's own customer form: the address is saved as a subscribed customer in Shopify admin.
+          <form className="newsletter-form" method="post" action="/contact#newsletter" acceptCharset="UTF-8">
+            <input type="hidden" name="form_type" value="customer" />
+            <input type="hidden" name="utf8" value="✓" />
+            <input type="hidden" name="contact[tags]" value="newsletter" />
+            <input type="email" name="contact[email]" required placeholder="Your email" aria-label="Email address" autoComplete="email" />
+            <button className="btn-ink" type="submit">
+              Subscribe
+            </button>
+          </form>
         ) : (
-          <form className="newsletter-form" onSubmit={submit}>
+          <form
+            className="newsletter-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setDone(true)
+            }}
+          >
             <input type="email" required placeholder="Your email" aria-label="Email address" />
             <button className="btn-ink" type="submit">
               Subscribe

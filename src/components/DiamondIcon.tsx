@@ -88,6 +88,34 @@ function Radiant() {
   )
 }
 
+function Hexagon() {
+  return (
+    <>
+      <path {...FACET} d="M24 5l16 9.5v19L24 43 8 33.5v-19L24 5Z" />
+      <path {...INNER} d="M24 14l8 4.7v9.6L24 33l-8-4.7v-9.6L24 14Z" />
+      <path {...INNER} d="M24 5v9M40 14.5l-8 4.2M40 33.5l-8-5.2M24 43v-10M8 33.5l8-5.2M8 14.5l8 4.2" />
+    </>
+  )
+}
+function Baguette() {
+  return (
+    <>
+      <rect x="15" y="5" width="18" height="38" rx="1" {...FACET} />
+      <rect x="19" y="10" width="10" height="28" {...INNER} />
+      <path {...INNER} d="M15 5l4 5M33 5l-4 5M15 43l4-5M33 43l-4-5" />
+    </>
+  )
+}
+function Heart() {
+  return (
+    <>
+      <path {...FACET} d="M24 41C14 33 6 26 6 17.5 6 11.7 10.3 7 15.8 7c3.6 0 6.5 2 8.2 5 1.7-3 4.6-5 8.2-5C37.7 7 42 11.7 42 17.5 42 26 34 33 24 41Z" />
+      <path {...INNER} d="M24 31c-5-4-9-7.5-9-11.5 0-2.8 2-4.9 4.6-4.9 2 0 3.5 1.1 4.4 2.8.9-1.7 2.4-2.8 4.4-2.8 2.6 0 4.6 2.1 4.6 4.9 0 4-4 7.5-9 11.5Z" />
+      <path {...INNER} d="M24 12v5.4M24 41v-10M6.5 17.5H15M41.5 17.5H33" />
+    </>
+  )
+}
+
 const SHAPE_SVG: Record<Shape, () => React.ReactElement> = {
   Round,
   Oval,
@@ -98,6 +126,9 @@ const SHAPE_SVG: Record<Shape, () => React.ReactElement> = {
   Cushion,
   Asscher,
   Radiant,
+  Hexagon,
+  Baguette,
+  Heart,
 }
 
 export default function DiamondIcon({ shape, size = 46 }: { shape: Shape; size?: number }) {

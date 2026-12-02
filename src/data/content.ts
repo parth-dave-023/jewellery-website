@@ -1,6 +1,17 @@
-import { EMPTY_FILTERS, PRODUCTS, SHAPES, passes, type Filters, type Product } from './products'
+import {
+  NEW_ARRIVALS,
+  PRODUCTS,
+  SHAPES,
+  TYPES,
+  byHandle,
+  type Filters,
+  type Product,
+  type ProductType,
+} from './products'
 
-/* ---------------- Photography ---------------- */
+/* Every picture on the page is a real piece from the store. Each slot names the
+   piece it would like to show (by Shopify handle); if that piece is ever removed,
+   the slot quietly falls back to another piece that fits. */
 
 export interface Photo {
   src: string
@@ -9,23 +20,47 @@ export interface Photo {
   productId: string
 }
 
-const shown = new Set<string>()
+const pickPiece = (handles: string[], fits: (p: Product) => boolean = () => true): Product | undefined =>
+  handles.map(byHandle).find((p): p is Product => !!p && p.images.length > 0 && fits(p)) ??
+  PRODUCTS.find((p) => p.images.length > 0 && fits(p))
 
-/**
- * Picks a catalogue photo for an editorial slot. Every picture on the page is a
- * real piece from the store: each slot takes the next piece that fits and hasn't
- * been pictured yet, reusing one only if the catalogue runs out.
- * `shot` is which of the piece's photos to use (0 = the main one).
- */
-const photoOf = (fits: (p: Product) => boolean = () => true, shot = 1): Photo | undefined => {
-  const pool = PRODUCTS.filter((p) => p.images.length > 0 && fits(p))
-  const p = pool.find((x) => !shown.has(x.id)) ?? pool[0]
-  if (!p) return undefined
-  shown.add(p.id)
-  return { src: p.images[Math.min(shot, p.images.length - 1)], alt: p.name, productId: p.id }
+const photoOf = (p: Product | undefined, shot = 0): Photo | undefined =>
+  p && p.images.length ? { src: p.images[Math.min(shot, p.images.length - 1)], alt: p.name, productId: p.id } : undefined
+
+/* ---------------- Shop by category ---------------- */
+
+export interface CategoryTile {
+  type: ProductType
+  count: number
+  photo: Photo
+  /** Second angle, shown on hover. */
+  alt?: Photo
 }
 
-/* ---------------- Curated edits ---------------- */
+const CATEGORY_PICKS: Partial<Record<ProductType, [handle: string, shot: number]>> = {
+  Bracelets: ['emerald-cut-tennis-bracelet-white-gold-35-05-ct', 1],
+  Necklaces: ['pear-cut-y-necklace-peach-drop', 1],
+  Earrings: ['blue-heart-halo-stud-earrings', 0],
+  Rings: ['green-stone-eternity-band', 0],
+}
+
+export const CATEGORY_TILES: CategoryTile[] = TYPES.flatMap((type) => {
+  const [handle, shot] = CATEGORY_PICKS[type] ?? ['', 0]
+  const piece = pickPiece([handle], (p) => p.type === type)
+  const photo = photoOf(piece, shot)
+  if (!photo) return []
+  return [{ type, count: PRODUCTS.filter((p) => p.type === type).length, photo, alt: photoOf(piece, shot + 1) }]
+})
+
+/* ---------------- New this season ---------------- */
+
+/** The film that sits beside the new arrivals. */
+export const NEW_FEATURE = pickPiece(
+  ['pear-cut-y-necklace-peach-drop', 'east-west-emerald-cut-bracelet-yellow-gold'],
+  (p) => !!p.video && p.tag === 'New',
+)
+
+/* ---------------- Collections (curated edits) ---------------- */
 
 export interface Edit {
   id: string
@@ -33,117 +68,84 @@ export interface Edit {
   blurb: string
   photo: Photo
   filters: Partial<Filters>
+  count: number
 }
 
 const FANCY_SHAPES = SHAPES.filter((s) => s !== 'Round')
 
-const EDIT_LIST: (Omit<Edit, 'photo'> & { shot?: number })[] = [
+const EDIT_LIST: { id: string; title: string; blurb: string; filters: Partial<Filters>; pick: [string, number] }[] = [
   {
-    id: 'bracelets',
-    title: 'The Bracelet Edit',
-    blurb: 'Lines of light for the wrist — from petite to bold.',
-    filters: { types: ['Bracelets'] },
+    id: 'tennis',
+    title: 'Tennis lines',
+    blurb: 'One unbroken line of stones — fine and petite, or emerald cuts end to end.',
+    filters: { styles: ['Tennis'] },
+    pick: ['tennis-bracelet-yellow-gold-5-65-ct', 0],
   },
   {
-    id: 'necklaces',
-    title: 'The Necklace Edit',
-    blurb: 'Collar-length lines and drops, made for an open neckline.',
-    filters: { types: ['Necklaces'] },
+    id: 'emerald',
+    title: 'Emerald cuts',
+    blurb: 'Step-cut stones that flash in long, clean planes rather than sparkle.',
+    filters: { shapes: ['Emerald'] },
+    pick: ['east-west-emerald-cut-bracelet-white-gold', 0],
   },
   {
     id: 'fancy',
-    title: 'The Fancy-Cut Edit',
-    blurb: 'Step cuts, pears and radiants — every shape that isn’t round.',
+    title: 'Fancy shapes',
+    blurb: 'Pear, marquise, hexagon, heart — every cut that isn’t round.',
     filters: { shapes: FANCY_SHAPES },
-    shot: 0,
+    pick: ['hexagon-bezel-bracelet-yellow-gold', 1],
   },
   {
     id: 'statement',
-    title: 'The Statement Edit',
-    blurb: 'For the evenings the little black dress comes out.',
-    filters: { styles: ['Statement'] },
+    title: 'Statement pieces',
+    blurb: 'Mixed cuts, drops and bangles that carry an outfit on their own.',
+    filters: { styles: ['Statement', 'Bangle'] },
+    pick: ['marquise-princess-round-bracelet-white-gold', 2],
   },
 ]
+
+const matches = (p: Product, f: Partial<Filters>) =>
+  (!f.styles?.length || (p.style !== undefined && f.styles.includes(p.style))) &&
+  (!f.shapes?.length || p.shapes.some((s) => f.shapes!.includes(s)))
 
 /** Only edits that actually have pieces in the catalogue are shown. */
-export const EDITS: Edit[] = EDIT_LIST.flatMap(({ shot, ...edit }) => {
+export const EDITS: Edit[] = EDIT_LIST.flatMap(({ pick, ...edit }) => {
   if (edit.id === 'fancy' && FANCY_SHAPES.length === 0) return []
-  const photo = photoOf((p) => passes(p, { ...EMPTY_FILTERS, ...edit.filters }), shot)
-  return photo ? [{ ...edit, photo }] : []
+  const count = PRODUCTS.filter((p) => matches(p, edit.filters)).length
+  const photo = photoOf(pickPiece([pick[0]], (p) => matches(p, edit.filters)), pick[1])
+  return photo && count ? [{ ...edit, photo, count }] : []
 })
 
-/* ---------------- Craftsmanship story ---------------- */
+/* ---------------- In motion ---------------- */
 
-export interface StoryRow {
-  eyebrow: string
-  title: string
-  body: string
-  photo?: Photo
-  stat?: { value: string; label: string }
-}
+/** Pieces shown on film, in this order; falls back to any filmed new pieces. */
+export const IN_MOTION: Product[] = (() => {
+  const wanted = [
+    'east-west-emerald-cut-bracelet-yellow-gold',
+    'blue-heart-halo-stud-earrings',
+    'baguette-bangle-pair-yellow-gold',
+    'hexagon-bezel-bracelet-rose-gold',
+  ]
+    .map(byHandle)
+    .filter((p): p is Product => !!p?.video)
+  const extra = [...NEW_ARRIVALS, ...PRODUCTS].filter((p) => p.video && !wanted.includes(p))
+  return [...wanted, ...extra].slice(0, 4)
+})()
 
-export const STORY_ROWS: StoryRow[] = [
-  {
-    eyebrow: 'THE ATELIER',
-    title: 'Forty-one hands touch every piece',
-    body: 'Each piece is made to order in our Jaipur atelier by master jewellers whose families have set stones for four generations. Casting, setting, polishing — nothing leaves the bench until the setter who started it signs it off.',
-    photo: photoOf(),
-    stat: { value: '2–3', label: 'weeks to hand-craft your piece' },
-  },
-  {
-    eyebrow: 'THE MATERIALS',
-    title: 'Recycled gold. Traceable stones.',
-    body: 'Our gold is 100% recycled and re-refined to 14k and 18k. Every diamond above 0.3 ct arrives with an IGI or GIA certificate, and its journey — mine, cutter, atelier — is documented on your certificate card.',
-    photo: photoOf((p) => p.type === 'Necklaces', 0) ?? photoOf(),
-    stat: { value: '100%', label: 'recycled gold across the collection' },
-  },
-]
+/* ---------------- How we list a piece ---------------- */
 
-/* ---------------- Bespoke ---------------- */
+/** A piece with a full spec sheet, shown as the worked example. */
+export const SPEC_EXAMPLE = pickPiece(
+  ['emerald-cut-tennis-bracelet-white-gold-35-05-ct'],
+  (p) => p.carat !== undefined && p.metalWeight !== undefined && p.metals.length > 0,
+)
 
-export const BESPOKE_PHOTO: Photo | undefined = photoOf()
-
-/* ---------------- Close-ups ---------------- */
-
-/** A strip of the pieces not pictured elsewhere on the page, each in its last (detail) shot. */
-export const CLOSE_UPS: Photo[] = PRODUCTS.filter((p) => p.images.length > 0 && !shown.has(p.id))
-  .slice(0, 8)
-  .map((p) => ({ src: p.images[p.images.length - 1], alt: p.name, productId: p.id }))
-
-/* ---------------- The 4 Cs ---------------- */
-
-export interface FourC {
-  letter: string
-  name: string
-  short: string
-  body: string
-}
-
-export const FOUR_CS: FourC[] = [
-  {
-    letter: 'C',
-    name: 'Cut',
-    short: 'How it returns light',
-    body: 'The only C determined entirely by human hands. We cut for fire over size — an Excellent-cut stone will out-sparkle a larger, duller one every time.',
-  },
-  {
-    letter: 'C',
-    name: 'Colour',
-    short: 'How white it reads',
-    body: 'Graded D (colourless) to Z. We buy D–G exclusively, so every stone reads icy white against both gold and platinum.',
-  },
-  {
-    letter: 'C',
-    name: 'Clarity',
-    short: 'What the loupe finds',
-    body: 'Most inclusions are invisible without magnification. We select VS2 and above — clean to the eye, sensible on the price tag.',
-  },
-  {
-    letter: 'C',
-    name: 'Carat',
-    short: 'What it weighs',
-    body: 'Weight, not size. A well-cut 0.9 ct can face up larger than a deep 1.0 ct — which is why we list measurements alongside weight on every certificate.',
-  },
+export const GLOSSARY: { term: string; meaning: string }[] = [
+  { term: '14K', meaning: '58.5% pure gold, alloyed for strength.' },
+  { term: '18K', meaning: '75% pure gold — richer in colour, a little softer.' },
+  { term: '925', meaning: 'Sterling silver: 92.5% pure silver.' },
+  { term: 'ct', meaning: 'Carat, a unit of weight. 1 ct = 0.2 g, totalled across every stone.' },
+  { term: 'CVD · HPHT', meaning: 'The two methods used to grow lab-grown diamonds.' },
 ]
 
 /* ---------------- FAQ ---------------- */
@@ -155,27 +157,27 @@ export interface Faq {
 
 export const FAQS: Faq[] = [
   {
-    q: 'Are your diamonds certified?',
-    a: 'Yes — every diamond above 0.3 ct ships with an independent IGI or GIA certificate, and the grading report number is laser-inscribed on the girdle so you can verify it yourself.',
+    q: 'What does “Price on request” mean?',
+    a: 'We are still setting prices for some pieces. Write to us about any piece and we will send you its price.',
   },
   {
-    q: 'How long does my piece take to arrive?',
-    a: 'Everything is made to order in 2–3 weeks, then shipped fully insured with signature-on-delivery anywhere in India in 2–4 days. You will receive tracking the moment it leaves the atelier.',
+    q: 'Are the diamonds lab-grown?',
+    a: 'Minimalist Jewellery works with lab-grown diamonds. Where a piece’s grading sheet names the growing method (CVD or HPHT), its details show it. For coloured stones, or any piece without that detail, ask us and we will confirm.',
   },
   {
-    q: 'What if the ring does not fit?',
-    a: 'Resizing is complimentary, forever. We arrange an insured pickup, resize at the atelier and return your piece within about a week.',
+    q: 'What do 14K, 18K and 925 mean?',
+    a: 'They describe purity. 14K gold is 58.5% pure gold and 18K is 75%; 925 sterling silver is 92.5% pure silver. The rest is alloy, which makes the metal harder-wearing.',
   },
   {
-    q: 'Can I return or exchange a piece?',
-    a: '30-day returns on unworn pieces in original condition, full refund to the original payment method. Engraved and bespoke pieces are exchange-only.',
+    q: 'What is total carat weight?',
+    a: 'The combined weight of every stone in the piece. One carat is 0.2 grams, so a 5 ct tennis bracelet carries one gram of stones spread along its length.',
   },
   {
-    q: 'Do you make bespoke pieces?',
-    a: 'We do. Share a sketch, an heirloom to rework, or just an idea — our design team will send CAD renders within a week and a firm quote before anything is made.',
+    q: 'Can I see a piece in more detail?',
+    a: 'Open any piece for three photographs and, for most of them, a short film. If you would like another angle or a measurement, ask us.',
   },
   {
-    q: 'Is the gold really recycled?',
-    a: 'All our gold is certified 100% recycled, re-refined to virgin quality. Chemically it is identical to newly-mined gold — the only difference is that no new earth was moved for it.',
+    q: 'Can you make something custom?',
+    a: 'Tell us what you have in mind — a different metal, a length, a stone — and we will tell you what is possible.',
   },
 ]

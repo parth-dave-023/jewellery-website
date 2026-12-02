@@ -22,7 +22,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const base = cardImageFor(product)
   const alt = hoverImageFor(product)
   const spec = specLine(product)
-  const caption = [product.type, product.shape].filter(Boolean).join(' · ').toUpperCase()
+  const caption = [product.type, product.shapes[0]].filter(Boolean).join(' · ').toUpperCase()
   const openQuick = () => dispatch({ type: 'openQuick', id: product.id })
 
   return (
