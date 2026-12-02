@@ -19,6 +19,10 @@
       refund: {{ shop.refund_policy.url | json }},
       shipping: {{ shop.shipping_policy.url | json }},
       terms: {{ shop.terms_of_service.url | json }}
+    },
+    pages: {
+      about: {{ pages['about-us'].url | json }},
+      contact: {{ pages['contact'].url | json }}
     }
   };
 </script>

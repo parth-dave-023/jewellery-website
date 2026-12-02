@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f7f3ec">
     <link rel="canonical" href="{{ canonical_url }}">
-    <meta name="description" content="Minimalist Jewellery — everyday fine jewellery. Certified diamonds, responsibly sourced, crafted to be worn for life.">
+    <meta name="description" content="{{ page_description | default: 'Minimalist Jewellery: tennis bracelets, necklaces, earrings and rings in gold and sterling silver, each listed with its metal, stones and weights.' | escape }}">
     <title>{{ page_title | default: shop.name }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,10 +32,36 @@
       output on these page types is deliberately discarded. That keeps leftover
       sections (the theme still holds some from its first import) and anything
       added by accident in the theme editor from ever showing under the footer.
-      Shopify's own pages (captcha, policies, gift cards, accounts) render as usual.
+
+      Policy pages and the pages written in Shopify admin (Online Store > Pages)
+      are handed to the app inside <template id="mj-native">, and the app shows
+      them between its own header and footer. The contact page gets Shopify's
+      own contact form, so messages arrive in the store's inbox.
+      Shopify's other pages (captcha, gift cards, accounts) render as usual.
     {%- endcomment -%}
-    {%- assign app_pages = 'index,product,collection,list-collections,cart,search,404,blog,article,page' | split: ',' -%}
-    {%- if app_pages contains request.page_type -%}
+    {%- assign app_pages = 'index,product,collection,list-collections,cart,search,404,blog,article' | split: ',' -%}
+    {%- if request.page_type == 'policy' -%}
+      <template id="mj-native">{{ content_for_layout }}</template>
+    {%- elsif request.page_type == 'page' -%}
+      {%- capture discarded -%}{{ content_for_layout }}{%- endcapture -%}
+      <template id="mj-native">
+        <h1>{{ page.title | escape }}</h1>
+        <div class="rte">{{ page.content }}</div>
+        {%- if page.template_suffix == 'contact' or page.handle == 'contact' -%}
+          {%- form 'contact', class: 'native-form' -%}
+            {%- if form.posted_successfully? -%}
+              <p class="native-form-note">Thank you. Your message has been sent and we will reply by email.</p>
+            {%- else -%}
+              {{ form.errors | default_errors }}
+              <label>Name<input type="text" name="contact[name]" autocomplete="name" value="{{ form.name | escape }}"></label>
+              <label>Email<input type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | escape }}"></label>
+              <label>Message<textarea name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea></label>
+              <button type="submit" class="btn-ink">Send message</button>
+            {%- endif -%}
+          {%- endform -%}
+        {%- endif -%}
+      </template>
+    {%- elsif app_pages contains request.page_type -%}
       {%- capture discarded -%}{{ content_for_layout }}{%- endcapture -%}
     {%- else -%}
       {{ content_for_layout }}
