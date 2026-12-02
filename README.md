@@ -18,8 +18,10 @@ Shopify theme.
 
 Standard Shopify fields: title, price, inventory, options (e.g. Size), photos and video.
 
-Optional metafields in the `spec` namespace: `type`, `shape`, `metal`, `carat`, `style`,
-`tag`, `blurb`, `hover`, `video_url`. Anything left blank is simply not shown.
+Optional metafields in the `spec` namespace: `type`, `shape`, `metal`, `purity`, `stone`,
+`stone_detail`, `carat`, `gold_weight` (metal weight in grams), `style`, `tag`, `blurb`,
+`hover`, `video_url`. `shape` and `metal` may list more than one value, separated by commas
+(e.g. `Yellow Gold, White Gold`). Anything left blank is simply not shown.
 
 A piece shows "Price on request" and cannot be added to the bag until it has both a price
 and stock in Shopify.
@@ -31,8 +33,15 @@ npm install
 npm run dev      # http://localhost:3004
 ```
 
-Local dev previews a snapshot of the catalogue (`src/data/previewCatalog.ts`) and a demo
-checkout; nothing from it ships to the store.
+Local dev previews a snapshot of the live catalogue (`src/data/previewCatalog.json`) and a
+demo checkout; nothing from it ships to the store.
+
+## Shopify's own pages
+
+Policy pages (`/policies/...`) and pages written in Shopify admin (Online Store → Pages, e.g.
+About Us and Contact) are shown inside the app's header and footer: `layout/theme.liquid`
+passes their content to the app in `<template id="mj-native">`. The Contact page gets
+Shopify's contact form, so messages arrive in the store's email inbox.
 
 ## Publish a change
 
