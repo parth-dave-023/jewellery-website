@@ -4,12 +4,23 @@
 
   Only products published to the Online Store appear. Price, stock, options
   (e.g. Size), photos and video are the product's own Shopify fields; the
-  optional `spec` metafields add type / shape / metal / carat / style / tag /
-  hover / blurb. Anything left blank is simply not shown by the app, and a
-  piece can only be bought once it has a price and stock.
+  optional `spec` metafields add type / shape / metal / purity / stone /
+  stone details / carat / metal weight / style / tag / hover / blurb. Anything
+  left blank is simply not shown by the app, and a piece can only be bought
+  once it has a price and stock.
 {%- endcomment -%}
 <script>
-  window.MJ_SHOPIFY = { domain: {{ shop.permanent_domain | json }}, currency: {{ shop.currency | json }} };
+  window.MJ_SHOPIFY = {
+    domain: {{ shop.permanent_domain | json }},
+    currency: {{ shop.currency | json }},
+    email: {{ shop.email | json }},
+    policies: {
+      privacy: {{ shop.privacy_policy.url | json }},
+      refund: {{ shop.refund_policy.url | json }},
+      shipping: {{ shop.shipping_policy.url | json }},
+      terms: {{ shop.terms_of_service.url | json }}
+    }
+  };
 </script>
 <script>
   window.MJ_PRODUCTS = [
@@ -42,7 +53,11 @@
           "type": {{ product.metafields.spec.type.value | json }},
           "shape": {{ product.metafields.spec.shape.value | json }},
           "metal": {{ product.metafields.spec.metal.value | json }},
+          "purity": {{ product.metafields.spec.purity.value | json }},
+          "stone": {{ product.metafields.spec.stone.value | json }},
+          "stoneDetail": {{ product.metafields.spec.stone_detail.value | json }},
           "carat": {{ product.metafields.spec.carat.value | json }},
+          "metalWeight": {{ product.metafields.spec.gold_weight.value | json }},
           "style": {{ product.metafields.spec.style.value | json }},
           "tag": {{ product.metafields.spec.tag.value | json }},
           "hover": {{ product.metafields.spec.hover.value | json }},
