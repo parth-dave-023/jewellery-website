@@ -28,8 +28,8 @@
 </script>
 {%- comment -%}
   The feed below is written with echo so it comes out as one compact line of
-  JSON. For video, the app plays the adaptive stream where it can, else one MP4
-  (480p on phones, 720p above), so larger MP4 copies are left out.
+  JSON. Every video source is kept: Shopify gives one adaptive stream (m3u8) and
+  one MP4, and browsers that can't play the stream need the MP4.
 {%- endcomment -%}
 <script>
   window.MJ_PRODUCTS = [
@@ -83,21 +83,17 @@
           echo '{"poster":'
           echo video.preview_image | image_url: width: 1200 | json
           echo ',"sources":['
-          assign shown = 0
           for s in video.sources
-            if s.format == 'm3u8' or s.height <= 720
-              if shown > 0
-                echo ','
-              endif
-              assign shown = shown | plus: 1
-              echo '{"url":'
-              echo s.url | json
-              echo ',"format":'
-              echo s.format | json
-              echo ',"height":'
-              echo s.height | json
-              echo '}'
-            endif
+            unless forloop.first
+              echo ','
+            endunless
+            echo '{"url":'
+            echo s.url | json
+            echo ',"format":'
+            echo s.format | json
+            echo ',"height":'
+            echo s.height | json
+            echo '}'
           endfor
           echo ']}'
         else
