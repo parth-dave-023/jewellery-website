@@ -13,6 +13,7 @@
   --hair-10: rgba(26, 22, 17, 0.1);
   --hair-12: rgba(26, 22, 17, 0.12);
   --hair-16: rgba(26, 22, 17, 0.16);
+  --field-line: #857e72;  /* outline of fields and boxes you type in or tick — 3.3:1 or better on every cream */
   --accent: #1a1611;      /* ink buttons */
   --gold: #b08d57;        /* champagne rule / small accents */
   --silver: #cdc7ba;      /* silver shimmer / small elements */
@@ -455,18 +456,29 @@ a.icon-btn {
 
 .search-results {
   list-style: none;
-  max-height: 320px;
+  max-height: min(440px, 62vh);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
+/* Name on its own line, then the details with the price at the right — so the
+   details never get squeezed into a narrow column on a phone. */
 .search-results li button {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'name name'
+    'spec price';
+  gap: 4px 16px;
   align-items: baseline;
-  gap: 12px;
   width: 100%;
   text-align: left;
   padding: 13px 18px;
   transition: background 0.12s;
+}
+
+.search-results li + li {
+  border-top: 1px solid var(--hair-08);
 }
 
 .search-results li button:hover {
@@ -474,17 +486,20 @@ a.icon-btn {
 }
 
 .search-name {
-  font: 400 14.5px/1.3 var(--ui);
+  grid-area: name;
+  font: 400 15px/1.35 var(--ui);
 }
 
 .search-spec {
-  flex: 1;
-  font: 400 13.5px/1.3 var(--ui);
+  grid-area: spec;
+  font: 400 13.5px/1.4 var(--ui);
   color: var(--text-3);
 }
 
 .search-price {
-  font: 400 13.5px/1 var(--ui);
+  grid-area: price;
+  font: 400 13.5px/1.4 var(--ui);
+  white-space: nowrap;
 }
 
 .search-empty {
@@ -840,6 +855,11 @@ a.icon-btn {
   align-items: start;
 }
 
+/* As tall as the collection beside it, so the filters can stay pinned while you scroll. */
+.shop-side {
+  align-self: stretch;
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -867,7 +887,7 @@ a.icon-btn {
 .sort select {
   font: 400 14.5px/1.2 var(--ui);
   color: var(--ink);
-  border: 1px solid var(--hair-16);
+  border: 1px solid var(--field-line);
   border-radius: 2px;
   background: var(--surface);
   padding: 10px 12px;
@@ -898,6 +918,15 @@ a.icon-btn {
 .rail {
   position: sticky;
   top: 100px;
+  /* The filters are taller than most screens: let them scroll on their own rather
+     than leave the lower ones out of reach until the end of the collection. */
+  max-height: calc(100vh - 116px);
+  max-height: calc(100dvh - 116px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px 12px 24px 6px;
+  margin: -6px -12px 0 -6px;
 }
 
 .rail-head {
@@ -948,7 +977,7 @@ a.icon-btn {
   height: 16px;
   flex: none;
   border-radius: 3px;
-  border: 1.4px solid rgba(20, 24, 27, 0.3);
+  border: 1.4px solid var(--field-line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1860,7 +1889,7 @@ input[type='range'] {
   text-transform: none;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--hair-12);
+  border: 1px solid var(--field-line);
   border-radius: 2px;
   padding: 13px 14px;
   resize: vertical;
@@ -1922,7 +1951,7 @@ input[type='range'] {
 
 .newsletter-form input {
   flex: 1;
-  border: 1px solid var(--hair-16);
+  border: 1px solid var(--field-line);
   background: var(--surface);
   border-radius: 2px;
   padding: 15px 16px;
@@ -2101,7 +2130,7 @@ input[type='range'] {
 .stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--hair-16);
+  border: 1px solid var(--field-line);
   border-radius: 2px;
 }
 
@@ -2449,7 +2478,7 @@ input[type='range'] {
 
 .field {
   width: 100%;
-  border: 1px solid var(--hair-16);
+  border: 1px solid var(--field-line);
   background: var(--surface);
   border-radius: 2px;
   padding: 14px 15px;
@@ -2651,6 +2680,37 @@ input[type='range'] {
 }
 
 /* ============ Responsive ============ */
+/* Below ~1200px the shop links no longer fit beside the centred logo (on an iPad in
+   landscape they ran into it), so they move to their own row under the logo. */
+@media (max-width: 1199px) {
+  .header-nav {
+    display: none;
+  }
+
+  .header-nav-mobile {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    padding: 0 var(--pad) 10px;
+    scrollbar-width: none;
+  }
+
+  .header-nav-mobile::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The header is a row taller here, so pinned panels sit lower. */
+  .rail {
+    top: 124px;
+    max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
+  }
+
+  .summary-card {
+    top: 124px;
+  }
+}
+
 @media (max-width: 1024px) {
   .edits-grid,
   .cats-grid {
@@ -2701,7 +2761,10 @@ input[type='range'] {
   .rail {
     display: none;
     position: static;
-    margin-bottom: 30px;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0 0 30px;
   }
 
   .rail.open {
@@ -2710,22 +2773,6 @@ input[type='range'] {
 
   .filters-toggle {
     display: inline-flex;
-  }
-
-  .header-nav {
-    display: none;
-  }
-
-  .header-nav-mobile {
-    display: flex;
-    gap: 22px;
-    overflow-x: auto;
-    padding: 0 var(--pad) 10px;
-    scrollbar-width: none;
-  }
-
-  .header-nav-mobile::-webkit-scrollbar {
-    display: none;
   }
 
   .listing-inner {
@@ -2770,6 +2817,53 @@ input[type='range'] {
   .collection-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Phones turned sideways (and other very short windows): the screen is too short
+   to keep the header pinned or to pin the filter column beside the pieces. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header {
+    position: relative;
+  }
+
+  .rail,
+  .summary-card {
+    position: static;
+  }
+
+  .rail {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Quick view: photos on the left sized to the screen height, details beside them,
+     instead of a full-width photo that pushes the name and price out of sight. */
+  .quickview {
+    grid-template-columns: auto minmax(0, 1fr);
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .qv-gallery {
+    width: 75vh;
+    width: 75dvh;
+    padding: 12px;
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+
+  .qv-thumb {
+    flex: 0 0 calc((100% - 30px) / 4);
+  }
+
+  .qv-media {
+    min-height: 0;
+  }
+
+  .qv-info {
+    padding: 24px 26px;
   }
 }
 

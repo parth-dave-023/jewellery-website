@@ -123,7 +123,7 @@ export default function Collection() {
       <ActiveChips />
       {isRail ? (
         <div className="shop-grid">
-          <div>
+          <div className="shop-side">
             <button className="filters-toggle btn-outline" onClick={() => setRailOpen((o) => !o)}>
               {railOpen ? 'Hide filters' : `Filters${activeChipCount ? ` (${activeChipCount})` : ''}`}
             </button>
