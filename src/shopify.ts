@@ -33,7 +33,11 @@ export interface InjectedProduct {
   type?: string | null
   /** One shape, or several separated by commas (e.g. "Marquise, Round"). */
   shape?: string | null
-  /** One metal, or several separated by commas when the piece comes in more than one. */
+  /**
+   * One metal; several separated by commas when the piece comes in more than one
+   * ("White Gold, Yellow Gold"); or joined with "&" when one piece combines them
+   * ("Rose Gold & White Gold").
+   */
   metal?: string | null
   purity?: string | null
   stone?: string | null
@@ -81,10 +85,10 @@ const STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Et
 const pick = <T extends string>(v: unknown, list: T[]): T | undefined =>
   typeof v === 'string' && (list as string[]).includes(v) ? (v as T) : undefined
 
-/** Comma-separated values, keeping only the ones the storefront knows. */
+/** Values separated by commas (or "&"), keeping only the ones the storefront knows. */
 const pickAll = <T extends string>(v: unknown, list: T[]): T[] =>
   typeof v === 'string'
-    ? v.split(',').map((s) => s.trim()).filter((s): s is T => (list as string[]).includes(s))
+    ? v.split(/[,&]/).map((s) => s.trim()).filter((s): s is T => (list as string[]).includes(s))
     : []
 
 const num = (v: unknown): number | undefined => {
@@ -134,6 +138,7 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
       type: pick(p.type, TYPES) ?? pick(p.productType, TYPES),
       shapes: pickAll(p.shape, SHAPES),
       metals: pickAll(p.metal, METALS),
+      twoTone: typeof p.metal === 'string' && p.metal.includes('&') ? true : undefined,
       purity: text(p.purity),
       stone: text(p.stone),
       stoneDetail: text(p.stoneDetail),

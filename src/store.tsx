@@ -80,6 +80,8 @@ const initialState: State = {
 
 /** True when the page was opened on a category URL, i.e. it starts pre-filtered. */
 export const startsFiltered = initialState.filters !== EMPTY_FILTERS
+/** Opened on a product or category link: the hero starts covered or scrolled past. */
+export const startsDeepLinked = startsFiltered || initialState.quickViewId !== null
 
 type FacetKind = 'types' | 'shapes' | 'metals' | 'carats' | 'styles'
 

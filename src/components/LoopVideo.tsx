@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { sized, type Product } from '../data/products'
+import { lightMode, posterWidth, sized, type Product } from '../data/products'
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -7,8 +7,9 @@ const reducedMotion = () =>
 /**
  * A product film that plays silently on a loop while it is on screen. Nothing is
  * downloaded until it comes near the viewport, and it pauses once it leaves, so a
- * page with several films stays light. Every film has its own pause / play button,
- * and films stay still for visitors whose device asks for reduced motion.
+ * page with several films stays light. Every film has its own pause / play button.
+ * Films stay still (showing their still frame until played) for visitors whose
+ * device asks for reduced motion, and on data-saver or very slow connections.
  */
 export default function LoopVideo({
   product,
@@ -23,7 +24,7 @@ export default function LoopVideo({
   const visible = useRef(false)
   const [near, setNear] = useState(false)
   // The visitor's choice wins: once they pause a film it stays paused.
-  const [paused, setPaused] = useState(reducedMotion)
+  const [paused, setPaused] = useState(() => reducedMotion() || lightMode)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
   const poster = product.video?.poster ?? product.images[0]
@@ -79,7 +80,7 @@ export default function LoopVideo({
       <video
         ref={ref}
         className={className}
-        poster={poster ? sized(poster, 900) : undefined}
+        poster={poster ? sized(poster, posterWidth(900)) : undefined}
         muted
         loop
         playsInline

@@ -2935,8 +2935,10 @@ input[type='range'] {
     width: 100%;
   }
 
+  /* Two pieces a row on every common phone, the 360px-wide ones included
+     (one a row only below 346px). ProductCard's GRID_SIZES follows this. */
   .product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
     gap: 22px 14px;
   }
 
@@ -3118,3 +3120,17 @@ input[type='range'] {
   }
 }
 
+
+/* ============ Lighter first paint on slow phones ============ */
+/* Sections below the collection are laid out and drawn only once the visitor
+   scrolls near them; after that the browser remembers their real height. */
+.edits,
+.films,
+.listing,
+.faq,
+.askus,
+.newsletter,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}

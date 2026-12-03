@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react'
-import { PRODUCTS, caratLabel, canBuy, formatPrice, mediaBackground, metalLabel, priceLabel, shapeLabel, sized } from '../data/products'
+import {
+  PRODUCTS,
+  caratLabel,
+  canBuy,
+  formatPrice,
+  mediaBackground,
+  metalLabel,
+  posterWidth,
+  priceLabel,
+  shapeLabel,
+  sized,
+  srcSetFor,
+} from '../data/products'
 import { shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
@@ -71,13 +83,19 @@ export default function QuickView() {
           <div className="qv-gallery">
             <div className="qv-stage">
               {isVideo && product.video ? (
-                <video key="video" poster={poster && sized(poster, 1200)} controls autoPlay muted loop playsInline>
+                <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
                   {product.video.sources.map((s) => (
                     <source key={s.src} src={s.src} type={s.type} />
                   ))}
                 </video>
               ) : (
-                <img key={current} src={sized(current, 1200)} alt={product.name} />
+                <img
+                  key={current}
+                  src={sized(current, 900)}
+                  srcSet={srcSetFor(current, [600, 900, 1200, 1600])}
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                  alt={product.name}
+                />
               )}
             </div>
             {media.length > 1 && (
@@ -94,7 +112,7 @@ export default function QuickView() {
                       onClick={() => setActive(i)}
                       aria-label={vid ? 'Play product video' : `View angle ${i + 1}`}
                     >
-                      {thumb && <img src={sized(thumb, 200)} alt="" />}
+                      {thumb && <img src={sized(thumb, 200)} alt="" loading="lazy" decoding="async" />}
                       {vid && (
                         <span className="qv-thumb-play" aria-hidden>
                           <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>

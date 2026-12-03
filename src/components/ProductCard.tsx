@@ -1,26 +1,37 @@
 import { useState } from 'react'
 import {
+  PHOTO_WIDTHS,
   canBuy,
+  canHover,
   cardImageFor,
   hoverImageFor,
   mediaBackground,
   priceLabel,
   sized,
   specLine,
+  srcSetFor,
   type Product,
 } from '../data/products'
 import { useStore } from '../store'
 import { HeartIcon } from './Icons'
 
-/** Width requested for card photos — covers a ~360px card on a 2× screen. */
-const CARD_PHOTO = 720
+/** Fallback width for card photos (browsers without srcset support). */
+const CARD_PHOTO = 600
 
-export default function ProductCard({ product }: { product: Product }) {
+/**
+ * How wide a card is drawn, so the browser fetches the smallest photo that stays
+ * sharp: two cards a row on phones (one on the narrowest), a few a row above.
+ * Matches .product-grid in global.css; other grids pass their own.
+ */
+export const GRID_SIZES = '(max-width: 345px) 92vw, (max-width: 560px) 47vw, (max-width: 1024px) 45vw, 340px'
+
+export default function ProductCard({ product, sizes = GRID_SIZES }: { product: Product; sizes?: string }) {
   const { state, dispatch } = useStore()
   const [hovered, setHovered] = useState(false)
   const wished = state.wishlist.includes(product.id)
   const base = cardImageFor(product)
-  const alt = hoverImageFor(product)
+  // The second photo only swaps in on mouse hover, so touch screens never download it.
+  const alt = canHover ? hoverImageFor(product) : undefined
   const spec = specLine(product)
   const openQuick = () => dispatch({ type: 'openQuick', id: product.id })
 
@@ -45,8 +56,11 @@ export default function ProductCard({ product }: { product: Product }) {
         {base && (
           <img
             src={sized(base, CARD_PHOTO)}
+            srcSet={srcSetFor(base, PHOTO_WIDTHS)}
+            sizes={sizes}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             className={`${hovered ? 'zoomed' : ''} ${alt && hovered ? 'fade-out' : ''}`}
             onError={(e) => {
               e.currentTarget.style.opacity = '0'
@@ -56,9 +70,12 @@ export default function ProductCard({ product }: { product: Product }) {
         {alt && (
           <img
             src={sized(alt, CARD_PHOTO)}
+            srcSet={srcSetFor(alt, PHOTO_WIDTHS)}
+            sizes={sizes}
             alt=""
             aria-hidden
             loading="lazy"
+            decoding="async"
             className={`card-hover-img ${hovered ? 'show zoomed' : ''}`}
           />
         )}

@@ -37,6 +37,8 @@ export interface Product {
   shapes: Shape[]
   /** Usually one; several when the piece is offered in more than one metal. */
   metals: Metal[]
+  /** The metals are combined in the one piece (e.g. rose and white gold), not alternatives. */
+  twoTone?: boolean
   /** e.g. 14K, 18K, 925. */
   purity?: string
   /** e.g. "Lab-grown diamond (CVD)". Only set when confirmed. */
@@ -143,15 +145,16 @@ export const SINGULAR: Record<ProductType, string> = {
   Pendants: 'Pendant',
 }
 
-/** "14K White Gold", "Sterling Silver", "14K White or Yellow Gold" — or nothing when unknown. */
+/** "14K White Gold", "Sterling Silver", "14K White or Yellow Gold", "14K Rose & White Gold" — or nothing when unknown. */
 export const metalLabel = (p: Product): string | undefined => {
   if (!p.metals.length) return undefined
   if (p.metals.length === 1 && p.metals[0] === 'Silver') return 'Sterling Silver'
   const golds = p.metals.filter((m) => m.endsWith('Gold'))
+  const joiner = p.twoTone ? ' & ' : ' or '
   const named =
     golds.length === p.metals.length && golds.length > 1
-      ? `${golds.map((m) => m.replace(' Gold', '')).join(' or ')} Gold`
-      : p.metals.join(' or ')
+      ? `${golds.map((m) => m.replace(' Gold', '')).join(joiner)} Gold`
+      : p.metals.join(joiner)
   return p.purity ? `${p.purity} ${named}` : named
 }
 
@@ -185,6 +188,34 @@ export const sized = (url: string, width: number): string => {
   const bare = url.replace(/([?&])width=\d+(&|$)/, '$1').replace(/[?&]$/, '')
   return `${bare}${bare.includes('?') ? '&' : '?'}width=${width}`
 }
+
+/** A srcset of CDN copies, so each screen downloads only the width it can show. */
+export const srcSetFor = (url: string, widths: number[]): string | undefined =>
+  /cdn\.shopify\.com\/|\/cdn\/shop\//.test(url) ? widths.map((w) => `${sized(url, w)} ${w}w`).join(', ') : undefined
+
+/** Card and tile photo widths on offer (the browser picks one from the layout width and pixel density). */
+export const PHOTO_WIDTHS = [300, 400, 500, 600, 700, 800, 1000]
+
+/** Width for a film's still frame: phones get a smaller one (a poster has no srcset). */
+export const posterWidth = (wide: number): number =>
+  typeof window !== 'undefined' && window.innerWidth < 700 ? 640 : wide
+
+/**
+ * True on devices with a mouse or trackpad. Touch screens never show the second
+ * "hover" photo, so they never download it.
+ */
+export const canHover: boolean =
+  typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+
+/**
+ * True when the visitor's browser reports Data Saver or a slow connection (2G/3G).
+ * Films then stay on their still frame until the visitor presses play.
+ */
+export const lightMode: boolean = (() => {
+  if (typeof navigator === 'undefined') return false
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  return !!c && (c.saveData === true || ['slow-2g', '2g', '3g'].includes(c.effectiveType ?? ''))
+})()
 
 /** Primary card image, if the piece has photography. */
 export const cardImageFor = (p: Product): string | undefined => p.images[0]

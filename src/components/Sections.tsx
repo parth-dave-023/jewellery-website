@@ -10,11 +10,14 @@ import {
 } from '../data/content'
 import {
   NEW_ARRIVALS,
+  PHOTO_WIDTHS,
+  canHover,
   caratLabel,
   metalLabel,
   shapeLabel,
   sized,
   specLine,
+  srcSetFor,
 } from '../data/products'
 import { isShopify, shopInfo } from '../shopify'
 import { useStore } from '../store'
@@ -22,6 +25,19 @@ import LoopVideo from './LoopVideo'
 import ProductCard from './ProductCard'
 
 /* ---------- Shop by category ---------- */
+
+/** How wide one category tile is drawn for 1–4 tiles (matches .cats-grid in global.css). */
+const tileSizes = (n: number) =>
+  n >= 4
+    ? '(max-width: 1024px) 46vw, 25vw'
+    : n === 3
+      ? '(max-width: 560px) 46vw, 33vw'
+      : n === 2
+        ? '50vw'
+        : '(max-width: 560px) 92vw, 520px'
+
+/** Wider photos (the listing example and the Ask us panel) get a wider choice of sizes. */
+const WIDE_WIDTHS = [400, 600, 800, 1000, 1200]
 
 export function CategoryTiles() {
   const { shopWithFilters } = useStore()
@@ -46,8 +62,27 @@ export function CategoryTiles() {
             }}
           >
             <span className="cat-media">
-              <img src={sized(t.photo.src, 900)} alt={t.photo.alt} loading="lazy" />
-              {t.alt && <img className="cat-alt" src={sized(t.alt.src, 900)} alt="" aria-hidden loading="lazy" />}
+              <img
+                src={sized(t.photo.src, 600)}
+                srcSet={srcSetFor(t.photo.src, PHOTO_WIDTHS)}
+                sizes={tileSizes(CATEGORY_TILES.length)}
+                alt={t.photo.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              {/* The second photo only fades in on mouse hover, so touch screens skip it. */}
+              {t.alt && canHover && (
+                <img
+                  className="cat-alt"
+                  src={sized(t.alt.src, 600)}
+                  srcSet={srcSetFor(t.alt.src, PHOTO_WIDTHS)}
+                  sizes={tileSizes(CATEGORY_TILES.length)}
+                  alt=""
+                  aria-hidden
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
             </span>
             <span className="cat-label">
               <span className="cat-name">{t.type}</span>
@@ -96,7 +131,7 @@ export function NewArrivals() {
         </p>
         <div className="newin-grid">
           {shown.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} sizes="(max-width: 1024px) 46vw, 25vw" />
           ))}
         </div>
         {pages > 1 && (
@@ -135,7 +170,14 @@ export function EditsBand() {
         {EDITS.map((e) => (
           <button key={e.id} className="edit-card" onClick={() => shopWithFilters(e.filters)}>
             <span className="edit-media">
-              <img src={sized(e.photo.src, 800)} alt="" loading="lazy" />
+              <img
+                src={sized(e.photo.src, 600)}
+                srcSet={srcSetFor(e.photo.src, PHOTO_WIDTHS)}
+                sizes="(max-width: 560px) 92vw, (max-width: 1024px) 46vw, 25vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
             </span>
             <span className="edit-head">
               <span className="edit-title">{e.title}</span>
@@ -204,7 +246,14 @@ export function HowWeList() {
         {p && (
           <div className="listing-example">
             <button className="listing-photo" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${p.name}`}>
-              <img src={sized(p.images[0], 1000)} alt={p.name} loading="lazy" />
+              <img
+                src={sized(p.images[0], 800)}
+                srcSet={srcSetFor(p.images[0], WIDE_WIDTHS)}
+                sizes="(max-width: 560px) 92vw, (max-width: 1024px) 80vw, 520px"
+                alt={p.name}
+                loading="lazy"
+                decoding="async"
+              />
             </button>
             <div className="tag-card">
               <p className="tag-title">{p.name}</p>
@@ -305,7 +354,14 @@ export function AskUs() {
         </div>
         {photo && feature && (
           <button className="askus-media" onClick={() => dispatch({ type: 'openQuick', id: feature.id })} aria-label={`Open ${feature.name}`}>
-            <img src={sized(photo, 1100)} alt={feature.name} loading="lazy" />
+            <img
+              src={sized(photo, 800)}
+              srcSet={srcSetFor(photo, WIDE_WIDTHS)}
+              sizes="(max-width: 1024px) 94vw, (max-width: 1340px) 42vw, 560px"
+              alt={feature.name}
+              loading="lazy"
+              decoding="async"
+            />
           </button>
         )}
       </div>

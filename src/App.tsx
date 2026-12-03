@@ -24,7 +24,7 @@ import Footer from './components/Footer'
 
 function ShopView() {
   return (
-    <>
+    <main>
       <Hero />
       <CategoryTiles />
       <ShapeStrip />
@@ -36,7 +36,7 @@ function ShopView() {
       <Faq />
       <AskUs />
       <Newsletter />
-    </>
+    </main>
   )
 }
 
