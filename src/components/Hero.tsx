@@ -7,6 +7,11 @@ import { asset } from '../shopifyAssets'
  * hero photo, so they get a square crop of it: the same framing at about half the
  * download. The theme preloads the matching file with the same media queries
  * (layout/theme.liquid), so keep the two in step.
+ *
+ * On the home page the theme also writes this whole section into the page as plain
+ * HTML (snippets/mj-shell.liquid) so the photo and text show before the app has
+ * loaded; the app then takes those elements over. Change the markup here and there
+ * together: same elements, classes, text and image addresses.
  */
 export const HERO_TALL = '(max-width: 900px) and (max-aspect-ratio: 39/50)'
 

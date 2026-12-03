@@ -94,6 +94,12 @@ function NavLinks() {
   )
 }
 
+/**
+ * On Shopify the theme writes this banner and header into the page as plain HTML
+ * (snippets/mj-shell.liquid on the `shopify` branch) so they show before the app has
+ * loaded; the app then takes those elements over. Change the markup here and there
+ * together: same elements, classes and text.
+ */
 export default function Header() {
   const { state, dispatch, cartCount } = useStore()
   const home = () => {

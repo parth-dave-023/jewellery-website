@@ -65,5 +65,12 @@ The site is built to stay quick on low-end phones and slow connections:
   theme with the same media query as `src/components/Hero.tsx`.
 - Fonts are self-hosted and preloaded; the styles are inlined; the script loads from the
   top of the page.
+- The theme writes the top of the page (offer banner, header and, on the home page, the
+  hero photo and text) into the HTML itself (`snippets/mj-shell.liquid`), so it appears
+  before the script has arrived. `src/main.tsx` uses Preact's own `render()`, which takes
+  those elements over as they are instead of drawing them again. Keep that snippet's
+  markup identical to `src/components/Header.tsx` and `src/components/Hero.tsx`.
+- The product catalogue (`window.MJ_PRODUCTS`) sits at the end of the page, so it never
+  holds up the first paint.
 - Films load only when they come near the screen, and stay paused (showing a still) on
   data-saver or very slow connections and for reduced-motion settings.
