@@ -24,8 +24,8 @@
     {%- comment -%}
       The app's script, fonts and first photo are requested straight away, before
       Shopify's own scripts, so the page shows up quickly even on slow connections.
-      Module scripts run only after the page is read, so the catalogue below and
-      the page body are in place when the app starts.
+      Module scripts run only after the whole page is read, so the catalogue at the
+      end of the page is in place when the app starts.
     {%- endcomment -%}
     <script type="module" src="{{ 'mj-app.js' | asset_url }}"></script>
     <link rel="preload" href="{{ 'mj-jost.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
@@ -80,11 +80,14 @@
         "/img/hero-m.jpg": {{ 'mj-hero-m.jpg' | asset_url | json }}
       };
     </script>
-
-    {%- render 'mj-catalog' -%}
   </head>
   <body>
-    <div id="root"></div>
+    {%- comment -%}
+      The banner, header and (on the home page) hero photo are written into the page
+      here, so they show before the app has loaded; the app takes them over when it
+      starts. See snippets/mj-shell.liquid.
+    {%- endcomment -%}
+    <div id="root">{%- render 'mj-shell' -%}</div>
     {%- comment -%}
       The app renders every storefront view itself, so whatever a template would
       output on these page types is deliberately discarded. That keeps leftover
@@ -124,5 +127,10 @@
     {%- else -%}
       {{ content_for_layout }}
     {%- endif %}
+    {%- comment -%}
+      The catalogue is the largest part of the page, so it comes last: everything
+      above can be drawn while it is still arriving.
+    {%- endcomment -%}
+    {%- render 'mj-catalog' %}
   </body>
 </html>

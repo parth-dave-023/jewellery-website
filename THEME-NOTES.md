@@ -10,9 +10,14 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
   Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
+- `snippets/mj-shell.liquid` — the offer banner, header and (home page) hero, written
+  into the page so they show before the app's script has arrived. The app takes these
+  elements over when it starts, so their markup must match `src/components/Header.tsx`
+  and `src/components/Hero.tsx` on `main` exactly. Change them together.
 - `snippets/mj-catalog.liquid` — hands the app the live catalogue
   (`window.MJ_PRODUCTS`): every product published to the Online Store, with its
-  price, stock, options, photos, video and `spec` metafields.
+  price, stock, options, photos, video and `spec` metafields. It is written at the
+  end of the page, so the page can be drawn while it is still arriving.
 - `assets/mj-hero.png` — the homepage hero photo; `assets/mj-hero-m.jpg` is its square
   middle crop for phones held upright (same framing, smaller file).
 - Every template is empty (`{"sections": {}, "order": []}`) — the app renders all
