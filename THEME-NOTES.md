@@ -5,13 +5,16 @@ The live theme for https://minimalistjewellery.com. It is a blank Online Store
 whole storefront (browsing, filters, quick view, bag) is that one app.
 
 ## What's here
-- `assets/mj-app.js` + `assets/mj-app.css` — the compiled storefront app
-  (source is on the `main` branch of this repo).
+- `assets/mj-app.js` — the compiled storefront app (source is on the `main` branch of
+  this repo). Its styles are inlined from `snippets/mj-style.liquid`.
+- `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
+  Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
 - `snippets/mj-catalog.liquid` — hands the app the live catalogue
   (`window.MJ_PRODUCTS`): every product published to the Online Store, with its
   price, stock, options, photos, video and `spec` metafields.
-- `assets/mj-hero.png` — the homepage hero photo.
+- `assets/mj-hero.png` — the homepage hero photo; `assets/mj-hero-m.jpg` is its square
+  middle crop for phones held upright (same framing, smaller file).
 - Every template is empty (`{"sections": {}, "order": []}`) — the app renders all
   views. A product URL opens that piece; a collection URL opens that category.
 - `layout/password.liquid` — branded "opening soon" gate.
@@ -25,6 +28,7 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 ## Updating the app
 Shopify is connected to this branch and pulls every push.
 1. On `main`: `npm run build -- --base=./`
-2. Copy `dist/assets/index-*.js` over `assets/mj-app.js` and
-   `dist/assets/index-*.css` over `assets/mj-app.css` here.
+2. Copy `dist/assets/index-*.js` over `assets/mj-app.js`, and rewrite
+   `snippets/mj-style.liquid` as its first comment line followed by `<style>` +
+   `dist/assets/index-*.css` + `</style>`.
 3. Commit and push. (Pull first — Shopify's theme editor commits here too.)

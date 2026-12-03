@@ -5,7 +5,7 @@
   Only products published to the Online Store appear. Price, stock, options
   (e.g. Size), photos and video are the product's own Shopify fields; the
   optional `spec` metafields add type / shape / metal / purity / stone /
-  stone details / carat / metal weight / style / tag / hover / blurb. Anything
+  stone details / carat / metal weight / style / tag / blurb. Anything
   left blank is simply not shown by the app, and a piece can only be bought
   once it has a price and stock.
 {%- endcomment -%}
@@ -26,48 +26,110 @@
     }
   };
 </script>
+{%- comment -%}
+  The feed below is written with echo so it comes out as one compact line of
+  JSON. For video, the app plays the adaptive stream where it can, else one MP4
+  (480p on phones, 720p above), so larger MP4 copies are left out.
+{%- endcomment -%}
 <script>
   window.MJ_PRODUCTS = [
-    {%- paginate collections.all.products by 250 -%}
-      {%- for product in collections.all.products -%}
-        {%- assign video = product.media | where: 'media_type', 'video' | first -%}
-        {
-          "id": {{ product.id | json }},
-          "handle": {{ product.handle | json }},
-          "title": {{ product.title | json }},
-          "productType": {{ product.type | json }},
-          "optionName": {{ product.options.first | json }},
-          "variants": [
-            {%- for v in product.variants -%}
-              {
-                "id": {{ v.id | json }},
-                "title": {{ v.title | json }},
-                "price": {{ v.price | divided_by: 100.0 | json }},
-                "available": {{ v.available | json }},
-                "max": {% if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' %}{{ v.inventory_quantity | json }}{% else %}null{% endif %}
-              }{%- unless forloop.last -%},{%- endunless -%}
-            {%- endfor -%}
-          ],
-          "images": [{%- for img in product.images limit: 8 -%}{{ img | image_url: width: 1200 | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
-          "video": {% if video %}{
-            "poster": {{ video.preview_image | image_url: width: 1200 | json }},
-            "sources": [{%- for s in video.sources -%}{ "url": {{ s.url | json }}, "format": {{ s.format | json }}, "height": {{ s.height | json }} }{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]
-          }{% else %}null{% endif %},
-          "videoUrl": {{ product.metafields.spec.video_url.value | json }},
-          "type": {{ product.metafields.spec.type.value | json }},
-          "shape": {{ product.metafields.spec.shape.value | json }},
-          "metal": {{ product.metafields.spec.metal.value | json }},
-          "purity": {{ product.metafields.spec.purity.value | json }},
-          "stone": {{ product.metafields.spec.stone.value | json }},
-          "stoneDetail": {{ product.metafields.spec.stone_detail.value | json }},
-          "carat": {{ product.metafields.spec.carat.value | json }},
-          "metalWeight": {{ product.metafields.spec.gold_weight.value | json }},
-          "style": {{ product.metafields.spec.style.value | json }},
-          "tag": {{ product.metafields.spec.tag.value | json }},
-          "hover": {{ product.metafields.spec.hover.value | json }},
-          "blurb": {{ product.metafields.spec.blurb.value | json }}
-        }{%- unless forloop.last -%},{%- endunless -%}
-      {%- endfor -%}
-    {%- endpaginate -%}
+  {%- paginate collections.all.products by 250 -%}
+    {%- for product in collections.all.products -%}
+      {%- liquid
+        assign video = product.media | where: 'media_type', 'video' | first
+        unless forloop.first
+          echo ','
+        endunless
+        echo '{"id":'
+        echo product.id | json
+        echo ',"handle":'
+        echo product.handle | json
+        echo ',"title":'
+        echo product.title | json
+        echo ',"productType":'
+        echo product.type | json
+        echo ',"optionName":'
+        echo product.options.first | json
+        echo ',"variants":['
+        for v in product.variants
+          unless forloop.first
+            echo ','
+          endunless
+          echo '{"id":'
+          echo v.id | json
+          echo ',"title":'
+          echo v.title | json
+          echo ',"price":'
+          echo v.price | divided_by: 100.0 | json
+          echo ',"available":'
+          echo v.available | json
+          echo ',"max":'
+          if v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+            echo v.inventory_quantity | json
+          else
+            echo 'null'
+          endif
+          echo '}'
+        endfor
+        echo '],"images":['
+        for img in product.images limit: 8
+          unless forloop.first
+            echo ','
+          endunless
+          echo img | image_url: width: 1200 | json
+        endfor
+        echo '],"video":'
+        if video
+          echo '{"poster":'
+          echo video.preview_image | image_url: width: 1200 | json
+          echo ',"sources":['
+          assign shown = 0
+          for s in video.sources
+            if s.format == 'm3u8' or s.height <= 720
+              if shown > 0
+                echo ','
+              endif
+              assign shown = shown | plus: 1
+              echo '{"url":'
+              echo s.url | json
+              echo ',"format":'
+              echo s.format | json
+              echo ',"height":'
+              echo s.height | json
+              echo '}'
+            endif
+          endfor
+          echo ']}'
+        else
+          echo 'null'
+        endif
+        echo ',"videoUrl":'
+        echo product.metafields.spec.video_url.value | json
+        echo ',"type":'
+        echo product.metafields.spec.type.value | json
+        echo ',"shape":'
+        echo product.metafields.spec.shape.value | json
+        echo ',"metal":'
+        echo product.metafields.spec.metal.value | json
+        echo ',"purity":'
+        echo product.metafields.spec.purity.value | json
+        echo ',"stone":'
+        echo product.metafields.spec.stone.value | json
+        echo ',"stoneDetail":'
+        echo product.metafields.spec.stone_detail.value | json
+        echo ',"carat":'
+        echo product.metafields.spec.carat.value | json
+        echo ',"metalWeight":'
+        echo product.metafields.spec.gold_weight.value | json
+        echo ',"style":'
+        echo product.metafields.spec.style.value | json
+        echo ',"tag":'
+        echo product.metafields.spec.tag.value | json
+        echo ',"blurb":'
+        echo product.metafields.spec.blurb.value | json
+        echo '}'
+      -%}
+    {%- endfor -%}
+  {%- endpaginate -%}
   ];
 </script>

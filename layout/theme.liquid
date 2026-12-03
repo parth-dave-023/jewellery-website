@@ -5,21 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f7f3ec">
     <link rel="canonical" href="{{ canonical_url }}">
-    <meta name="description" content="{{ page_description | default: 'Minimalist Jewellery: tennis bracelets, necklaces, earrings and rings in gold and sterling silver, each listed with its metal, stones and weights.' | escape }}">
-    <title>{{ page_title | default: shop.name }}</title>
+    {%- liquid
+      assign mj_description = page_description | default: 'Minimalist Jewellery: tennis bracelets, necklaces, earrings and rings in gold and sterling silver, each listed with its metal, stones and weights.'
+      assign mj_title = page_title | default: shop.name
+      assign mj_hero = 'mj-hero.png' | asset_url
+      assign mj_share_image = mj_hero | append: '&width=1200'
+      assign mj_share_type = 'website'
+      if request.page_type == 'product'
+        assign mj_share_type = 'product'
+        if product.featured_image
+          assign mj_share_image = product.featured_image | image_url: width: 1200
+        endif
+      endif
+    -%}
+    <meta name="description" content="{{ mj_description | escape }}">
+    <title>{{ mj_title }}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    {%- comment -%}
+      The app's script, fonts and first photo are requested straight away, before
+      Shopify's own scripts, so the page shows up quickly even on slow connections.
+      Module scripts run only after the page is read, so the catalogue below and
+      the page body are in place when the app starts.
+    {%- endcomment -%}
+    <script type="module" src="{{ 'mj-app.js' | asset_url }}"></script>
+    <link rel="preload" href="{{ 'mj-jost.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ 'mj-marcellus.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+    {%- if request.page_type == 'product' and product.images.size > 0 -%}
+      {%- assign mj_first = product.images.first %}
+    <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_first | image_url: width: 600 }} 600w, {{ mj_first | image_url: width: 900 }} 900w, {{ mj_first | image_url: width: 1200 }} 1200w, {{ mj_first | image_url: width: 1600 }} 1600w" imagesizes="(max-width: 900px) 100vw, 50vw">
+    {%- elsif request.page_type == 'index' -%}
+      {%- comment -%} Same files and media queries as the hero in src/components/Hero.tsx. {%- endcomment %}
+    <link rel="preload" as="image" fetchpriority="high" href="{{ 'mj-hero-m.jpg' | asset_url }}" media="(max-width: 900px) and (max-aspect-ratio: 39/50)">
+    <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_hero }}&width=1000 1000w, {{ mj_hero }}&width=1400 1400w, {{ mj_hero }}&width=1774 1774w" imagesizes="(max-aspect-ratio: 9/5) 180vh, 100vw" media="(min-width: 901px), (min-aspect-ratio: 39/50)">
+    {%- endif %}
+    <style>
+      @font-face {
+        font-family: 'Jost';
+        font-style: normal;
+        font-weight: 300 600;
+        font-display: swap;
+        src: url({{ 'mj-jost.woff2' | asset_url }}) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Marcellus';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url({{ 'mj-marcellus.woff2' | asset_url }}) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+    </style>
+
+    <meta property="og:site_name" content="{{ shop.name | escape }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:type" content="{{ mj_share_type }}">
+    <meta property="og:title" content="{{ mj_title | escape }}">
+    <meta property="og:description" content="{{ mj_description | escape }}">
+    <meta property="og:image" content="https:{{ mj_share_image }}">
+    <meta property="og:image:secure_url" content="https:{{ mj_share_image }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ mj_title | escape }}">
+    <meta name="twitter:description" content="{{ mj_description | escape }}">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' fill='none' stroke='%2316181B' stroke-width='1.5' transform='rotate(45 12 12)'/%3E%3C/svg%3E">
 
     {{ content_for_header }}
 
-    {{ 'mj-app.css' | asset_url | stylesheet_tag }}
+    {%- comment -%} The app's styles, inlined: one less file to wait for before the first paint. {%- endcomment -%}
+    {%- render 'mj-style' %}
 
     <script>
       window.MJ_ASSETS = {
-        "/img/hero.png": {{ 'mj-hero.png' | asset_url | json }}
+        "/img/hero.png": {{ mj_hero | json }},
+        "/img/hero-m.jpg": {{ 'mj-hero-m.jpg' | asset_url | json }}
       };
     </script>
 
@@ -66,6 +124,5 @@
     {%- else -%}
       {{ content_for_layout }}
     {%- endif %}
-    <script type="module" src="{{ 'mj-app.js' | asset_url }}"></script>
   </body>
 </html>
