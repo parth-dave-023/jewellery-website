@@ -3123,14 +3123,16 @@ input[type='range'] {
 
 /* ============ Lighter first paint on slow phones ============ */
 /* Sections below the collection are laid out and drawn only once the visitor
-   scrolls near them; after that the browser remembers their real height. */
+   scrolls near them; after that the browser remembers their real height.
+   Not the footer: it is small, so there is little to save, and accessibility
+   checkers (Lighthouse) misplace text inside a skipped section and compare the
+   footer's light text with the cream page instead of its dark background. */
 .edits,
 .films,
 .listing,
 .faq,
 .askus,
-.newsletter,
-.footer {
+.newsletter {
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
 }
