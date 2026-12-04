@@ -4,7 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f7f3ec">
-    <link rel="canonical" href="{{ canonical_url }}">
+    {%- comment -%}
+      When a visitor follows a link to another site, that site learns only
+      "minimalistjewellery.com", never the page or search they came from.
+    {%- endcomment %}
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="{{ canonical_url | escape }}">
     {%- liquid
       assign mj_description = page_description | default: 'Minimalist Jewellery: tennis bracelets, necklaces, earrings and rings in gold and sterling silver, each listed with its metal, stones and weights.'
       assign mj_title = page_title | default: shop.name
@@ -19,15 +24,17 @@
       endif
     -%}
     <meta name="description" content="{{ mj_description | escape }}">
-    <title>{{ mj_title }}</title>
+    <title>{{ mj_title | escape }}</title>
 
     {%- comment -%}
       The app's script, fonts and first photo are requested straight away, before
       Shopify's own scripts, so the page shows up quickly even on slow connections.
       Module scripts run only after the whole page is read, so the catalogue at the
       end of the page is in place when the app starts.
+      The script gets a full https:// address (Shopify writes "//…"), so security
+      scanners can see it is always loaded over a secure connection.
     {%- endcomment -%}
-    <script type="module" src="{{ 'mj-app.js' | asset_url }}"></script>
+    <script type="module" src="{{ 'mj-app.js' | asset_url | prepend: 'https:' | replace_first: 'https:https:', 'https:' }}"></script>
     <link rel="preload" href="{{ 'mj-jost.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ 'mj-marcellus.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     {%- if request.page_type == 'product' and product.images.size > 0 -%}
@@ -58,7 +65,7 @@
     </style>
 
     <meta property="og:site_name" content="{{ shop.name | escape }}">
-    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:url" content="{{ canonical_url | escape }}">
     <meta property="og:type" content="{{ mj_share_type }}">
     <meta property="og:title" content="{{ mj_title | escape }}">
     <meta property="og:description" content="{{ mj_description | escape }}">

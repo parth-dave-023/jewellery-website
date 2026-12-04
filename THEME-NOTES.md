@@ -37,3 +37,17 @@ Shopify is connected to this branch and pulls every push.
    `snippets/mj-style.liquid` as its first comment line followed by `<style>` +
    `dist/assets/index-*.css` + `</style>`.
 3. Commit and push. (Pull first — Shopify's theme editor commits here too.)
+
+## Security rules (keep them)
+- Payments happen only in Shopify's own hosted checkout. The app never shows a
+  payment form: its demo checkout exists only in local previews (`npm run dev`)
+  and is left out of `assets/mj-app.js`. After a build, `grep "Card number"
+  assets/mj-app.js` must find nothing.
+- Anything a visitor can type (search words, the contact form) is never written
+  into the page raw: use `| escape` in HTML and `| json` inside scripts.
+- The app's script is linked with a full `https://` address
+  (`layout/theme.liquid`); keep it that way, and load no scripts from other sites.
+- The bag and wishlist are kept in the shopper's browser (`localStorage`, pieces
+  and quantities only, nothing personal).
+- Shopify sets the security headers (HTTPS only, no framing, no MIME sniffing)
+  and handles card data (PCI DSS Level 1); a theme can't change either.
