@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import { LockIcon } from './Icons'
 
 export default function CartView() {
-  const { dispatch, cartProducts, subtotal, tax, total, isShopify, checkout } = useStore()
+  const { state, dispatch, cartProducts, subtotal, tax, total, isShopify, checkout } = useStore()
 
   return (
     <main className="container page">
@@ -56,7 +56,8 @@ export default function CartView() {
           </div>
           <aside className="summary-card">
             <h2>Order summary</h2>
-            {isShopify ? (
+            {/* On the store this is always the real summary; the demo one is for local previews only. */}
+            {!import.meta.env.DEV || isShopify ? (
               <>
                 <div className="foot-row grand">
                   <span>SUBTOTAL</span>
@@ -84,9 +85,14 @@ export default function CartView() {
                 </div>
               </>
             )}
-            <button className="btn-ink block" onClick={checkout}>
-              Proceed to checkout
+            <button className="btn-ink block" onClick={checkout} disabled={state.checkingOut} aria-busy={state.checkingOut}>
+              {state.checkingOut ? 'Opening checkout…' : 'Proceed to checkout'}
             </button>
+            {state.checkoutError && (
+              <p className="checkout-error" role="alert">
+                {state.checkoutError}
+              </p>
+            )}
             <p className="secure-line">
               <LockIcon /> Secure encrypted checkout
             </p>

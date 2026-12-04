@@ -136,7 +136,8 @@ export default function CartDrawer() {
               <span>Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
-            {isShopify ? (
+            {/* On the store this is always the real note; the demo total is for local previews only. */}
+            {!import.meta.env.DEV || isShopify ? (
               <p className="foot-note">Taxes &amp; shipping calculated at checkout</p>
             ) : (
               <div className="foot-row">
@@ -144,9 +145,14 @@ export default function CartDrawer() {
                 <span>{formatPrice(total)}</span>
               </div>
             )}
-            <button className="btn-ink block" onClick={checkout}>
-              Checkout
+            <button className="btn-ink block" onClick={checkout} disabled={state.checkingOut} aria-busy={state.checkingOut}>
+              {state.checkingOut ? 'Opening checkout…' : 'Checkout'}
             </button>
+            {state.checkoutError && (
+              <p className="checkout-error" role="alert">
+                {state.checkoutError}
+              </p>
+            )}
             <button className="btn-outline block" onClick={() => dispatch({ type: 'go', view: 'cart' })}>
               View full bag
             </button>

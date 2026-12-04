@@ -61,7 +61,14 @@ interface MJWindow {
 }
 const w = (typeof window !== 'undefined' ? window : {}) as unknown as MJWindow
 
-export const isShopify: boolean = !!w.MJ_SHOPIFY
+/**
+ * True when the app runs on the store: real catalogue, real bag and Shopify's own
+ * checkout. A production build is only ever served by the Shopify theme, so there
+ * it is always true. The demo checkout (with its sample card fields), demo totals
+ * and demo newsletter exist only in `npm run dev` previews and are left out of the
+ * compiled app, so the live site can never show a payment form that isn't Shopify's.
+ */
+export const isShopify: boolean = import.meta.env.DEV ? !!w.MJ_SHOPIFY : true
 
 /** Shop details the theme passes along: contact email, contact/about pages and policy pages. */
 export const shopInfo = {
@@ -162,26 +169,55 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
 /** The live catalogue the theme injected (empty if nothing is published yet). */
 export const injectedCatalog = (): Product[] => toProducts(w.MJ_PRODUCTS ?? [])
 
+const CHECKOUT_FAILED = 'We could not open checkout just now. Please check your connection and try again.'
+
+const postJson = (url: string, body?: unknown) =>
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
 /**
- * Sync the app cart into Shopify's real cart, then hand off to Shopify's hosted
- * checkout (real payment, order + invoice). The app cart is the source of truth,
- * so we clear Shopify's cart and re-add the current lines.
+ * Copy the app's bag into Shopify's real cart, ready for Shopify's hosted checkout
+ * (real payment, order + invoice). The app's bag is the source of truth, so
+ * Shopify's cart is cleared and the current lines added again.
+ *
+ * Resolves with null when both steps worked. Otherwise it resolves with a short
+ * message for the shopper, who stays on the bag instead of landing on an empty or
+ * partly filled checkout. Shopify's own reason is shown when it gives one (for
+ * example when fewer pieces are left in stock than are in the bag).
  */
-export async function checkoutWithShopify(lines: { variantId?: number; qty: number }[]): Promise<void> {
+export async function copyBagToShopifyCart(lines: { variantId?: number; qty: number }[]): Promise<string | null> {
   const items = lines
-    .filter((l) => typeof l.variantId === 'number')
+    .filter((l) => typeof l.variantId === 'number' && l.qty > 0)
     .map((l) => ({ id: l.variantId as number, quantity: l.qty }))
+  if (!items.length) return CHECKOUT_FAILED
   try {
-    await fetch('/cart/clear.js', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
-    if (items.length) {
-      await fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items }),
-      })
+    if (!(await postJson('/cart/clear.js')).ok) return CHECKOUT_FAILED
+    const added = await postJson('/cart/add.js', { items })
+    if (!added.ok) {
+      const why = (await added.json().catch(() => null)) as { description?: unknown } | null
+      const reason = typeof why?.description === 'string' ? why.description.trim() : ''
+      return reason || CHECKOUT_FAILED
     }
   } catch {
-    /* proceed to checkout regardless; Shopify will show whatever synced */
+    return CHECKOUT_FAILED
   }
-  window.location.href = '/checkout'
+  return null
+}
+
+/**
+ * How many pieces are in Shopify's own cart right now, or null if that can't be
+ * read. Shopify empties its cart once an order is placed.
+ */
+export async function shopifyCartCount(): Promise<number | null> {
+  try {
+    const res = await fetch('/cart.js', { headers: { Accept: 'application/json' } })
+    if (!res.ok) return null
+    const cart = (await res.json()) as { item_count?: unknown }
+    return typeof cart.item_count === 'number' ? cart.item_count : null
+  } catch {
+    return null
+  }
 }

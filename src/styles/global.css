@@ -2429,6 +2429,16 @@ input[type='range'] {
   color: var(--text-3);
 }
 
+/* Why the bag couldn't be handed to checkout (same look as the contact form's notes). */
+.checkout-error {
+  margin: 12px 0 4px;
+  font: 400 14px/1.5 var(--ui);
+  color: var(--ink);
+  border-left: 2px solid var(--teal);
+  padding: 2px 0 2px 12px;
+  text-align: left;
+}
+
 .checkout-head {
   display: flex;
   justify-content: space-between;

@@ -70,8 +70,11 @@ function Shell() {
       <Header />
       {state.view === 'shop' && (nativeHtml ? <NativePage /> : <ShopView />)}
       {state.view === 'cart' && <CartView />}
-      {state.view === 'checkout' && <CheckoutView />}
-      {state.view === 'confirmation' && <Confirmation />}
+      {/* Local previews only: the demo checkout (sample card fields) and its
+          confirmation are left out of the store's build entirely. On the store,
+          checkout is always Shopify's own hosted checkout. */}
+      {import.meta.env.DEV && state.view === 'checkout' && <CheckoutView />}
+      {import.meta.env.DEV && state.view === 'confirmation' && <Confirmation />}
       {(state.view === 'shop' || state.view === 'cart') && <Footer />}
       <CartDrawer />
       <WishlistPanel />

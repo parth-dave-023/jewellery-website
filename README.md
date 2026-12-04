@@ -74,3 +74,25 @@ The site is built to stay quick on low-end phones and slow connections:
   holds up the first paint.
 - Films load only when they come near the screen, and stay paused (showing a still) on
   data-saver or very slow connections and for reduced-motion settings.
+
+## Bag and checkout
+
+- The bag and wishlist are kept in the shopper's browser (`localStorage`: pieces and
+  quantities only, nothing personal), so they survive moving between pages and coming
+  back from checkout. Pieces no longer for sale are dropped and quantities are capped at
+  the stock when the page opens.
+- Checkout copies the bag into Shopify's cart (`/cart/clear.js`, then `/cart/add.js`) and
+  only then opens Shopify's checkout. If that fails, the shopper stays on the bag and sees
+  why (Shopify's own reason when it gives one, e.g. fewer pieces left in stock).
+- Shopify empties its cart once an order is placed. When the shopper comes back after
+  checkout and Shopify's cart is empty, the bag is emptied too.
+
+## Security
+
+- Payments only ever happen in Shopify's hosted checkout. The demo checkout and its card
+  fields exist only in `npm run dev`; `import.meta.env.DEV` keeps them out of the build.
+  After a build, `grep "Card number" dist/assets/*.js` must find nothing.
+- Shopify's catalogue is read as data and rendered as text. The only HTML the app inserts
+  is Shopify's own rendering of policy pages and admin-written pages (`src/native.ts`).
+- Run `npm audit` before publishing; the build tools must show no known vulnerabilities.
+- The theme side's rules are in `THEME-NOTES.md` on the `shopify` branch.

@@ -390,7 +390,7 @@ export function Newsletter() {
         <p>Only when there is something new to show you. Unsubscribe from any email.</p>
         {done ? (
           <p className="newsletter-done">Thank you — you are on the list.</p>
-        ) : isShopify ? (
+        ) : !import.meta.env.DEV || isShopify ? (
           // Shopify's own customer form: the address is saved as a subscribed customer in Shopify admin.
           <form className="newsletter-form" method="post" action="/contact#newsletter" acceptCharset="UTF-8">
             <input type="hidden" name="form_type" value="customer" />

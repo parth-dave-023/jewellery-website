@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import {
   EMPTY_FILTERS,
   TAX_RATE,
@@ -12,7 +12,7 @@ import {
   type SortKey,
   type Variant,
 } from './data/products'
-import { isShopify, checkoutWithShopify } from './shopify'
+import { isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
 
 export type View = 'shop' | 'cart' | 'checkout' | 'confirmation'
 export type BrowseMode = 'rail' | 'discover'
@@ -34,6 +34,55 @@ const findLine = (l: { id: string; variantId?: number }) => {
   return { product, variant }
 }
 
+/**
+ * The bag and the wishlist are kept in this browser (pieces and quantities only,
+ * nothing about the shopper), so they survive moving between pages and coming
+ * back from checkout.
+ */
+const SAVED_KEY = 'mj-bag-v1'
+/** Set when the bag is handed to Shopify's checkout; see StoreProvider. */
+const CHECKOUT_KEY = 'mj-checkout-v1'
+
+const local = {
+  get: (key: string): string | null => {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  },
+  set: (key: string, value: string | null): void => {
+    try {
+      if (value === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, value)
+    } catch {
+      /* storage blocked or full: the bag still works on this page */
+    }
+  },
+}
+
+/** The saved bag and wishlist, keeping only pieces still for sale and no more than is in stock. */
+const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
+  let saved: { cart?: unknown; wishlist?: unknown } | null = null
+  try {
+    saved = JSON.parse(local.get(SAVED_KEY) ?? 'null')
+  } catch {
+    saved = null
+  }
+  const lines = Array.isArray(saved?.cart) ? (saved.cart as Partial<CartLine>[]) : []
+  const cart = lines.flatMap((l): CartLine[] => {
+    if (!l || typeof l.id !== 'string' || typeof l.qty !== 'number' || !(l.qty >= 1)) return []
+    const line = { id: l.id, variantId: typeof l.variantId === 'number' ? l.variantId : undefined }
+    const { product, variant } = findLine(line)
+    if (!product || (product.variants && !variant) || !canBuy(product, variant)) return []
+    const qty = Math.min(Math.floor(l.qty), (variant ?? product).max ?? Infinity)
+    return qty >= 1 ? [{ ...line, qty }] : []
+  })
+  const ids = Array.isArray(saved?.wishlist) ? saved.wishlist : []
+  const wishlist = ids.filter((id): id is string => typeof id === 'string' && PRODUCTS.some((p) => p.id === id))
+  return { cart, wishlist }
+}
+
 interface State {
   view: View
   browseMode: BrowseMode
@@ -46,6 +95,10 @@ interface State {
   searchOpen: boolean
   quickViewId: string | null
   orderNo: string | null
+  /** The bag is being handed to Shopify's checkout (the button waits meanwhile). */
+  checkingOut: boolean
+  /** Why the last hand-off to checkout didn't work, shown under the checkout button. */
+  checkoutError: string | null
 }
 
 /**
@@ -68,13 +121,14 @@ const initialState: State = {
   browseMode: 'rail',
   filters: EMPTY_FILTERS,
   sort: 'featured',
-  cart: [],
-  wishlist: [],
+  ...readSaved(),
   drawerOpen: false,
   wishlistOpen: false,
   searchOpen: false,
   quickViewId: null,
   orderNo: null,
+  checkingOut: false,
+  checkoutError: null,
   ...startFromUrl(),
 }
 
@@ -103,6 +157,10 @@ type Action =
   | { type: 'closeQuick' }
   | { type: 'go'; view: View }
   | { type: 'placeOrder' }
+  | { type: 'checkoutStart' }
+  | { type: 'checkoutFailed'; message: string }
+  | { type: 'checkoutReset' }
+  | { type: 'orderPlaced' }
 
 const reducer = (s: State, a: Action): State => {
   switch (a.type) {
@@ -131,7 +189,7 @@ const reducer = (s: State, a: Action): State => {
       const cart = exists
         ? s.cart.map((c) => (lineKey(c) === key ? { ...c, qty: Math.min(c.qty + 1, max) } : c))
         : [...s.cart, { id: a.id, variantId: variant?.id, qty: 1 }]
-      return { ...s, cart, drawerOpen: true, quickViewId: null, wishlistOpen: false, searchOpen: false }
+      return { ...s, cart, checkoutError: null, drawerOpen: true, quickViewId: null, wishlistOpen: false, searchOpen: false }
     }
     case 'changeQty': {
       const cart = s.cart
@@ -142,10 +200,10 @@ const reducer = (s: State, a: Action): State => {
           return { ...c, qty: Math.min(c.qty + a.delta, max) }
         })
         .filter((c) => c.qty > 0)
-      return { ...s, cart }
+      return { ...s, cart, checkoutError: null }
     }
     case 'removeItem':
-      return { ...s, cart: s.cart.filter((c) => lineKey(c) !== a.key) }
+      return { ...s, cart: s.cart.filter((c) => lineKey(c) !== a.key), checkoutError: null }
     case 'toggleWish':
       return {
         ...s,
@@ -166,9 +224,19 @@ const reducer = (s: State, a: Action): State => {
     case 'go':
       return { ...s, view: a.view, drawerOpen: false, wishlistOpen: false, quickViewId: null, searchOpen: false }
     case 'placeOrder': {
+      // Demo checkout only (local previews); real orders are placed in Shopify's checkout.
+      if (!import.meta.env.DEV) return s
       const orderNo = 'MJ-' + Math.floor(100000 + Math.random() * 900000)
       return { ...s, view: 'confirmation', orderNo, cart: [], drawerOpen: false }
     }
+    case 'checkoutStart':
+      return { ...s, checkingOut: true, checkoutError: null }
+    case 'checkoutFailed':
+      return { ...s, checkingOut: false, checkoutError: a.message }
+    case 'checkoutReset':
+      return { ...s, checkingOut: false }
+    case 'orderPlaced':
+      return { ...s, cart: [], checkingOut: false, checkoutError: null }
   }
 }
 
@@ -210,6 +278,40 @@ export const scrollToShopEl = () => {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
+  const handingOff = useRef(false)
+
+  useEffect(() => {
+    // Back on the shop after the bag went to checkout: Shopify empties its cart
+    // once the order is placed, so an empty Shopify cart means the bag has been
+    // bought (or the cart has expired) and it is emptied too, instead of offering
+    // the same pieces again. If Shopify's cart still holds them, checkout was left
+    // unfinished and the bag stays as it was.
+    const checkForPlacedOrder = () => {
+      if (!isShopify || !local.get(CHECKOUT_KEY)) return
+      void shopifyCartCount().then((count) => {
+        if (count !== 0) return
+        local.set(CHECKOUT_KEY, null)
+        dispatch({ type: 'orderPlaced' })
+      })
+    }
+    checkForPlacedOrder()
+
+    // The browser's Back button can bring this page back exactly as it was left,
+    // checkout button still waiting: free it again and check the same way.
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      handingOff.current = false
+      dispatch({ type: 'checkoutReset' })
+      checkForPlacedOrder()
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
+  // Keep the bag and wishlist in this browser whenever they change.
+  useEffect(() => {
+    local.set(SAVED_KEY, JSON.stringify({ cart: state.cart, wishlist: state.wishlist }))
+  }, [state.cart, state.wishlist])
 
   const store = useMemo<Store>(() => {
     const filtered = PRODUCTS.filter((p) => passes(p, state.filters))
@@ -234,13 +336,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
 
     const checkout = () => {
-      if (isShopify) {
-        void checkoutWithShopify(
-          cartProducts.map(({ product, variant, qty }) => ({ variantId: variant?.id ?? product.variantId, qty })),
-        )
-      } else {
+      // Local previews only (`npm run dev` without the theme): the demo checkout.
+      if (import.meta.env.DEV && !isShopify) {
         dispatch({ type: 'go', view: 'checkout' })
+        return
       }
+      // One hand-off at a time: a second click while the bag is being copied
+      // into Shopify's cart could add every piece twice.
+      if (handingOff.current) return
+      handingOff.current = true
+      dispatch({ type: 'checkoutStart' })
+      void copyBagToShopifyCart(
+        cartProducts.map(({ product, variant, qty }) => ({ variantId: variant?.id ?? product.variantId, qty })),
+      ).then((problem) => {
+        if (problem) {
+          handingOff.current = false
+          dispatch({ type: 'checkoutFailed', message: problem })
+          return
+        }
+        local.set(CHECKOUT_KEY, String(Date.now()))
+        window.location.assign('/checkout')
+      })
     }
 
     return {
