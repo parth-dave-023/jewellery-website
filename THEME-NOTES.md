@@ -10,7 +10,8 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
   Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
-- `snippets/mj-shell.liquid` — the offer banner, header and (home page) hero, written
+- `snippets/mj-shell.liquid` — the banner (new pieces and the shop's email), header and
+  (home page) hero, written
   into the page so they show before the app's script has arrived. The app takes these
   elements over when it starts, so their markup must match `src/components/Header.tsx`
   and `src/components/Hero.tsx` on `main` exactly. Change them together.
@@ -20,6 +21,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   end of the page, so the page can be drawn while it is still arriving.
 - `assets/mj-hero.png` — the homepage hero photo; `assets/mj-hero-m.jpg` is its square
   middle crop for phones held upright (same framing, smaller file).
+- `assets/mj-cuts.webp` — the twelve diamond pictures used by the shape pickers, in one
+  4 × 3 grid (a copy of `public/img/cuts.webp` on `main`; computer renders, not photos
+  of the shop's stones). `layout/theme.liquid` passes its address to the app.
 - Every template is empty (`{"sections": {}, "order": []}`) — the app renders all
   views. A product URL opens that piece; a collection URL opens that category.
 - `layout/password.liquid` — branded "opening soon" gate.
