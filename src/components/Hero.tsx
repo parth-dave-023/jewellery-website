@@ -41,7 +41,7 @@ export default function Hero() {
             <p className="hero-photo-lede">Open any piece to see it from three angles — most of them on film too.</p>
             <div className="hero-ctas">
               <button className="btn-ink" onClick={scrollToShop}>
-                Shop the collection
+                Buy now
               </button>
               <a
                 className="text-link"

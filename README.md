@@ -50,6 +50,20 @@ The arrangement follows the client's rules (December 2026):
 When a new piece is added in Shopify, give it a first photo laid flat on the teal
 background, or name the photo it should lead with in `LEAD_PHOTO`.
 
+The header reads "MINIMALIST — Jewellery —" with "by Dave’s" beside it on wide screens
+and under it on smaller ones. The top banner links this season's new pieces and the
+shop's email (from Shopify's store settings); the email is also in the footer and under
+"Ask for the price" in each unpriced piece's window. The hero's main button is "Buy now".
+
+## Shape pictures
+
+The diamonds in "Shop by shape", the stone-shape filter and "Choose a cut" all come from
+one image, `public/img/cuts.webp` (on the store: `assets/mj-cuts.webp`): twelve 128px
+squares in a 4 × 3 grid, in the order listed in `src/components/DiamondIcon.tsx`. They are
+computer renders made for this site from each cut's facet layout (not photos of the shop's
+own stones). To replace them, keep the same grid and order, and copy the new file to both
+places.
+
 ## Run locally
 
 ```bash
@@ -73,7 +87,8 @@ Shopify's contact form, so messages arrive in the store's email inbox.
 2. On the `shopify` branch (pull first — Shopify's theme editor commits there too), copy
    `dist/assets/index-*.js` over `assets/mj-app.js`, and rewrite `snippets/mj-style.liquid`
    as its first comment line followed by `<style>` + `dist/assets/index-*.css` + `</style>`.
-   If `public/img/hero-m.jpg` changed, copy it over `assets/mj-hero-m.jpg`.
+   If `public/img/hero-m.jpg` changed, copy it over `assets/mj-hero-m.jpg`; if
+   `public/img/cuts.webp` changed, copy it over `assets/mj-cuts.webp`.
 3. Commit and push `shopify`. Shopify picks it up within a minute.
 
 ## Speed

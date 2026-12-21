@@ -40,6 +40,13 @@ export const BagIcon = ({ size = 19, strokeWidth = 1.4 }: IconProps) => (
   </svg>
 )
 
+export const MailIcon = ({ size = 14, strokeWidth = 1.4 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth} aria-hidden="true">
+    <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />
+    <path d="M4 7l8 6 8-6" />
+  </svg>
+)
+
 export const LockIcon = ({ size = 14, strokeWidth = 1.5 }: IconProps) => (
   <svg {...base(size)} strokeWidth={strokeWidth}>
     <rect x="5" y="11" width="14" height="9" rx="1.5" />

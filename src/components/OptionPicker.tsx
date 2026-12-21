@@ -1,4 +1,4 @@
-import { METAL_DOTS, canHover, metalLabel, type Product } from '../data/products'
+import { METAL_DOTS, metalLabel, type Product } from '../data/products'
 
 /** Pieces in the same metal(s) share a swatch. */
 const metalKey = (p: Product): string => p.metals.join(' & ')
@@ -16,8 +16,8 @@ const caratText = (c: number | undefined): string => (c === undefined ? '—' : 
  * The sizes and metals of one design (see curation.ts): a swatch per metal, then
  * the carat weights it comes in in the chosen metal. Picking a metal keeps the
  * carat weight as close as that metal allows. Shows nothing for a single piece.
- * On a card on a touch screen the carat weights are one dropdown, which stays a
- * single full-size tap target instead of a row of small buttons.
+ * Every carat weight is always on show as its own framed button (on touch screens
+ * a finger-sized one), so no size is hidden away in a menu.
  */
 export default function OptionPicker({
   options,
@@ -70,26 +70,7 @@ export default function OptionPicker({
           </span>
         </div>
       )}
-      {showCarats && !panel && !canHover && (
-        <label className="opt-row">
-          <span className="sr-only">Total carat weight</span>
-          <select
-            className="opt-select"
-            value={current.id}
-            onChange={(e) => {
-              const next = sameMetal.find((o) => o.id === e.currentTarget.value)
-              if (next) onPick(next)
-            }}
-          >
-            {sameMetal.map((o) => (
-              <option key={o.id} value={o.id}>
-                {caratText(o.carat)} ct
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {showCarats && (panel || canHover) && (
+      {showCarats && (
         <div className="opt-row" role="group" aria-label="Total carat weight">
           {panel && <span className="opt-label">Total carat weight</span>}
           <span className="opt-list">

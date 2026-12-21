@@ -7,7 +7,7 @@ export default function ShapeStrip() {
   if (SHAPES.length === 0) return null
 
   return (
-    <section className="shape-strip container">
+    <section id="shapes" className="shape-strip container">
       <div className="sec-head row">
         <div>
           <span className="eyebrow">START WITH THE STONE</span>
@@ -31,7 +31,7 @@ export default function ShapeStrip() {
           return (
             <button key={shape} className="shape-card" onClick={() => shopWithFilters({ shapes: [shape] })}>
               <span className="shape-card-gem">
-                <DiamondIcon shape={shape} size={44} />
+                <DiamondIcon shape={shape} size={56} />
               </span>
               <span className="shape-card-name">{shape}</span>
               <span className="shape-card-count">{count} {count === 1 ? 'piece' : 'pieces'}</span>

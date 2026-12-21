@@ -22,7 +22,7 @@ export default function DiscoverPanel() {
       {SHAPES.length > 0 && (
         <div className="discover-sec">
           <h4 className="rail-title">CHOOSE A CUT</h4>
-          <div className="discover-shapes">
+          <div className="discover-shapes" style={{ '--shapes': SHAPES.length } as React.CSSProperties}>
             {SHAPES.map((sh) => (
               <button
                 key={sh}
@@ -30,7 +30,7 @@ export default function DiscoverPanel() {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'shapes', value: sh })}
                 aria-pressed={f.shapes.includes(sh)}
               >
-                <DiamondIcon shape={sh} size={32} />
+                <DiamondIcon shape={sh} size={38} />
                 <span>{sh}</span>
                 <span className="tile-count">{countFor(f, 'shapes', sh)}</span>
               </button>

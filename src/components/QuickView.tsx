@@ -199,6 +199,24 @@ export default function QuickView() {
                   <HeartIcon size={17} filled={wished} />
                 </button>
               </>
+            ) : shopInfo.email ? (
+              // Not priced yet: asking for the price is the main step, saving it the second.
+              <>
+                <a
+                  className="btn-ink grow"
+                  href={`mailto:${shopInfo.email}?subject=${encodeURIComponent(`Price for ${product.name}`)}`}
+                >
+                  Ask for the price
+                </a>
+                <button
+                  className={`btn-outline square ${wished ? 'wished' : ''}`}
+                  aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+                  aria-pressed={wished}
+                  onClick={() => dispatch({ type: 'toggleWish', id: product.id })}
+                >
+                  <HeartIcon size={17} filled={wished} />
+                </button>
+              </>
             ) : (
               <button
                 className={`btn-outline grow ${wished ? 'wished' : ''}`}
@@ -212,12 +230,12 @@ export default function QuickView() {
           </div>
           {!priced && shopInfo.email && (
             <p className="qv-footnote">
-              <a
-                className="text-link"
-                href={`mailto:${shopInfo.email}?subject=${encodeURIComponent(`Price for ${product.name}`)}`}
-              >
-                Ask for the price →
-              </a>
+              <span>
+                Or write to us at{' '}
+                <a className="text-link" href={`mailto:${shopInfo.email}`}>
+                  {shopInfo.email}
+                </a>
+              </span>
             </p>
           )}
         </div>

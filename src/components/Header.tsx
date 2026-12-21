@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { scrollToShopEl, useStore } from '../store'
+import { useStore } from '../store'
 import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, metalLabel, priceLabel, specLine, type ProductType } from '../data/products'
-import { isShopify } from '../shopify'
+import { isShopify, shopInfo } from '../shopify'
 import { nativeHtml } from '../native'
-import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon } from './Icons'
+import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon } from './Icons'
 
 function SearchOverlay() {
   const { state, dispatch } = useStore()
@@ -100,29 +100,6 @@ function NavLinks() {
 }
 
 /**
- * "Buy Now", beside the wordmark: takes the shopper straight to the collection. On
- * wide screens it sits just right of the logo; on narrower ones, where the logo and
- * icons fill the bar, it leads the row of category links instead (global.css).
- */
-function BuyNow({ where }: { where: 'bar' | 'row' }) {
-  const { state, dispatch } = useStore()
-  return (
-    <a
-      className={`buy-now buy-now-${where}`}
-      href="/#shop"
-      onClick={(e) => {
-        if (nativeHtml) return // on a Shopify content page: follow the real link
-        e.preventDefault()
-        if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
-        setTimeout(scrollToShopEl, 60)
-      }}
-    >
-      Buy Now
-    </a>
-  )
-}
-
-/**
  * On Shopify the theme writes this banner and header into the page as plain HTML
  * (snippets/mj-shell.liquid on the `shopify` branch) so they show before the app has
  * loaded; the app then takes those elements over. Change the markup here and there
@@ -137,31 +114,43 @@ export default function Header() {
 
   return (
     <>
-      {NEW_ARRIVALS.length > 0 && (
-        <a
-          className="announce"
-          href="/#new"
-          onClick={(e) => {
-            if (nativeHtml) return
-            e.preventDefault()
-            if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
-            setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
-          }}
-        >
-          {NEW_ARRIVALS.length} new pieces this season <span aria-hidden>→</span>
-        </a>
+      {/* The top banner: this season's new pieces, and the shop's email on every page. */}
+      {(NEW_ARRIVALS.length > 0 || shopInfo.email) && (
+        <div className="announce">
+          {NEW_ARRIVALS.length > 0 && (
+            <a
+              className="announce-new"
+              href="/#new"
+              onClick={(e) => {
+                if (nativeHtml) return
+                e.preventDefault()
+                if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
+                setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+              }}
+            >
+              {NEW_ARRIVALS.length} new pieces this season <span aria-hidden>→</span>
+            </a>
+          )}
+          {shopInfo.email && (
+            <a className="announce-mail" href={`mailto:${shopInfo.email}`}>
+              <MailIcon />
+              <span className="announce-mail-short">Email us</span>
+              <span className="announce-mail-long">{shopInfo.email}</span>
+            </a>
+          )}
+        </div>
       )}
       <header className="header">
         <div className="header-inner">
           <nav className="header-nav" aria-label="Shop">
             <NavLinks />
           </nav>
-          <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery — home">
+          <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery by Dave’s — home">
             <span className="wm-main">MINIMALIST</span>
             <span className="wm-sub">Jewellery</span>
+            <span className="wm-by">by Dave’s</span>
           </button>
           <div className="header-icons">
-            <BuyNow where="bar" />
             <button className="icon-btn" aria-label="Search" onClick={() => dispatch({ type: 'setSearch', open: true })}>
               <SearchIcon />
             </button>
@@ -189,7 +178,6 @@ export default function Header() {
           </div>
         </div>
         <nav className="header-nav-mobile" aria-label="Shop">
-          <BuyNow where="row" />
           <NavLinks />
         </nav>
       </header>

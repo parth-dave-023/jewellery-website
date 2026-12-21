@@ -54,6 +54,7 @@ export default function Footer() {
             {SHAPES.slice(0, 6).map((s) => (
               <li key={s}>{shopLink({ shapes: [s] }, '/#shop', s)}</li>
             ))}
+            {SHAPES.length > 6 && <li>{anchor('shapes', `All ${SHAPES.length} shapes`)}</li>}
           </ul>
         </div>
         <div className="footer-col">
@@ -66,7 +67,9 @@ export default function Footer() {
             )}
             {shopInfo.email && (
               <li>
-                <a href={`mailto:${shopInfo.email}`}>Email us</a>
+                <a className="footer-mail" href={`mailto:${shopInfo.email}`}>
+                  {shopInfo.email}
+                </a>
               </li>
             )}
             {shopInfo.aboutPage && (

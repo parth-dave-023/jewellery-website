@@ -73,7 +73,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'shapes', value: sh })}
                 aria-pressed={f.shapes.includes(sh)}
               >
-                <DiamondIcon shape={sh} size={26} />
+                <DiamondIcon shape={sh} size={30} />
                 <span>{sh}</span>
               </button>
             ))}
