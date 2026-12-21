@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { StoreProvider, startsFiltered, useStore } from './store'
+import { StoreProvider, scrollToSection, startsFiltered, useStore } from './store'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import ShapeStrip from './components/ShapeStrip'
@@ -53,8 +53,11 @@ function Shell() {
   }, [state.view])
 
   // Opened on a category URL: land directly on the (already filtered) pieces.
+  // Opened with a section in the address (/#films, e.g. from a footer link on the
+  // About page): land on that section, which the scroll to the top above would undo.
   useEffect(() => {
     if (startsFiltered) document.getElementById('shop')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    else if (window.location.hash.length > 1) scrollToSection(window.location.hash.slice(1), 'instant')
   }, [])
 
   useEffect(() => {

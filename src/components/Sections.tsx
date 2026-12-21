@@ -23,7 +23,7 @@ import {
   toCards,
 } from '../data/products'
 import { isShopify, shopInfo } from '../shopify'
-import { useStore } from '../store'
+import { scrollToSection, useStore } from '../store'
 import LoopVideo from './LoopVideo'
 import ProductCard from './ProductCard'
 
@@ -409,7 +409,7 @@ export function Newsletter() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('customer_posted') === 'true') {
       setDone(true)
-      setTimeout(() => document.getElementById('newsletter')?.scrollIntoView({ block: 'center', behavior: 'instant' }), 60)
+      setTimeout(() => scrollToSection('newsletter', 'instant', 'center'), 60)
     }
   }, [])
 

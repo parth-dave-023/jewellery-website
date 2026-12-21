@@ -111,6 +111,10 @@ The site is built to stay quick on low-end phones and slow connections:
   holds up the first paint.
 - Films load only when they come near the screen, and stay paused (showing a still) on
   data-saver or very slow connections and for reduced-motion settings.
+- Sections below the collection are drawn only when the visitor scrolls near them, so
+  until then the browser only guesses their height. Links that jump to a section (the
+  footer's, or `/#films` arriving from another page) go through `scrollToSection` in
+  `src/store.tsx`, which draws them first so the jump lands on the right spot.
 
 ## Bag and checkout
 

@@ -1,7 +1,7 @@
 import { NEW_ARRIVALS, SHAPES, TYPES, type Filters } from '../data/products'
 import { shopInfo } from '../shopify'
 import { nativeHtml } from '../native'
-import { useStore } from '../store'
+import { scrollToSection, useStore } from '../store'
 
 export default function Footer() {
   const { shopWithFilters } = useStore()
@@ -25,7 +25,7 @@ export default function Footer() {
       onClick={(e) => {
         if (nativeHtml) return
         e.preventDefault()
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        scrollToSection(id)
       }}
     >
       {label}

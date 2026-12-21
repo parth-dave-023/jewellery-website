@@ -282,6 +282,21 @@ export const scrollToShopEl = () => {
   document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+/** Jump to a section of the page (#films, #faq…). The lower sections are only drawn
+ *  once the visitor scrolls near them ("Lighter first paint" in global.css), so until
+ *  then their height is a guess and a jump past them lands short, badly so on phones.
+ *  Drawing them in full first makes the jump land exactly. */
+export const scrollToSection = (
+  id: string,
+  behavior: ScrollBehavior = 'smooth',
+  block: ScrollLogicalPosition = 'start',
+) => {
+  const el = document.getElementById(id)
+  if (!el) return
+  document.documentElement.classList.add('draw-all')
+  el.scrollIntoView({ behavior, block })
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
   const handingOff = useRef(false)
