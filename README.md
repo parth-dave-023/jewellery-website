@@ -61,8 +61,10 @@ The diamonds in "Shop by shape", the stone-shape filter and "Choose a cut" all c
 one image, `public/img/cuts.webp` (on the store: `assets/mj-cuts.webp`): twelve 128px
 squares in a 4 × 3 grid, in the order listed in `src/components/DiamondIcon.tsx`. They are
 computer renders made for this site from each cut's facet layout (not photos of the shop's
-own stones). To replace them, keep the same grid and order, and copy the new file to both
-places.
+own stones). They are made by `tools/render-diamonds.py` (Python 3 with numpy, scipy and
+Pillow): `python tools/render-diamonds.py out/` writes each cut and `out/cuts.webp`, which
+reproduces the current image exactly. To replace them, keep the same grid and order, and
+copy the new file to both places.
 
 ## Run locally
 
