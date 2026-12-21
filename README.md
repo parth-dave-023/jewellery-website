@@ -50,10 +50,11 @@ The arrangement follows the client's rules (December 2026):
 When a new piece is added in Shopify, give it a first photo laid flat on the teal
 background, or name the photo it should lead with in `LEAD_PHOTO`.
 
-The header reads "MINIMALIST — Jewellery —" with "by Dave’s" beside it on wide screens
-and under it on smaller ones. The top banner links this season's new pieces and the
-shop's email (from Shopify's store settings); the email is also in the footer and under
-"Ask for the price" in each unpriced piece's window. The hero's main button is "Buy now".
+The logo reads "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size
+(styles under "The logo" in `src/styles/global.css`). The top banner links this season's
+new pieces and the shop's email (from Shopify's store settings); the email is also in the
+footer and under "Ask for the price" in each unpriced piece's window. The hero's main
+button is "Buy now".
 
 ## Shape pictures
 
@@ -61,7 +62,9 @@ The diamonds in "Shop by shape", the stone-shape filter and "Choose a cut" all c
 one image, `public/img/cuts.webp` (on the store: `assets/mj-cuts.webp`): twelve 128px
 squares in a 4 × 3 grid, in the order listed in `src/components/DiamondIcon.tsx`. They are
 computer renders made for this site from each cut's facet layout (not photos of the shop's
-own stones). They are made by `tools/render-diamonds.py` (Python 3 with numpy, scipy and
+own stones); the step cuts (emerald, asscher, baguette, hexagon) are tipped 4° as a stone
+sits in a real photo, which keeps their long steps from mirroring the camera as black
+frames. They are made by `tools/render-diamonds.py` (Python 3 with numpy, scipy and
 Pillow): `python tools/render-diamonds.py out/` writes each cut and `out/cuts.webp`, which
 reproduces the current image exactly. To replace them, keep the same grid and order, and
 copy the new file to both places.

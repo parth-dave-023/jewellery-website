@@ -8,6 +8,11 @@ refraction at every facet. The stone sits in a photographer's light tent (white
 panels, the camera overhead); a few small lamps are split into colours by the
 diamond's dispersion, which gives the small flecks of fire.
 
+The step cuts (emerald, asscher, baguette, hexagon) are tipped 4 degrees, as a stone
+sits in a real photo. Perfectly level, their long flat steps mirror the dark camera
+along whole rings at once, which reads as solid black frames, a drawing rather than
+a stone; brilliant cuts hide this in their many small facets, so they stay level.
+
 Needs Python 3 with numpy, scipy and Pillow.
 usage: python tools/render-diamonds.py OUT_DIR [--size 128] [--ss 4]
   Writes OUT_DIR/<cut>.png for each cut and OUT_DIR/cuts.webp, the 4 x 3 grid the
@@ -251,6 +256,15 @@ def step_cut(poly, crown_steps, pav_steps, g=0.05):
     return pack(planes)
 
 
+def tilt(bodies, deg, az):
+    """The stone tipped by deg degrees about a level axis pointing at azimuth az."""
+    t, a = math.radians(deg), math.radians(az)
+    u = np.array([math.cos(a), math.sin(a), 0.0])
+    K = np.array([[0, -u[2], u[1]], [u[2], 0, -u[0]], [-u[1], u[0], 0]])
+    R = np.eye(3) * math.cos(t) + math.sin(t) * K + (1 - math.cos(t)) * np.outer(u, u)
+    return [(N @ R.T, D) for N, D in bodies]
+
+
 def max_inset(poly):
     n, d = edges2d(poly)
     return float(d.min())  # for shapes centred on the origin
@@ -285,25 +299,25 @@ def cut(name):
         mi = max_inset(p)
         crown = [(0.07, 44), (0.07, 34), (0.08, 24)]
         pav = [(0.12, 47), (0.15, 43), (0.18, 41), (mi - 0.45 - 0.002, 39.5)]
-        return [step_cut(p, crown, pav)], 0.7, 1
+        return tilt([step_cut(p, crown, pav)], 4, 60), 0.7, 1
     if name == 'asscher':
         p = poly_rect_cut(0.88, 0.88, 0.27)
         mi = max_inset(p)
         crown = [(0.08, 46), (0.08, 36), (0.08, 28)]
-        pav = [(0.16, 52), (0.18, 45), (0.2, 40), (mi - 0.54 - 0.002, 36)]
-        return [step_cut(p, crown, pav)], 0.88, 0.88
+        pav = [(0.16, 50), (0.18, 42), (0.2, 40), (mi - 0.54 - 0.002, 38)]
+        return tilt([step_cut(p, crown, pav)], 4, 30), 0.88, 0.88
     if name == 'baguette':
         p = poly_rect_cut(0.38, 1.0, 0.025)
         mi = max_inset(p)
         crown = [(0.06, 40), (0.06, 28)]
-        pav = [(0.09, 47), (0.1, 42.5), (mi - 0.19 - 0.002, 40)]
-        return [step_cut(p, crown, pav)], 0.38, 1
+        pav = [(0.09, 50), (0.1, 42), (mi - 0.19 - 0.002, 39)]
+        return tilt([step_cut(p, crown, pav)], 4, 60), 0.38, 1
     if name == 'hexagon':
         p = poly_hexagon(1.0)
         mi = max_inset(p)
         crown = [(0.08, 42), (0.08, 32), (0.09, 24)]
-        pav = [(0.16, 52), (0.18, 45), (0.2, 40), (mi - 0.54 - 0.002, 37)]
-        return [step_cut(p, crown, pav)], 0.87, 1
+        pav = [(0.16, 50), (0.18, 42), (0.2, 40), (mi - 0.54 - 0.002, 38)]
+        return tilt([step_cut(p, crown, pav)], 4, 20), 0.87, 1
     if name == 'heart':
         # Two round lobes (circles) and gently curved sides down to the point.
         lx, ly, r = 0.47, 0.36, 0.55

@@ -362,15 +362,22 @@ h1, h2, h3, .page-title {
   align-items: center;
 }
 
+/* The logo: MINIMALIST over "JEWELLERY — by Dave's", two lines at every screen size.
+   "by Dave's", the house the brand belongs to, is in MINIMALIST's typeface and a deep
+   gold dark enough to read on the cream. The gold line sits between the two words, and
+   the second line comes out about as wide as the first, so the logo stays one neat
+   block. Outer columns keep the second line centred under the first. */
 .wordmark {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  display: inline-grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  align-items: baseline;
+  row-gap: 5px;
   line-height: 1;
 }
 
 .wordmark .wm-main {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
   font: 400 22px/1 var(--display);
   letter-spacing: 0.34em;
   padding-left: 0.34em; /* optically centre the tracked wordmark */
@@ -378,17 +385,16 @@ h1, h2, h3, .page-title {
 }
 
 .wordmark .wm-sub {
+  grid-area: 2 / 2;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 8px; /* plus the letter spacing after the last letter */
   font: 400 11px/1 var(--ui);
   letter-spacing: 0.42em;
-  padding-left: 0.42em;
   color: var(--text-3);
   text-transform: uppercase;
 }
 
-.wordmark .wm-sub::before,
 .wordmark .wm-sub::after {
   content: '';
   width: 16px;
@@ -396,32 +402,13 @@ h1, h2, h3, .page-title {
   background: var(--gold);
 }
 
-/* "by Dave's", the house the brand belongs to: in the logo's own typeface and a deep
-   gold dark enough to read on the cream. Beside the logo on wide screens (placed
-   off to its right, so the logo itself stays centred); under it on smaller ones. */
-.wordmark {
-  position: relative;
-}
-
 .wordmark .wm-by {
-  font: 400 12.5px/1 var(--display);
-  letter-spacing: 0.08em;
+  grid-area: 2 / 3;
+  margin-left: 12px;
+  font: 400 13px/1 var(--display);
+  letter-spacing: 0.05em;
   color: #876838;
   white-space: nowrap;
-}
-
-@media (min-width: 1200px) {
-  .wordmark .wm-by {
-    position: absolute;
-    left: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-    margin-left: 20px;
-    padding: 10px 0 10px 20px;
-    border-left: 1px solid rgba(176, 141, 87, 0.6);
-    font-size: 15px;
-    letter-spacing: 0.06em;
-  }
 }
 
 .header-icons {
@@ -3203,26 +3190,34 @@ input[type='range'] {
 
   .wordmark .wm-main {
     font-size: 18px;
-    letter-spacing: 0.26em;
-    padding-left: 0.26em;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
   }
 
   .wordmark .wm-sub {
+    gap: 5px;
     font-size: 10px;
-    letter-spacing: 0.34em;
-    padding-left: 0.34em;
+    letter-spacing: 0.3em;
   }
 
-  .wordmark .wm-sub::before,
   .wordmark .wm-sub::after {
-    width: 10px;
+    width: 8px;
   }
 
   .wordmark .wm-by {
+    margin-left: 8px;
     font-size: 12px;
   }
 
-  /* Every category in view at once (it still scrolls on the very narrowest phones). */
+  /* The logo and four icons fit a 360px phone: no gaps between the icons (their tap
+     areas still touch edge to edge), and the row moves into the page margin by the
+     space around each icon, so the bag lines up with the margin as the logo does. */
+  .header-icons {
+    gap: 0;
+    margin-right: -12px;
+  }
+
+  /* Every category in view at once (320px phones: see the 359px rule below). */
   .header-nav-mobile {
     justify-content: space-between;
     gap: 8px;
@@ -3260,6 +3255,40 @@ input[type='range'] {
 
   .newsletter-form {
     flex-direction: column;
+  }
+}
+
+/* The narrowest phones (320px): the logo a touch smaller, the icon tap areas 40px wide,
+   and the banner and category row a little tighter, so the top of the page fits (every
+   category in view) and the page isn't shrunk to fit it. */
+@media (max-width: 359px) {
+  .header-inner > .wordmark {
+    zoom: 0.88;
+  }
+
+  .header-icons .icon-btn {
+    width: 40px;
+  }
+
+  .header-icons {
+    margin-right: -10px;
+  }
+
+  .announce {
+    gap: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .announce a {
+    white-space: nowrap;
+  }
+
+  .header-nav-mobile {
+    gap: 2px;
+  }
+
+  .header-nav-mobile a {
+    letter-spacing: 0.01em;
   }
 }
 
