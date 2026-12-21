@@ -1,4 +1,5 @@
 import { injectedCatalog, isShopify, toProducts } from '../shopify'
+import { DISPLAY_ORDER, DUPLICATES, GROUPS, LEAD_PHOTO, type DesignGroup } from './curation'
 import { previewProducts } from './previewCatalog'
 
 export type ProductType = 'Rings' | 'Necklaces' | 'Earrings' | 'Bracelets' | 'Pendants'
@@ -66,22 +67,125 @@ export interface Product {
   /** Set only when the piece comes in more than one option (e.g. Size, Metal). */
   optionName?: string
   variants?: Variant[]
+  /** The design it belongs to when the same piece is also sold in other sizes or metals (see curation.ts). */
+  group?: string
+}
+
+const ALL_TYPES: ProductType[] = ['Bracelets', 'Necklaces', 'Earrings', 'Rings', 'Pendants']
+const ALL_SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
+const ALL_METALS: Metal[] = ['White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum', 'Silver']
+
+/** A photo's file name without its folder, extension or CDN settings. */
+const fileName = (url: string): string => (url.split('?')[0].split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '')
+
+/** The piece with its lead photo (curation.ts) moved to the front, when it has one. */
+const withLeadPhoto = (p: Product): Product => {
+  const lead = LEAD_PHOTO[p.id]
+  const i = lead ? p.images.findIndex((u) => fileName(u) === lead) : -1
+  return i > 0 ? { ...p, images: [p.images[i], ...p.images.filter((_, k) => k !== i)] } : p
+}
+
+/**
+ * The shop's arrangement of the catalogue (curation.ts): by category, then in the
+ * curated order; each piece leads with its matching photo; duplicate listings are
+ * left out; and pieces that are one design in several sizes or metals are marked
+ * as such (only when at least two of them are in the store).
+ */
+const arrange = (list: Product[]): Product[] => {
+  const present = new Set(list.map((p) => p.id))
+  const kept = list.filter((p) => !(DUPLICATES[p.id] && present.has(DUPLICATES[p.id])))
+  const groupOf = new Map<string, string>()
+  for (const g of GROUPS) {
+    const members = g.members.filter((h) => present.has(h))
+    if (members.length > 1) members.forEach((h) => groupOf.set(h, g.id))
+  }
+  const rank = new Map<string, number>()
+  for (const entry of DISPLAY_ORDER) {
+    const g = GROUPS.find((x) => x.id === entry)
+    for (const h of g ? g.members : [entry]) if (!rank.has(h)) rank.set(h, rank.size)
+  }
+  const typeRank = (p: Product) => (p.type ? ALL_TYPES.indexOf(p.type) : ALL_TYPES.length)
+  return kept
+    .map((p, n) => ({ p, n }))
+    .sort(
+      (a, b) =>
+        typeRank(a.p) - typeRank(b.p) ||
+        (rank.get(a.p.id) ?? Infinity) - (rank.get(b.p.id) ?? Infinity) ||
+        a.n - b.n,
+    )
+    .map(({ p }) => {
+      const group = groupOf.get(p.id)
+      const shown = withLeadPhoto(p)
+      return group ? { ...shown, group } : shown
+    })
 }
 
 /**
  * The catalogue. On the store it is whatever Shopify has published (injected by
  * the theme); in local dev it is a snapshot of that catalogue. Nothing is ever
- * hard-coded into the production build.
+ * hard-coded into the production build. Arranged for display by curation.ts.
  */
-export const PRODUCTS: Product[] = isShopify
-  ? injectedCatalog()
-  : import.meta.env.DEV
-    ? toProducts(previewProducts())
-    : []
+export const PRODUCTS: Product[] = arrange(
+  isShopify ? injectedCatalog() : import.meta.env.DEV ? toProducts(previewProducts()) : [],
+)
 
-const ALL_TYPES: ProductType[] = ['Bracelets', 'Necklaces', 'Earrings', 'Rings', 'Pendants']
-const ALL_SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
-const ALL_METALS: Metal[] = ['White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum', 'Silver']
+/* ---------------- Designs in several sizes or metals ---------------- */
+
+const GROUP_BY_ID = new Map<string, DesignGroup>(GROUPS.map((g) => [g.id, g]))
+
+/** Metal first (white, yellow, rose, platinum, silver), then carat weight, smallest first. */
+const optionOrder = (a: Product, b: Product): number => {
+  const metal = (p: Product) => (p.metals.length ? ALL_METALS.indexOf(p.metals[0]) : ALL_METALS.length)
+  return metal(a) - metal(b) || (a.carat ?? 0) - (b.carat ?? 0)
+}
+
+/** Every size and metal a design comes in, in option order (just the piece itself when it has none). */
+export const optionsOf = (p: Product): Product[] =>
+  p.group ? PRODUCTS.filter((x) => x.group === p.group).sort(optionOrder) : [p]
+
+/** The design's name for grouped pieces (e.g. "Tennis Necklace"), else the piece's own. */
+export const displayName = (p: Product): string => (p.group && GROUP_BY_ID.get(p.group)?.name) || p.name
+
+/** A product link to a duplicate listing opens the piece it duplicates. */
+export const resolveHandle = (handle: string): string => DUPLICATES[handle] ?? handle
+
+/**
+ * One card on the page: a piece, or a design shown once with its other sizes and
+ * metals as options. `product` is the option shown first: the first one, in the
+ * group's order of preference, that is in the list given — or, with `keepListOrder`
+ * (a sort by price or carat), the one that put the card where it is.
+ */
+export interface Card {
+  key: string
+  product: Product
+  /** The options in the list given, in option order (just `product` for a single piece). */
+  options: Product[]
+}
+
+export const toCards = (list: Product[], keepListOrder = false): Card[] => {
+  const cards: Card[] = []
+  const grouped = new Map<string, Card>()
+  for (const p of list) {
+    const card = p.group ? grouped.get(p.group) : undefined
+    if (card) {
+      card.options.push(p)
+      continue
+    }
+    const fresh = { key: p.group ?? p.id, product: p, options: [p] }
+    if (p.group) grouped.set(p.group, fresh)
+    cards.push(fresh)
+  }
+  for (const card of grouped.values()) {
+    const pref = GROUP_BY_ID.get(card.key)?.members ?? []
+    const rankOf = (x: Product) => pref.indexOf(x.id)
+    if (!keepListOrder) card.product = card.options.reduce((best, x) => (rankOf(x) < rankOf(best) ? x : best))
+    card.options.sort(optionOrder)
+  }
+  return cards
+}
+
+/** How many cards a list of pieces makes (a design in several sizes counts once). */
+export const countCards = (list: Product[]): number => new Set(list.map((p) => p.group ?? p.id)).size
 const ALL_STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster']
 const ALL_CARAT_BUCKETS: { value: CaratBucket; label: string }[] = [
   { value: 'under2', label: 'Under 2 ct' },
@@ -107,7 +211,7 @@ export const CARAT_BUCKETS = ALL_CARAT_BUCKETS.filter((b) =>
   PRODUCTS.some((p) => p.carat !== undefined && caratBucket(p.carat) === b.value),
 )
 
-/** Pieces marked New in Shopify, in catalogue order. */
+/** Pieces marked New in Shopify, in display order. */
 export const NEW_ARRIVALS = PRODUCTS.filter((p) => p.tag === 'New')
 
 /* The price slider spans the real price range; it is hidden until at least two
@@ -260,31 +364,31 @@ export const passes = (p: Product, f: Filters): boolean => {
   return true
 }
 
-/** Count of products matching `value` for facet `kind`, with every OTHER active filter applied. */
+/** Count of cards matching `value` for facet `kind`, with every OTHER active filter applied. */
 export const countFor = (
   filters: Filters,
   kind: 'types' | 'shapes' | 'metals' | 'styles' | 'carats',
   value: string,
 ): number => {
   const f = { ...filters, [kind]: [] as string[] }
-  return PRODUCTS.filter((p) => {
+  return countCards(PRODUCTS.filter((p) => {
     if (!passes(p, f as Filters)) return false
     if (kind === 'carats') return p.carat !== undefined && caratBucket(p.carat) === value
     if (kind === 'shapes') return (p.shapes as string[]).includes(value)
     if (kind === 'metals') return (p.metals as string[]).includes(value)
     const attr = { types: p.type, styles: p.style }[kind]
     return attr === value
-  }).length
+  }))
 }
 
+/** 'featured' keeps the curated display order (curation.ts): category by category. */
 export const sortProducts = (list: Product[], sort: SortKey): Product[] => {
-  const rank = (x: Product) => (x.tag === 'Bestseller' ? 0 : x.tag === 'New' ? 1 : 2)
   // Unpriced pieces always sit after priced ones when sorting by price.
   const unpriced = (x: Product) => (x.price > 0 ? 0 : 1)
   return [...list].sort((a, b) => {
     if (sort === 'price-asc') return unpriced(a) - unpriced(b) || a.price - b.price
     if (sort === 'price-desc') return unpriced(a) - unpriced(b) || b.price - a.price
     if (sort === 'carat-desc') return (b.carat ?? 0) - (a.carat ?? 0)
-    return rank(a) - rank(b)
+    return 0
   })
 }

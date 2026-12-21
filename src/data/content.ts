@@ -4,6 +4,7 @@ import {
   SHAPES,
   TYPES,
   byHandle,
+  countCards,
   type Filters,
   type Product,
   type ProductType,
@@ -11,7 +12,10 @@ import {
 
 /* Every picture on the page is a real piece from the store. Each slot names the
    piece it would like to show (by Shopify handle); if that piece is ever removed,
-   the slot quietly falls back to another piece that fits. */
+   the slot quietly falls back to another piece that fits. Shot 0 is the piece's
+   lead photo (curation.ts). The slots are chosen so the photos on show are all laid
+   flat on the same dark teal, of different kinds of piece, and none of them on the
+   navy necklace stand (those only appear on hover and inside a piece's window). */
 
 export interface Photo {
   src: string
@@ -38,8 +42,8 @@ export interface CategoryTile {
 }
 
 const CATEGORY_PICKS: Partial<Record<ProductType, [handle: string, shot: number]>> = {
-  Bracelets: ['emerald-cut-tennis-bracelet-white-gold-35-05-ct', 1],
-  Necklaces: ['pear-cut-y-necklace-peach-drop', 1],
+  Bracelets: ['tennis-bracelet-white-gold-5-06-ct', 0],
+  Necklaces: ['pear-cut-y-necklace-peach-drop', 0],
   Earrings: ['blue-heart-halo-stud-earrings', 0],
   Rings: ['green-stone-eternity-band', 0],
 }
@@ -49,16 +53,13 @@ export const CATEGORY_TILES: CategoryTile[] = TYPES.flatMap((type) => {
   const piece = pickPiece([handle], (p) => p.type === type)
   const photo = photoOf(piece, shot)
   if (!photo) return []
-  return [{ type, count: PRODUCTS.filter((p) => p.type === type).length, photo, alt: photoOf(piece, shot + 1) }]
+  return [{ type, count: countCards(PRODUCTS.filter((p) => p.type === type)), photo, alt: photoOf(piece, shot + 1) }]
 })
 
-/* ---------------- New this season ---------------- */
+/* ---------------- Ask us ---------------- */
 
-/** The film that sits beside the new arrivals. */
-export const NEW_FEATURE = pickPiece(
-  ['pear-cut-y-necklace-peach-drop', 'east-west-emerald-cut-bracelet-yellow-gold'],
-  (p) => !!p.video && p.tag === 'New',
-)
+/** The photo beside the "Ask us" note. */
+export const ASK_PIECE = pickPiece(['emerald-cut-statement-necklace', 'pear-cut-y-necklace-peach-drop'])
 
 /* ---------------- Collections (curated edits) ---------------- */
 
@@ -79,28 +80,28 @@ const EDIT_LIST: { id: string; title: string; blurb: string; filters: Partial<Fi
     title: 'Tennis lines',
     blurb: 'One unbroken line of stones — fine and petite, or emerald cuts end to end.',
     filters: { styles: ['Tennis'] },
-    pick: ['tennis-bracelet-yellow-gold-5-65-ct', 0],
+    pick: ['tennis-necklace-white-gold-11-01-ct', 0],
   },
   {
     id: 'emerald',
     title: 'Emerald cuts',
     blurb: 'Step-cut stones that flash in long, clean planes rather than sparkle.',
     filters: { shapes: ['Emerald'] },
-    pick: ['east-west-emerald-cut-bracelet-white-gold', 0],
+    pick: ['east-west-emerald-cut-stacking-bands', 0],
   },
   {
     id: 'fancy',
     title: 'Fancy shapes',
     blurb: 'Pear, marquise, hexagon, heart — every cut that isn’t round.',
     filters: { shapes: FANCY_SHAPES },
-    pick: ['hexagon-bezel-bracelet-yellow-gold', 1],
+    pick: ['cushion-cut-stud-earrings', 0],
   },
   {
     id: 'statement',
     title: 'Statement pieces',
     blurb: 'Mixed cuts, drops and bangles that carry an outfit on their own.',
     filters: { styles: ['Statement', 'Bangle'] },
-    pick: ['marquise-princess-round-bracelet-white-gold', 2],
+    pick: ['baguette-bangle-pair-yellow-gold', 0],
   },
 ]
 
@@ -108,23 +109,29 @@ const matches = (p: Product, f: Partial<Filters>) =>
   (!f.styles?.length || (p.style !== undefined && f.styles.includes(p.style))) &&
   (!f.shapes?.length || p.shapes.some((s) => f.shapes!.includes(s)))
 
-/** Only edits that actually have pieces in the catalogue are shown. */
+/** Only edits that actually have pieces in the catalogue are shown. Each one's photo is a different kind of piece. */
 export const EDITS: Edit[] = EDIT_LIST.flatMap(({ pick, ...edit }) => {
   if (edit.id === 'fancy' && FANCY_SHAPES.length === 0) return []
-  const count = PRODUCTS.filter((p) => matches(p, edit.filters)).length
+  const count = countCards(PRODUCTS.filter((p) => matches(p, edit.filters)))
   const photo = photoOf(pickPiece([pick[0]], (p) => matches(p, edit.filters)), pick[1])
   return photo && count ? [{ ...edit, photo, count }] : []
 })
 
 /* ---------------- In motion ---------------- */
 
-/** Pieces shown on film, in this order; falls back to any filmed new pieces. */
+/**
+ * Pieces shown on film, in this order; falls back to any filmed pieces. These four
+ * turn the same way on the same turntable against the same light teal, so the row
+ * moves as one: two bracelets and two rings of different cuts, metals and stone
+ * colours. (The earring and necklace films swing back and forth instead, and the
+ * necklaces are filmed on the navy stand, so they would break the row.)
+ */
 export const IN_MOTION: Product[] = (() => {
   const wanted = [
-    'east-west-emerald-cut-bracelet-yellow-gold',
-    'blue-heart-halo-stud-earrings',
-    'baguette-bangle-pair-yellow-gold',
-    'hexagon-bezel-bracelet-rose-gold',
+    'yellow-radiant-white-oval-bracelet',
+    'round-claw-set-eternity-band',
+    'pear-cut-tennis-bracelet',
+    'green-stone-eternity-band',
   ]
     .map(byHandle)
     .filter((p): p is Product => !!p?.video)

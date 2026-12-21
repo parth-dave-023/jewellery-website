@@ -6,7 +6,10 @@ import {
   TYPES,
   canBuy,
   passes,
+  resolveHandle,
   sortProducts,
+  toCards,
+  type Card,
   type Filters,
   type Product,
   type SortKey,
@@ -109,7 +112,8 @@ interface State {
 const startFromUrl = (): Partial<State> => {
   if (typeof window === 'undefined') return {}
   const path = window.location.pathname
-  const product = path.match(/\/products\/([^/?#]+)/)?.[1]
+  const linked = path.match(/\/products\/([^/?#]+)/)?.[1]
+  const product = linked && resolveHandle(linked)
   if (product && PRODUCTS.some((p) => p.id === product)) return { quickViewId: product }
   const collection = path.match(/\/collections\/([^/?#]+)/)?.[1]?.toLowerCase()
   const type = TYPES.find((t) => t.toLowerCase() === collection)
@@ -245,6 +249,8 @@ export interface Store {
   dispatch: (a: Action) => void
   /* derived */
   results: Product[]
+  /** The results as cards: a design in several sizes or metals is one card. */
+  cards: Card[]
   cartCount: number
   subtotal: number
   tax: number
@@ -363,6 +369,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       dispatch,
       results,
+      cards: toCards(results, state.sort !== 'featured'),
       cartCount: state.cart.reduce((sum, c) => sum + c.qty, 0),
       subtotal,
       tax,

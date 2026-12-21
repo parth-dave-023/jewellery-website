@@ -13,7 +13,7 @@ import {
   formatPrice,
 } from '../data/products'
 import { useStore } from '../store'
-import ShapeGlyph from './ShapeGlyph'
+import DiamondIcon from './DiamondIcon'
 import { CheckIcon } from './Icons'
 
 function CheckRow({
@@ -73,7 +73,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'shapes', value: sh })}
                 aria-pressed={f.shapes.includes(sh)}
               >
-                <ShapeGlyph shape={sh} />
+                <DiamondIcon shape={sh} size={26} />
                 <span>{sh}</span>
               </button>
             ))}

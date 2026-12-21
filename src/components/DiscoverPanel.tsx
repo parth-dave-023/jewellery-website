@@ -11,7 +11,7 @@ import {
   formatPrice,
 } from '../data/products'
 import { useStore } from '../store'
-import ShapeGlyph from './ShapeGlyph'
+import DiamondIcon from './DiamondIcon'
 
 export default function DiscoverPanel() {
   const { state, dispatch } = useStore()
@@ -30,7 +30,7 @@ export default function DiscoverPanel() {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'shapes', value: sh })}
                 aria-pressed={f.shapes.includes(sh)}
               >
-                <ShapeGlyph shape={sh} scale={1.2} />
+                <DiamondIcon shape={sh} size={32} />
                 <span>{sh}</span>
                 <span className="tile-count">{countFor(f, 'shapes', sh)}</span>
               </button>

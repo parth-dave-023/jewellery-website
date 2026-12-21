@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, formatPrice, type SortKey } from '../data/products'
+import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, formatPrice, type Card, type SortKey } from '../data/products'
 import { useStore } from '../store'
 import FilterRail from './FilterRail'
 import DiscoverPanel from './DiscoverPanel'
@@ -37,16 +37,42 @@ function ActiveChips() {
   )
 }
 
+/**
+ * In the curated order the pieces come category by category, and each category
+ * starts on a row of its own under its name, so a row never mixes, say, a
+ * necklace with a ring. A sort by price or carat is one continuous grid instead:
+ * there the shopper asked for that order across everything.
+ */
+const bySection = (cards: Card[]): { name: string; cards: Card[] }[] => {
+  const sections: { name: string; cards: Card[] }[] = []
+  for (const c of cards) {
+    const name = c.product.type ?? 'More pieces'
+    const last = sections[sections.length - 1]
+    if (last?.name === name) last.cards.push(c)
+    else sections.push({ name, cards: [c] })
+  }
+  return sections
+}
+
+const Grid = ({ cards }: { cards: Card[] }) => (
+  <div className="product-grid">
+    {cards.map((c) => (
+      <ProductCard key={c.key} product={c.product} options={c.options} />
+    ))}
+  </div>
+)
+
 export default function Collection() {
-  const { state, dispatch, results, activeChipCount } = useStore()
+  const { state, dispatch, cards, activeChipCount } = useStore()
   const [railOpen, setRailOpen] = useState(false)
   const isRail = state.browseMode === 'rail'
+  const sections = state.sort === 'featured' ? bySection(cards) : []
 
   const grid = (
     <>
       <div className="toolbar">
         <span className="result-count">
-          {results.length} {results.length === 1 ? 'piece' : 'pieces'}
+          {cards.length} {cards.length === 1 ? 'piece' : 'pieces'}
         </span>
         {(HAS_PRICES || HAS_CARATS) && (
           <label className="sort">
@@ -60,13 +86,20 @@ export default function Collection() {
           </label>
         )}
       </div>
-      {results.length > 0 ? (
-        <div className="product-grid">
-          {results.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+      {cards.length === 0 ? null : sections.length > 1 ? (
+        sections.map((sec) => (
+          <section key={sec.name} className="grid-section" aria-label={sec.name}>
+            <h3 className="grid-section-title">
+              {sec.name}
+              <span className="grid-section-count">{sec.cards.length}</span>
+            </h3>
+            <Grid cards={sec.cards} />
+          </section>
+        ))
       ) : (
+        <Grid cards={cards} />
+      )}
+      {cards.length === 0 && (
         <div className="empty-panel">
           <p>No pieces match those filters</p>
           <button className="btn-outline" onClick={() => dispatch({ type: 'clearFilters' })}>

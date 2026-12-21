@@ -30,6 +30,26 @@ not shown.
 A piece shows "Price on request" and cannot be added to the bag until it has both a price
 and stock in Shopify.
 
+## How the shop is arranged
+
+`src/data/curation.ts` decides the order pieces appear in, which photo each one leads
+with, and which listings are really one design (shown as one card with metal and carat
+choices). Every entry is a Shopify product handle: a handle missing from the store is
+skipped, and a new piece that isn't listed goes to the end of its category.
+
+The arrangement follows the client's rules (December 2026):
+- One category at a time (bracelets, necklaces, earrings, rings), never mixed in a row;
+  within a category, similar photos sit together, darker shots first.
+- No photo on the blue display bust as a piece's first photo; those appear on hover or
+  inside the piece's window.
+- Listings that differ only in size or metal share one card; pieces whose stones differ
+  in colour stay separate.
+- The "See it move" films (`IN_MOTION` in `src/data/content.ts`) all turn the same way
+  on the same teal background.
+
+When a new piece is added in Shopify, give it a first photo laid flat on the teal
+background, or name the photo it should lead with in `LEAD_PHOTO`.
+
 ## Run locally
 
 ```bash
@@ -95,4 +115,6 @@ The site is built to stay quick on low-end phones and slow connections:
 - Shopify's catalogue is read as data and rendered as text. The only HTML the app inserts
   is Shopify's own rendering of policy pages and admin-written pages (`src/native.ts`).
 - Run `npm audit` before publishing; the build tools must show no known vulnerabilities.
+  (`package.json` pins a fixed `node-html-parser` under the Preact build plugin until the
+  plugin updates it; remove that override once `npm audit` stays clean without it.)
 - The theme side's rules are in `THEME-NOTES.md` on the `shopify` branch.

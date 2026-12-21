@@ -407,6 +407,44 @@ h1, h2, h3, .page-title {
   display: none;
 }
 
+/* "Buy Now" (Header.tsx): in the wordmark's typeface, framed like the shop's other
+   buttons. Wide screens: just right of the logo, with the icons kept at the far
+   right. Narrower screens (979px down): first in the row of category links. (The
+   second selector outranks the category links' own style there.) */
+.buy-now,
+.header-nav-mobile .buy-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font: 400 12.5px/1 var(--display);
+  letter-spacing: 0.24em;
+  padding: 11px 14px 10px 17px; /* the extra left padding balances the tracking */
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.buy-now:hover,
+.header-nav-mobile .buy-now:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--on-teal);
+}
+
+.header-icons .buy-now-bar {
+  margin-left: clamp(26px, 2.6vw, 44px);
+  margin-right: auto;
+}
+
+.header-nav-mobile .buy-now-row {
+  display: none;
+}
+
 a.icon-btn {
   text-decoration: none;
 }
@@ -644,37 +682,34 @@ a.icon-btn {
   margin-bottom: 30px;
 }
 
-.strip-scroll {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  padding: 6px 2px 16px;
-  scrollbar-width: thin;
-  scroll-snap-type: x proximity;
+/* Every shape in view at once, no sideways scrolling: one row on wide screens
+   (--shapes is the number of shapes), six a row on tablets, four on phones. */
+.shape-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--shapes, 12), minmax(0, 1fr));
+  gap: 10px;
 }
 
 .shape-card {
-  /* Share the row evenly when there are only a few shapes; scroll when there are many. */
-  flex: 1 0 140px;
-  scroll-snap-align: start;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--hair-10);
   border-radius: 2px;
-  padding: 26px 12px 20px;
+  padding: 18px 4px 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 9px;
   transition: border-color 0.2s, background 0.2s;
 }
 
 .shape-card-gem {
-  width: 68px;
-  height: 68px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #6f6656;
+  color: #5e7384; /* the diamond's outline */
   transition: color 0.2s;
 }
 
@@ -683,15 +718,17 @@ a.icon-btn {
 }
 
 .shape-card-name {
-  font: 500 15px/1 var(--ui);
+  font: 500 13.5px/1.1 var(--ui);
   letter-spacing: 0.01em;
   color: var(--ink);
+  text-align: center;
 }
 
 .shape-card-count {
-  font: 400 13px/1 var(--ui);
-  letter-spacing: 0.04em;
+  font: 400 12px/1 var(--ui);
+  letter-spacing: 0.03em;
   color: var(--text-3);
+  white-space: nowrap;
 }
 
 .shape-card:hover {
@@ -699,7 +736,7 @@ a.icon-btn {
 }
 
 .shape-card:hover .shape-card-gem {
-  color: var(--ink);
+  color: #2f3e48;
 }
 
 /* ============ Curated edits ============ */
@@ -899,6 +936,177 @@ a.icon-btn {
   gap: 34px 26px;
 }
 
+/* The collection in its curated order: each category starts on a row of its own. */
+.grid-section + .grid-section {
+  margin-top: 54px;
+}
+
+.grid-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font: 400 22px/1.2 var(--display);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  padding-bottom: 14px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--hair-10);
+}
+
+.grid-section-count {
+  font: 400 12.5px/1 var(--ui);
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+
+/* ============ Sizes and metals of one design (OptionPicker) ============ */
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.opts-card {
+  margin: 10px 0 8px;
+}
+
+.opt-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.opt-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+/* The button is the tap area; the ring is drawn tight around the dot. */
+.opt-swatch {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.opt-swatch span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.18);
+  transition: box-shadow 0.15s;
+}
+
+.opt-swatch:hover span {
+  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.18), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--hair-16);
+}
+
+.opt-swatch.on span {
+  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.18), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--ink);
+}
+
+.opt-chip {
+  font: 400 12.5px/1 var(--ui);
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.opt-chip:hover {
+  color: var(--ink);
+  border-color: var(--hair-12);
+}
+
+.opt-chip.on {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.opt-unit {
+  font: 400 12px/1 var(--ui);
+  color: var(--text-3);
+  margin-left: 3px;
+}
+
+.opt-select {
+  font: 400 14px/1.2 var(--ui);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 8px 10px;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+/* In the piece's window: labelled rows, larger targets. */
+.opts-panel {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.opts-panel .opt-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.opt-label {
+  font: 400 12px/1 var(--ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.opt-current {
+  margin-left: 8px;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.opts-panel .opt-list {
+  gap: 8px;
+}
+
+.opts-panel {
+  --swatch-gap: var(--surface); /* the window's own background */
+}
+
+.opts-panel .opt-swatch {
+  width: 34px;
+  height: 34px;
+}
+
+.opts-panel .opt-swatch span {
+  width: 22px;
+  height: 22px;
+}
+
+.opts-panel .opt-chip {
+  font-size: 13px;
+  padding: 10px 13px;
+  border-color: var(--hair-16);
+}
+
+.opts-panel .opt-chip.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
 .empty-panel {
   border: 1px dashed rgba(20, 24, 27, 0.2);
   border-radius: 4px;
@@ -1030,6 +1238,15 @@ a.icon-btn {
   border-color: var(--accent);
   background: rgba(20, 24, 27, 0.05);
   color: var(--ink);
+}
+
+.shape-tile .diamond-icon {
+  color: #5e7384; /* the diamond's outline */
+}
+
+.shape-tile:hover .diamond-icon,
+.shape-tile.active .diamond-icon {
+  color: #2f3e48;
 }
 
 .metal-dot {
@@ -1261,23 +1478,6 @@ input[type='range'] {
   color: var(--accent);
 }
 
-.card-sheen {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 45%;
-  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  /* parked fully outside the card (the skew would otherwise poke a corner into view) */
-  transform: translateX(-180%) skewX(-18deg);
-  transition: transform 1s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.card-sheen[data-on='true'] {
-  transform: translateX(260%) skewX(-18deg);
-}
-
 .card-quick {
   position: absolute;
   left: 0;
@@ -1419,78 +1619,42 @@ input[type='range'] {
 
 /* ============ New this season ============ */
 .newin {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   margin-top: clamp(56px, 7vw, 92px);
+  padding: clamp(48px, 5.5vw, 76px) 0;
   border-top: 1px solid var(--hair-08);
   border-bottom: 1px solid var(--hair-08);
   scroll-margin-top: 84px;
 }
 
-.newin-film {
-  position: relative;
-  background: var(--teal);
-  min-height: 560px;
-  overflow: hidden;
-}
-
-.newin-film video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.newin-film figcaption {
-  position: absolute;
-  left: 24px;
-  bottom: 24px;
-  right: 24px;
+.newin-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 22px 40px;
+  margin-bottom: 34px;
 }
 
-.newin-film figcaption .mono {
-  color: var(--on-teal-2);
-}
-
-.newin-film-link {
-  font: 400 19px/1.2 var(--display);
-  color: var(--on-teal);
-  text-align: left;
-  padding: 0;
-  border-bottom: 1px solid rgba(239, 232, 219, 0.4);
-  transition: border-color 0.2s;
-}
-
-.newin-film-link:hover {
-  border-bottom-color: var(--on-teal);
-}
-
-.newin-body {
-  padding: clamp(40px, 5vw, 72px) clamp(24px, 4.5vw, 72px);
-  display: flex;
-  flex-direction: column;
-}
-
-.newin-body h2 {
+.newin-head h2 {
   font-size: clamp(30px, 3.4vw, 42px);
 }
 
 .newin-sub {
-  margin: 12px 0 30px;
+  margin: 12px 0 0;
   color: var(--text-2);
   font-size: 16.5px;
   max-width: 460px;
 }
 
+.newin-tabs {
+  flex-wrap: wrap;
+}
+
+/* One category at a time, four to a page (two by two on tablets and phones). */
 .newin-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 34px 26px;
 }
 
 .pager {
@@ -2709,6 +2873,10 @@ input[type='range'] {
     display: none;
   }
 
+  .shape-cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
   /* The header is a row taller here, so pinned panels sit lower. */
   .rail {
     top: 124px;
@@ -2718,6 +2886,19 @@ input[type='range'] {
 
   .summary-card {
     top: 124px;
+  }
+}
+
+/* Below ~980px the logo and icons fill the bar, so "Buy Now" leads the category row. */
+@media (max-width: 979px) {
+  .header-icons .buy-now-bar {
+    display: none;
+  }
+
+  .header-nav-mobile .buy-now-row {
+    display: inline-flex;
+    font-size: 11.5px;
+    padding: 9px 11px 8px 14px;
   }
 }
 
@@ -2731,13 +2912,8 @@ input[type='range'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .newin {
-    grid-template-columns: 1fr;
-  }
-
-  .newin-film {
-    min-height: 0;
-    aspect-ratio: 4 / 3;
+  .newin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2912,6 +3088,57 @@ input[type='range'] {
     gap: 22px 14px;
   }
 
+  .newin-head {
+    margin-bottom: 26px;
+  }
+
+  /* The category tabs share one even row instead of wrapping. */
+  .newin-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .newin-tabs button {
+    padding: 13px 2px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .shape-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .shape-card {
+    padding: 14px 2px 12px;
+    gap: 7px;
+  }
+
+  .shape-card-gem,
+  .shape-card-gem .diamond-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shape-card-name {
+    font-size: 12.5px;
+  }
+
+  .shape-card-count {
+    font-size: 11px;
+  }
+
+  .grid-section + .grid-section {
+    margin-top: 40px;
+  }
+
+  .grid-section-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
   .films-row {
     display: flex;
     overflow-x: auto;
@@ -3004,7 +3231,6 @@ input[type='range'] {
 }
 
 .announce:focus-visible,
-.newin-film :focus-visible,
 .films :focus-visible,
 .askus-inner :focus-visible,
 .footer :focus-visible {
@@ -3063,6 +3289,28 @@ input[type='range'] {
     height: 44px;
     top: 6px;
     right: 6px;
+  }
+
+  .opt-swatch,
+  .opts-panel .opt-swatch {
+    width: 44px;
+    height: 44px;
+  }
+
+  .opts-panel .opt-chip {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* The row's "Buy Now" keeps its compact frame; this widens what a finger can hit. */
+  .header-nav-mobile .buy-now-row {
+    position: relative;
+  }
+
+  .header-nav-mobile .buy-now-row::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
   }
 
   .header-nav-mobile a {

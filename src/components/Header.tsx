@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useStore } from '../store'
-import { NEW_ARRIVALS, PRODUCTS, TYPES, metalLabel, priceLabel, specLine, type ProductType } from '../data/products'
+import { scrollToShopEl, useStore } from '../store'
+import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, metalLabel, priceLabel, specLine, type ProductType } from '../data/products'
 import { isShopify } from '../shopify'
 import { nativeHtml } from '../native'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon } from './Icons'
@@ -28,10 +28,15 @@ function SearchOverlay() {
   if (!state.searchOpen) return null
 
   const query = q.trim().toLowerCase()
+  // A design in several sizes or metals is listed once (its window offers the rest).
   const hits = query
     ? PRODUCTS.filter((p) =>
-        [p.name, p.type, p.style, p.stoneDetail, metalLabel(p), ...p.shapes].some((v) => v?.toLowerCase().includes(query)),
-      ).slice(0, 7)
+        [p.name, displayName(p), p.type, p.style, p.stoneDetail, metalLabel(p), ...p.shapes].some((v) =>
+          v?.toLowerCase().includes(query),
+        ),
+      )
+        .filter((p, i, all) => !p.group || all.findIndex((x) => x.group === p.group) === i)
+        .slice(0, 7)
     : []
 
   return (
@@ -55,7 +60,7 @@ function SearchOverlay() {
             {hits.map((p) => (
               <li key={p.id}>
                 <button onClick={() => dispatch({ type: 'openQuick', id: p.id })}>
-                  <span className="search-name">{p.name}</span>
+                  <span className="search-name">{displayName(p)}</span>
                   <span className="search-spec">{specLine(p)}</span>
                   <span className="search-price">{priceLabel(p)}</span>
                 </button>
@@ -91,6 +96,29 @@ function NavLinks() {
         </a>
       )}
     </>
+  )
+}
+
+/**
+ * "Buy Now", beside the wordmark: takes the shopper straight to the collection. On
+ * wide screens it sits just right of the logo; on narrower ones, where the logo and
+ * icons fill the bar, it leads the row of category links instead (global.css).
+ */
+function BuyNow({ where }: { where: 'bar' | 'row' }) {
+  const { state, dispatch } = useStore()
+  return (
+    <a
+      className={`buy-now buy-now-${where}`}
+      href="/#shop"
+      onClick={(e) => {
+        if (nativeHtml) return // on a Shopify content page: follow the real link
+        e.preventDefault()
+        if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
+        setTimeout(scrollToShopEl, 60)
+      }}
+    >
+      Buy Now
+    </a>
   )
 }
 
@@ -133,6 +161,7 @@ export default function Header() {
             <span className="wm-sub">Jewellery</span>
           </button>
           <div className="header-icons">
+            <BuyNow where="bar" />
             <button className="icon-btn" aria-label="Search" onClick={() => dispatch({ type: 'setSearch', open: true })}>
               <SearchIcon />
             </button>
@@ -160,6 +189,7 @@ export default function Header() {
           </div>
         </div>
         <nav className="header-nav-mobile" aria-label="Shop">
+          <BuyNow where="row" />
           <NavLinks />
         </nav>
       </header>

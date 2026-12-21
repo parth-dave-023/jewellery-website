@@ -24,13 +24,14 @@ export default function ShapeStrip() {
           View all pieces →
         </button>
       </div>
-      <div className="strip-scroll">
+      {/* Every shape at once, no sideways scrolling: one row on wide screens, two or three on smaller ones. */}
+      <div className="shape-cards" style={{ '--shapes': SHAPES.length } as React.CSSProperties}>
         {SHAPES.map((shape) => {
           const count = countFor(EMPTY_FILTERS, 'shapes', shape)
           return (
             <button key={shape} className="shape-card" onClick={() => shopWithFilters({ shapes: [shape] })}>
               <span className="shape-card-gem">
-                <DiamondIcon shape={shape} />
+                <DiamondIcon shape={shape} size={44} />
               </span>
               <span className="shape-card-name">{shape}</span>
               <span className="shape-card-count">{count} {count === 1 ? 'piece' : 'pieces'}</span>

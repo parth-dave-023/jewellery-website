@@ -4,6 +4,7 @@ import {
   canBuy,
   canHover,
   cardImageFor,
+  displayName,
   hoverImageFor,
   mediaBackground,
   priceLabel,
@@ -14,6 +15,7 @@ import {
 } from '../data/products'
 import { useStore } from '../store'
 import { HeartIcon } from './Icons'
+import OptionPicker from './OptionPicker'
 
 /** Fallback width for card photos (browsers without srcset support). */
 const CARD_PHOTO = 600
@@ -25,9 +27,25 @@ const CARD_PHOTO = 600
  */
 export const GRID_SIZES = '(max-width: 345px) 92vw, (max-width: 560px) 47vw, (max-width: 1024px) 45vw, 340px'
 
-export default function ProductCard({ product, sizes = GRID_SIZES }: { product: Product; sizes?: string }) {
+/**
+ * One piece, or one design with its other sizes and metals (`options`, from a Card)
+ * to pick from under its name. Picking one swaps the card to that piece: its photos,
+ * details, wishlist heart and quick view.
+ */
+export default function ProductCard({
+  product: first,
+  options = [],
+  sizes = GRID_SIZES,
+}: {
+  product: Product
+  options?: Product[]
+  sizes?: string
+}) {
   const { state, dispatch } = useStore()
   const [hovered, setHovered] = useState(false)
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  const product = options.find((o) => o.id === pickedId) ?? first
+  const name = displayName(product)
   const wished = state.wishlist.includes(product.id)
   const base = cardImageFor(product)
   // The second photo only swaps in on mouse hover, so touch screens never download it.
@@ -45,7 +63,7 @@ export default function ProductCard({ product, sizes = GRID_SIZES }: { product: 
         onClick={openQuick}
         role="button"
         tabIndex={0}
-        aria-label={`Quick view ${product.name}`}
+        aria-label={`Quick view ${name}`}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
@@ -58,7 +76,7 @@ export default function ProductCard({ product, sizes = GRID_SIZES }: { product: 
             src={sized(base, CARD_PHOTO)}
             srcSet={srcSetFor(base, PHOTO_WIDTHS)}
             sizes={sizes}
-            alt={product.name}
+            alt={name}
             loading="lazy"
             decoding="async"
             className={`${hovered ? 'zoomed' : ''} ${alt && hovered ? 'fade-out' : ''}`}
@@ -90,7 +108,7 @@ export default function ProductCard({ product, sizes = GRID_SIZES }: { product: 
         )}
         <button
           className={`card-heart ${wished ? 'wished' : ''}`}
-          aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          aria-label={wished ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
           onClick={(e) => {
             e.stopPropagation()
             dispatch({ type: 'toggleWish', id: product.id })
@@ -98,12 +116,12 @@ export default function ProductCard({ product, sizes = GRID_SIZES }: { product: 
         >
           <HeartIcon size={15} filled={wished} />
         </button>
-        <span className="card-sheen" aria-hidden data-on={hovered} />
         <span className={`card-quick ${hovered ? 'show' : ''}`}>Quick view</span>
       </div>
       <div className="card-info">
-        <h3>{product.name}</h3>
+        <h3>{name}</h3>
         {spec && <p className="card-spec">{spec}</p>}
+        <OptionPicker options={options} current={product} onPick={(p) => setPickedId(p.id)} />
         <div className="card-foot">
           <span className={`card-price ${product.price > 0 ? '' : 'on-request'}`}>{priceLabel(product)}</span>
           {canBuy(product) ? (

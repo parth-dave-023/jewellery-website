@@ -3,9 +3,11 @@ import {
   PRODUCTS,
   caratLabel,
   canBuy,
+  displayName,
   formatPrice,
   mediaBackground,
   metalLabel,
+  optionsOf,
   posterWidth,
   priceLabel,
   shapeLabel,
@@ -15,6 +17,7 @@ import {
 import { shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
+import OptionPicker from './OptionPicker'
 
 export default function QuickView() {
   const { state, dispatch } = useStore()
@@ -40,6 +43,7 @@ export default function QuickView() {
   }, [product, dispatch])
 
   if (!product) return null
+  const name = displayName(product)
   const wished = state.wishlist.includes(product.id)
   const current = media[active]
   const isVideo = current === 'video'
@@ -72,7 +76,7 @@ export default function QuickView() {
         className={`quickview rise ${media.length ? 'has-gallery' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={product.name}
+        aria-label={name}
         onClick={(e) => e.stopPropagation()}
       >
         <button className="icon-btn qv-close" aria-label="Close quick view" onClick={() => dispatch({ type: 'closeQuick' })}>
@@ -94,7 +98,7 @@ export default function QuickView() {
                   src={sized(current, 900)}
                   srcSet={srcSetFor(current, [600, 900, 1200, 1600])}
                   sizes="(max-width: 900px) 100vw, 50vw"
-                  alt={product.name}
+                  alt={name}
                 />
               )}
             </div>
@@ -130,9 +134,15 @@ export default function QuickView() {
 
         <div className="qv-info">
           {product.tag && <span className={`card-tag static ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>}
-          <h2>{product.name}</h2>
+          <h2>{name}</h2>
           <span className="qv-price">{variant && variant.price > 0 ? formatPrice(variant.price) : priceLabel(product)}</span>
           {product.blurb && <p className="qv-blurb">{product.blurb}</p>}
+          <OptionPicker
+            options={optionsOf(product)}
+            current={product}
+            onPick={(p) => dispatch({ type: 'openQuick', id: p.id })}
+            layout="panel"
+          />
           {priced && product.variants && (
             <div className="qv-option">
               <span className="qv-option-label">{optionName}</span>

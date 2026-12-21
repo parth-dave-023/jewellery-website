@@ -1,23 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
+  ASK_PIECE,
   CATEGORY_TILES,
   EDITS,
   FAQS,
   GLOSSARY,
   IN_MOTION,
-  NEW_FEATURE,
   SPEC_EXAMPLE,
 } from '../data/content'
 import {
   NEW_ARRIVALS,
   PHOTO_WIDTHS,
+  TYPES,
   canHover,
   caratLabel,
+  displayName,
   metalLabel,
   shapeLabel,
   sized,
   specLine,
   srcSetFor,
+  toCards,
 } from '../data/products'
 import { isShopify, shopInfo } from '../shopify'
 import { useStore } from '../store'
@@ -101,41 +104,69 @@ export function CategoryTiles() {
 
 const PAGE = 4
 
+/**
+ * The new pieces one category at a time, four to a page, so a row never mixes, say,
+ * a bracelet with a ring. (No film here any more: blown up to half the page it looked
+ * soft. The films are in "See it move" and in each piece's window.)
+ */
 export function NewArrivals() {
-  const { dispatch } = useStore()
-  const feature = NEW_FEATURE
+  const tabs = useMemo(
+    () =>
+      TYPES.map((type) => ({ type, cards: toCards(NEW_ARRIVALS.filter((p) => p.type === type)) })).filter(
+        (t) => t.cards.length > 0,
+      ),
+    [],
+  )
+  const [tab, setTab] = useState(0)
   const [page, setPage] = useState(0)
-  const pages = Math.ceil(NEW_ARRIVALS.length / PAGE)
-  if (NEW_ARRIVALS.length === 0) return null
-  const shown = NEW_ARRIVALS.slice(page * PAGE, page * PAGE + PAGE)
+  if (tabs.length === 0) return null
+  const current = tabs[Math.min(tab, tabs.length - 1)]
+  const pages = Math.ceil(current.cards.length / PAGE)
+  const shown = current.cards.slice(page * PAGE, page * PAGE + PAGE)
   const two = (n: number) => String(n).padStart(2, '0')
 
   return (
     <section id="new" className="newin" aria-labelledby="newin-title">
-      {feature && (
-        <figure className="newin-film">
-          <LoopVideo product={feature} togglePlacement="top" />
-          <figcaption>
-            <span className="mono">ON FILM</span>
-            <button className="newin-film-link" onClick={() => dispatch({ type: 'openQuick', id: feature.id })}>
-              {feature.name}{'\u00a0'}<span aria-hidden>→</span>
-            </button>
-          </figcaption>
-        </figure>
-      )}
-      <div className="newin-body">
-        <span className="eyebrow">JUST IN</span>
-        <h2 id="newin-title">New this season</h2>
-        <p className="newin-sub">
-          {NEW_ARRIVALS.length} new pieces, each photographed from three sides — most of them on film too.
-        </p>
-        <div className="newin-grid">
-          {shown.map((p) => (
-            <ProductCard key={p.id} product={p} sizes="(max-width: 1024px) 46vw, 25vw" />
+      <div className="container">
+        <div className="newin-head">
+          <div>
+            <span className="eyebrow">JUST IN</span>
+            <h2 id="newin-title">New this season</h2>
+            <p className="newin-sub">
+              {NEW_ARRIVALS.length} new pieces, each photographed from three sides — most of them on film too.
+            </p>
+          </div>
+          {tabs.length > 1 && (
+            <div className="seg newin-tabs" role="tablist" aria-label="New pieces by category">
+              {tabs.map((t, i) => (
+                <button
+                  key={t.type}
+                  role="tab"
+                  aria-selected={t === current}
+                  className={t === current ? 'on' : ''}
+                  onClick={() => {
+                    setTab(i)
+                    setPage(0)
+                  }}
+                >
+                  {t.type.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="newin-grid" role="tabpanel" aria-label={current.type}>
+          {shown.map((c) => (
+            <ProductCard
+              key={c.key}
+              product={c.product}
+              options={c.options}
+              sizes="(max-width: 345px) 92vw, (max-width: 1024px) 46vw, 320px"
+            />
           ))}
         </div>
         {pages > 1 && (
-          <div className="pager" role="group" aria-label="New arrivals pages">
+          <div className="pager" role="group" aria-label={`New ${current.type.toLowerCase()}, pages`}>
             <button className="pager-btn" onClick={() => setPage((p) => (p - 1 + pages) % pages)} aria-label="Previous pieces">
               ←
             </button>
@@ -213,10 +244,10 @@ export function InMotion() {
           <figure key={p.id} className="film">
             <div className="film-frame">
               <LoopVideo product={p} />
-              <button className="film-open" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${p.name}`} />
+              <button className="film-open" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${displayName(p)}`} />
             </div>
             <figcaption>
-              <span className="film-name">{p.name}</span>
+              <span className="film-name">{displayName(p)}</span>
               <span className="film-spec">{specLine(p)}</span>
             </figcaption>
           </figure>
@@ -322,8 +353,8 @@ const mailto = (subject: string) =>
 
 export function AskUs() {
   const { dispatch } = useStore()
-  const feature = NEW_FEATURE
-  const photo = feature?.images[2] ?? feature?.images[0]
+  const feature = ASK_PIECE
+  const photo = feature?.images[0]
   const href = mailto('A question about a piece')
   return (
     <section id="contact" className="askus container" aria-labelledby="askus-title">
@@ -353,12 +384,12 @@ export function AskUs() {
           )}
         </div>
         {photo && feature && (
-          <button className="askus-media" onClick={() => dispatch({ type: 'openQuick', id: feature.id })} aria-label={`Open ${feature.name}`}>
+          <button className="askus-media" onClick={() => dispatch({ type: 'openQuick', id: feature.id })} aria-label={`Open ${displayName(feature)}`}>
             <img
               src={sized(photo, 800)}
               srcSet={srcSetFor(photo, WIDE_WIDTHS)}
               sizes="(max-width: 1024px) 94vw, (max-width: 1340px) 42vw, 560px"
-              alt={feature.name}
+              alt={displayName(feature)}
               loading="lazy"
               decoding="async"
             />
