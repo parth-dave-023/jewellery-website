@@ -58,13 +58,14 @@
 <nav class="header-nav" aria-label="Shop">{{ links }}</nav>
 <button class="wordmark" aria-label="Minimalist Jewellery — home"><span class="wm-main">MINIMALIST</span><span class="wm-sub">Jewellery</span></button>
 <div class="header-icons">
+<a class="buy-now buy-now-bar" href="/#shop">Buy Now</a>
 <button class="icon-btn" aria-label="Search">{{ svg }}<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
 <a class="icon-btn" aria-label="Your account" href="/account">{{ svg }}<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
 <button class="icon-btn" aria-label="Wishlist, 0 saved">{{ svg }}<path d="M12 20s-7-4.6-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7-2.5C19 10.4 12 20 12 20z"/></svg></button>
 <button class="icon-btn" aria-label="Bag, 0 items">{{ svg }}<path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
 </div>
 </div>
-<nav class="header-nav-mobile" aria-label="Shop">{{ links }}</nav>
+<nav class="header-nav-mobile" aria-label="Shop"><a class="buy-now buy-now-row" href="/#shop">Buy Now</a>{{ links }}</nav>
 </header>
 {%- if request.page_type == 'index' -%}
 <main data-mj-shell>
