@@ -13,6 +13,7 @@ import {
   srcSetFor,
   type Product,
 } from '../data/products'
+import { fitFor } from '../data/fit'
 import { useStore } from '../store'
 import { HeartIcon } from './Icons'
 import OptionPicker from './OptionPicker'
@@ -125,7 +126,8 @@ export default function ProductCard({
         <div className="card-foot">
           <span className={`card-price ${product.price > 0 ? '' : 'on-request'}`}>{priceLabel(product)}</span>
           {canBuy(product) ? (
-            product.variants ? (
+            // Pieces with options or a ring size / length are chosen in their window first.
+            product.variants || fitFor(product) ? (
               <button className="btn-outline small" onClick={openQuick}>
                 Select
               </button>

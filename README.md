@@ -123,8 +123,13 @@ The site is built to stay quick on low-end phones and slow connections:
 
 - The bag and wishlist are kept in the shopper's browser (`localStorage`: pieces and
   quantities only, nothing personal), so they survive moving between pages and coming
-  back from checkout. Pieces no longer for sale are dropped and quantities are capped at
-  the stock when the page opens.
+  back from checkout. Pieces no longer for sale (or saved without the ring size or length
+  they need) are dropped and quantities are capped at the stock when the page opens.
+- Rings, bracelets, the bangle and necklaces ask for a ring size or length before they go
+  in the bag; earrings don't. The lists are in `src/data/fit.ts`. It never changes the
+  price, so it isn't a Shopify option: it goes to Shopify's cart with the piece as a line
+  item property (e.g. "Ring size: US 6½"), which shows in the checkout and on the order.
+  The same piece in two sizes is two lines.
 - Checkout copies the bag into Shopify's cart (`/cart/clear.js`, then `/cart/add.js`) and
   only then opens Shopify's checkout. If that fails, the shopper stays on the bag and sees
   why (Shopify's own reason when it gives one, e.g. fewer pieces left in stock).

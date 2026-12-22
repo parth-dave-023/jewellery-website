@@ -1,6 +1,54 @@
 {
- "snapshot": "2026-12-21",
+ "snapshot": "2026-12-22",
  "products": [
+  {
+   "id": 15636839071853,
+   "handle": "pear-cut-tennis-bracelet-sterling-silver",
+   "title": "10.00 ct Pear-Cut Tennis Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692610669,
+     "title": "Default Title",
+     "price": 1443.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/pear-cut-tennis-bracelet-sterling-silver-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/pear-cut-tennis-bracelet-sterling-silver-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/pear-cut-tennis-bracelet-sterling-silver-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/05120c7fdba349049311247f762432d7.thumbnail.0000000000.jpg?v=1797938771&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/05120c7fdba349049311247f762432d7/05120c7fdba349049311247f762432d7.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/05120c7fdba349049311247f762432d7/05120c7fdba349049311247f762432d7.HD-1080p-7.2Mbps-106183007.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Pear",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Pear-cut (teardrop) stones set tip to tail",
+   "carat": 10.0,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Teardrop pear-cut stones set tip to tail, 10.00 ct in total, in sterling silver, with a box clasp and safety latch."
+  },
   {
    "id": 15538950963309,
    "handle": "tennis-necklace-white-gold-10-01-ct",
@@ -11,9 +59,9 @@
     {
      "id": 68339856310381,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3000.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -50,6 +98,102 @@
    "blurb": "One hundred and forty-eight round lab-grown diamonds, 10.01 ct in total, in a continuous line of 14K white gold."
   },
   {
+   "id": 15636838645869,
+   "handle": "asscher-cut-tennis-bracelet-sterling-silver",
+   "title": "10.40 ct Asscher-Cut Tennis Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873691988077,
+     "title": "Default Title",
+     "price": 1924.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/asscher-cut-tennis-bracelet-sterling-silver-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/asscher-cut-tennis-bracelet-sterling-silver-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/asscher-cut-tennis-bracelet-sterling-silver-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/1dcf97ef9596469ab940b56fcbf1b3c6.thumbnail.0000000000.jpg?v=1797938728&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/1dcf97ef9596469ab940b56fcbf1b3c6/1dcf97ef9596469ab940b56fcbf1b3c6.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/1dcf97ef9596469ab940b56fcbf1b3c6/1dcf97ef9596469ab940b56fcbf1b3c6.HD-1080p-7.2Mbps-106183002.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Asscher",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Asscher-cut stones",
+   "carat": 10.4,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Square Asscher-cut stones, 10.40 ct in total, set in sterling silver, with a box clasp and safety latch."
+  },
+  {
+   "id": 15636838744173,
+   "handle": "alternating-pear-tennis-bracelet-sterling-silver",
+   "title": "10.50 ct Alternating Pear Tennis Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692086381,
+     "title": "Default Title",
+     "price": 1122.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/alternating-pear-tennis-bracelet-sterling-silver-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/alternating-pear-tennis-bracelet-sterling-silver-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/alternating-pear-tennis-bracelet-sterling-silver-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/766167af74f74257971d41d7110177ce.thumbnail.0000000000.jpg?v=1797938731&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/766167af74f74257971d41d7110177ce/766167af74f74257971d41d7110177ce.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/766167af74f74257971d41d7110177ce/766167af74f74257971d41d7110177ce.HD-1080p-7.2Mbps-106183005.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Pear",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Pear-cut stones set side by side, tips alternating",
+   "carat": 10.5,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Pear-cut stones set side by side with their tips alternating, 10.50 ct in total, in sterling silver, with a box clasp and safety latch."
+  },
+  {
    "id": 15538950897773,
    "handle": "tennis-necklace-white-gold-11-01-ct",
    "title": "11.01 ct Tennis Necklace in White Gold",
@@ -59,9 +203,9 @@
     {
      "id": 68339856244845,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3080.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -98,6 +242,54 @@
    "blurb": "One hundred and fifty-seven round lab-grown diamonds, 11.01 ct in total, in a continuous line of 14K white gold."
   },
   {
+   "id": 15636838711405,
+   "handle": "oval-tennis-bracelet-sterling-silver",
+   "title": "11.50 ct Oval Tennis Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692053613,
+     "title": "Default Title",
+     "price": 1764.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/oval-tennis-bracelet-sterling-silver-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/oval-tennis-bracelet-sterling-silver-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/oval-tennis-bracelet-sterling-silver-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/e86aa0745b134f928ee6473c30da4c42.thumbnail.0000000000.jpg?v=1797938725&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/e86aa0745b134f928ee6473c30da4c42/e86aa0745b134f928ee6473c30da4c42.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/e86aa0745b134f928ee6473c30da4c42/e86aa0745b134f928ee6473c30da4c42.HD-1080p-7.2Mbps-106183004.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Oval",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Oval stones",
+   "carat": 11.5,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Oval stones, 11.50 ct in total, set in sterling silver, with a box clasp and safety latch."
+  },
+  {
    "id": 15538955780205,
    "handle": "tennis-necklace-white-gold-17-15-ct",
    "title": "17.15 ct Tennis Necklace in White Gold",
@@ -107,9 +299,9 @@
     {
      "id": 68339873841261,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 4651.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -146,6 +338,102 @@
    "blurb": "One hundred and nineteen round lab-grown diamonds, 17.15 ct in total — the boldest of the three tennis necklaces — in 14K white gold."
   },
   {
+   "id": 15636839039085,
+   "handle": "radiant-cut-tennis-bracelet-sterling-silver",
+   "title": "20.00 ct Radiant-Cut Tennis Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692577901,
+     "title": "Default Title",
+     "price": 2165.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/radiant-cut-tennis-bracelet-sterling-silver-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/radiant-cut-tennis-bracelet-sterling-silver-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/radiant-cut-tennis-bracelet-sterling-silver-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/e21277c718e04dc2931de7db1f24062a.thumbnail.0000000000.jpg?v=1797938765&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/e21277c718e04dc2931de7db1f24062a/e21277c718e04dc2931de7db1f24062a.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/e21277c718e04dc2931de7db1f24062a/e21277c718e04dc2931de7db1f24062a.HD-1080p-7.2Mbps-106183006.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Radiant",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Radiant-cut stones",
+   "carat": 20.0,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Radiant-cut stones, 20.00 ct in total, set in sterling silver, with a box clasp and safety latch."
+  },
+  {
+   "id": 15636838678637,
+   "handle": "emerald-cut-tennis-bracelet-sterling-silver-21-20-ct",
+   "title": "21.20 ct Emerald-Cut Tennis Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692020845,
+     "title": "Default Title",
+     "price": 2566.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/emerald-cut-tennis-bracelet-sterling-silver-21-20-ct-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/emerald-cut-tennis-bracelet-sterling-silver-21-20-ct-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/emerald-cut-tennis-bracelet-sterling-silver-21-20-ct-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/db93d4bfa4454fc3a6fd3379d295d126.thumbnail.0000000000.jpg?v=1797938724&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/db93d4bfa4454fc3a6fd3379d295d126/db93d4bfa4454fc3a6fd3379d295d126.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/db93d4bfa4454fc3a6fd3379d295d126/db93d4bfa4454fc3a6fd3379d295d126.HD-1080p-7.2Mbps-106183003.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Emerald",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Emerald-cut stones",
+   "carat": 21.2,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Emerald-cut stones, 21.20 ct in total, set in sterling silver, with a box clasp and safety latch."
+  },
+  {
    "id": 15538950602861,
    "handle": "tennis-bracelet-white-gold-3-47-ct",
    "title": "3.47 ct Tennis Bracelet in White Gold",
@@ -155,9 +443,9 @@
     {
      "id": 68339855786093,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1355.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -203,9 +491,9 @@
     {
      "id": 68339898384493,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 5854.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -233,7 +521,7 @@
    "shape": "Emerald",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "34 emerald-cut stones",
    "carat": 35.05,
    "metalWeight": 8.125,
@@ -251,9 +539,9 @@
     {
      "id": 68339855851629,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1914.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -290,6 +578,54 @@
    "blurb": "Fifty-seven round lab-grown diamonds, 5.06 ct in total, set in 14K white gold. Box clasp."
   },
   {
+   "id": 15636839137389,
+   "handle": "marquise-pear-bezel-bracelet-sterling-silver",
+   "title": "5.65 ct Marquise & Pear Bezel Bracelet in Sterling Silver",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692676205,
+     "title": "Default Title",
+     "price": 962.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/marquise-pear-bezel-bracelet-sterling-silver-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/marquise-pear-bezel-bracelet-sterling-silver-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/marquise-pear-bezel-bracelet-sterling-silver-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/b8e55f58950b44719811e301024e3220.thumbnail.0000000000.jpg?v=1797938778&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/b8e55f58950b44719811e301024e3220/b8e55f58950b44719811e301024e3220.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/b8e55f58950b44719811e301024e3220/b8e55f58950b44719811e301024e3220.HD-1080p-7.2Mbps-106183008.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Marquise, Pear",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Marquise-cut centre stone with pear-cut stones, all bezel-set",
+   "carat": 5.65,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "A marquise-cut centre stone between bezel-set pear-cut stones, 5.65 ct in total, in sterling silver, with a box clasp and safety latch."
+  },
+  {
    "id": 15538950504557,
    "handle": "tennis-bracelet-yellow-gold-5-65-ct",
    "title": "5.65 ct Tennis Bracelet in Yellow Gold",
@@ -299,9 +635,9 @@
     {
      "id": 68339855687789,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1977.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -347,9 +683,9 @@
     {
      "id": 68339855949933,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 2234.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -395,9 +731,9 @@
     {
      "id": 68351621136493,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 881.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -423,11 +759,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Pear",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Pear-cut stones, 3 × 2 mm",
+   "carat": 1.65,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -443,9 +779,9 @@
     {
      "id": 67696735977581,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3497.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -473,7 +809,7 @@
    "shape": "Asscher",
    "metal": "Yellow Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "43 asscher-cut stones",
    "carat": 12.82,
    "metalWeight": 5.061,
@@ -491,9 +827,9 @@
     {
      "id": 67696735944813,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3465.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -521,7 +857,7 @@
    "shape": "Round",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "40 round stones, blue and white",
    "carat": 12.71,
    "metalWeight": 7.798,
@@ -539,9 +875,9 @@
     {
      "id": 68339898581101,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3385.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -569,7 +905,7 @@
    "shape": "Baguette",
    "metal": "Yellow Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "248 baguette stones across the pair",
    "carat": 12.49,
    "metalWeight": 20.227,
@@ -587,9 +923,9 @@
     {
      "id": 68351620907117,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 962.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -615,11 +951,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Oval",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Oval stones, 3.6 × 2.6 mm",
+   "carat": 2.6,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -635,9 +971,9 @@
     {
      "id": 68351621070957,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 561.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -663,11 +999,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Pear",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Pear-cut stones, 3 × 2 mm",
+   "carat": 0.85,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -683,9 +1019,9 @@
     {
      "id": 68339897172077,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1019.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -713,7 +1049,7 @@
    "shape": "Heart, Round",
    "metal": "White Gold",
    "purity": "18K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "2 blue heart-shaped stones (1.00 ct) and 32 round stones (0.32 ct)",
    "carat": 1.32,
    "metalWeight": null,
@@ -731,9 +1067,9 @@
     {
      "id": 68339927351405,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 501.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -759,10 +1095,10 @@
    "videoUrl": null,
    "type": "Earrings",
    "shape": "Oval",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-created gemstones",
+   "stoneDetail": "2 blue oval stones (0.50 ct each) and 24 round green stones",
    "carat": null,
    "metalWeight": null,
    "style": "Halo",
@@ -779,9 +1115,9 @@
     {
      "id": 67696735813741,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 2165.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -809,7 +1145,7 @@
    "shape": "Round",
    "metal": "Rose Gold & White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "8 pink cushion-cut stones (1.49 ct) and 58 round stones (3.75 ct)",
    "carat": 5.24,
    "metalWeight": 6.692,
@@ -827,9 +1163,9 @@
     {
      "id": 67696736731245,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 8020.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -855,9 +1191,9 @@
    "videoUrl": null,
    "type": "Necklaces",
    "shape": "Pear",
-   "metal": null,
+   "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "1 pink pear drop (8.01 ct) and 62 white pear-cut stones (32.77 ct)",
    "carat": 40.78,
    "metalWeight": 13.824,
@@ -875,9 +1211,9 @@
     {
      "id": 67696736698477,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3276.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -905,61 +1241,13 @@
    "shape": "Round",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "44 round stones",
    "carat": 10.18,
    "metalWeight": 6.274,
    "style": "Tennis",
    "tag": null,
    "blurb": "The classic tennis bracelet: one continuous line of round brilliant-cut stones. Fastened with a box clasp."
-  },
-  {
-   "id": 15376581492845,
-   "handle": "classic-tennis-necklace",
-   "title": "Classic Tennis Necklace",
-   "productType": "Necklaces",
-   "optionName": "Title",
-   "variants": [
-    {
-     "id": 67696736764013,
-     "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
-    }
-   ],
-   "images": [
-    "//minimalistjewellery.com/cdn/shop/files/classic-tennis-necklace-photo-1.jpg?v=1796303687&width=1200",
-    "//minimalistjewellery.com/cdn/shop/files/classic-tennis-necklace-photo-2.jpg?v=1796303688&width=1200",
-    "//minimalistjewellery.com/cdn/shop/files/classic-tennis-necklace-photo-3.jpg?v=1796303688&width=1200"
-   ],
-   "video": {
-    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/3643df255f7e4a279f68cd8c52efe013.thumbnail.0000000000.jpg?v=1796303703&width=1200",
-    "sources": [
-     {
-      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/3643df255f7e4a279f68cd8c52efe013/3643df255f7e4a279f68cd8c52efe013.m3u8?v=0",
-      "format": "m3u8",
-      "height": 1080
-     },
-     {
-      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/3643df255f7e4a279f68cd8c52efe013/3643df255f7e4a279f68cd8c52efe013.HD-1080p-7.2Mbps-103748774.mp4?v=0",
-      "format": "mp4",
-      "height": 1080
-     }
-    ]
-   },
-   "videoUrl": null,
-   "type": "Necklaces",
-   "shape": "Round",
-   "metal": "White Gold",
-   "purity": "14K",
-   "stone": "Lab-grown diamond (CVD)",
-   "stoneDetail": "119 round stones",
-   "carat": 17.15,
-   "metalWeight": 12.93,
-   "style": "Tennis",
-   "tag": null,
-   "blurb": "One continuous line of round brilliant-cut stones that sits close to the collarbone."
   },
   {
    "id": 15538965315693,
@@ -971,16 +1259,16 @@
     {
      "id": 68339927416941,
      "title": "14K White Gold",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1091.0,
+     "available": true,
+     "max": null
     },
     {
      "id": 68339927449709,
      "title": "14K Yellow Gold",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1091.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -994,7 +1282,7 @@
    "shape": "Cushion",
    "metal": "White Gold, Yellow Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "Two cushion-cut stones, about 1 ct each",
    "carat": 2.0,
    "metalWeight": null,
@@ -1012,9 +1300,9 @@
     {
      "id": 68351621300333,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 962.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1040,11 +1328,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Emerald",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "7 emerald-cut stones, 4 × 3 mm",
+   "carat": 1.75,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -1060,9 +1348,9 @@
     {
      "id": 68339898187885,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 6986.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1090,7 +1378,7 @@
    "shape": "Emerald",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "24 emerald-cut stones, set east-west",
    "carat": 26.08,
    "metalWeight": 6.129,
@@ -1108,9 +1396,9 @@
     {
      "id": 68339898286189,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 7137.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1138,7 +1426,7 @@
    "shape": "Emerald",
    "metal": "Yellow Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "24 emerald-cut stones, set east-west",
    "carat": 25.08,
    "metalWeight": 6.284,
@@ -1149,16 +1437,23 @@
   {
    "id": 15541492940909,
    "handle": "east-west-emerald-cut-stacking-bands",
-   "title": "East-West Emerald-Cut Stacking Bands",
+   "title": "East-West Emerald-Cut Stacking Band",
    "productType": "Rings",
-   "optionName": "Title",
+   "optionName": "Stone size",
    "variants": [
     {
      "id": 68351621333101,
-     "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "title": "5 × 3 mm",
+     "price": 801.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281386093,
+     "title": "6 × 4 mm",
+     "price": 962.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1185,10 +1480,10 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Emerald",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "5 emerald-cut stones per band, 5 × 3 mm or 6 × 4 mm",
    "carat": null,
    "metalWeight": null,
    "style": "Eternity",
@@ -1205,9 +1500,9 @@
     {
      "id": 68351606718573,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1027.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1233,11 +1528,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Oval",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Oval stones, 5.3 × 3.8 mm",
+   "carat": 3.6,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -1253,9 +1548,9 @@
     {
      "id": 67696736796781,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 8421.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1283,7 +1578,7 @@
    "shape": "Emerald",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "23 emerald-cut stones (34.13 ct) and 104 smaller stones (14.06 ct)",
    "carat": 48.19,
    "metalWeight": 20.042,
@@ -1301,9 +1596,9 @@
     {
      "id": 68339897073773,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 2405.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1331,7 +1626,7 @@
    "shape": "Emerald",
    "metal": "Silver",
    "purity": "925",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "43 emerald-cut stones, 5 × 3.5 mm",
    "carat": 17.15,
    "metalWeight": 10.023,
@@ -1349,9 +1644,9 @@
     {
      "id": 68339926138989,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 8180.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1377,11 +1672,11 @@
    "videoUrl": null,
    "type": "Necklaces",
    "shape": "Emerald",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "89 emerald-cut stones",
+   "carat": 32.0,
    "metalWeight": null,
    "style": "Tennis",
    "tag": "New",
@@ -1397,9 +1692,9 @@
     {
      "id": 68339927154797,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 881.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1425,11 +1720,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Radiant",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "5 radiant-cut stones, 5 × 3 mm",
+   "carat": 1.5,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -1445,9 +1740,9 @@
     {
      "id": 68339874070637,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 722.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1473,11 +1768,11 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Round",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
-   "carat": null,
+   "metal": "Yellow Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond (green)",
+   "stoneDetail": "31 round stones, 2.25 mm, channel-set",
+   "carat": 1.4,
    "metalWeight": null,
    "style": "Eternity",
    "tag": "New",
@@ -1493,9 +1788,9 @@
     {
      "id": 68339875479661,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3340.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1523,7 +1818,7 @@
    "shape": "Hexagon",
    "metal": "Rose Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "23 hexagon stones, 5.0 mm",
    "carat": 12.06,
    "metalWeight": 5.764,
@@ -1541,9 +1836,9 @@
     {
      "id": 68339874267245,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3497.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1571,7 +1866,7 @@
    "shape": "Hexagon",
    "metal": "Yellow Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "29 hexagon stones, 7.0 mm",
    "carat": 15.08,
    "metalWeight": 9.104,
@@ -1589,9 +1884,9 @@
     {
      "id": 68339874103405,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3429.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1619,7 +1914,7 @@
    "shape": "Marquise, Round",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "13 marquise (8 × 4 mm) and 13 round (3.9 mm)",
    "carat": 8.64,
    "metalWeight": 5.692,
@@ -1637,9 +1932,9 @@
     {
      "id": 68339874168941,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3160.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1667,7 +1962,7 @@
    "shape": "Marquise, Princess, Round",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "7 marquise (8 × 4 mm), 7 princess (4.35 mm) and 7 round (4.5 mm)",
    "carat": 10.14,
    "metalWeight": 6.041,
@@ -1678,16 +1973,23 @@
   {
    "id": 15541491269741,
    "handle": "oval-half-eternity-stacking-bands",
-   "title": "Oval Half-Eternity Stacking Bands",
+   "title": "Oval Half-Eternity Stacking Band",
    "productType": "Rings",
-   "optionName": "Title",
+   "optionName": "Stone size",
    "variants": [
     {
      "id": 68351606751341,
-     "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "title": "4 × 3 mm",
+     "price": 922.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281353325,
+     "title": "6 × 4 mm",
+     "price": 1042.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1714,10 +2016,10 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Oval",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Oval stones, 4 × 3 mm or 6 × 4 mm",
    "carat": null,
    "metalWeight": null,
    "style": "Eternity",
@@ -1734,37 +2036,37 @@
     {
      "id": 67696736829549,
      "title": "8 mm",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 381.0,
+     "available": true,
+     "max": null
     },
     {
      "id": 67696736862317,
      "title": "9 mm",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 429.0,
+     "available": true,
+     "max": null
     },
     {
      "id": 67696736895085,
      "title": "10 mm",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 480.0,
+     "available": true,
+     "max": null
     },
     {
      "id": 67696736927853,
      "title": "12 mm",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 501.0,
+     "available": true,
+     "max": null
     },
     {
      "id": 67696736960621,
      "title": "14 mm",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 561.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1793,10 +2095,10 @@
    "videoUrl": null,
    "type": "Earrings",
    "shape": "Round",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Round stones — 8 mm hoop: 24 (0.50 ct), 9 mm: 26 (0.55 ct), 10 mm: 28 (0.60 ct), 12 mm: 34 (0.72 ct), 14 mm: 38 (0.80 ct)",
    "carat": null,
    "metalWeight": null,
    "style": "Pave",
@@ -1813,9 +2115,9 @@
     {
      "id": 67696736010349,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3509.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1843,7 +2145,7 @@
    "shape": "Pear",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "23 pear-cut stones",
    "carat": 12.08,
    "metalWeight": 5.204,
@@ -1861,9 +2163,9 @@
     {
      "id": 68339926007917,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 7391.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1891,7 +2193,7 @@
    "shape": "Pear",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "80 pear-cut stones, with a peach pear drop",
    "carat": 25.0,
    "metalWeight": 10.06,
@@ -1909,9 +2211,9 @@
     {
      "id": 67696736632941,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1785.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1939,7 +2241,7 @@
    "shape": "Round",
    "metal": "White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "65 round stones",
    "carat": 3.287,
    "metalWeight": 3.123,
@@ -1957,9 +2259,9 @@
     {
      "id": 67696736665709,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 1785.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -1987,7 +2289,7 @@
    "shape": "Round",
    "metal": "Yellow Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "63 round stones",
    "carat": 3.44,
    "metalWeight": 3.05,
@@ -2005,9 +2307,9 @@
     {
      "id": 67696735912045,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 2206.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2035,7 +2337,7 @@
    "shape": "Round",
    "metal": "Rose Gold & White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "9 pink pear-cut stones (3.01 ct) and 35 round stones (5.08 ct)",
    "carat": 8.09,
    "metalWeight": 6.462,
@@ -2048,14 +2350,28 @@
    "handle": "round-claw-set-eternity-band",
    "title": "Round Claw-Set Eternity Band",
    "productType": "Rings",
-   "optionName": "Title",
+   "optionName": "Stone size",
    "variants": [
     {
      "id": 68351606554733,
-     "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "title": "2 mm",
+     "price": 602.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281287789,
+     "title": "2.5 mm",
+     "price": 622.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281320557,
+     "title": "3 mm",
+     "price": 775.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2082,10 +2398,10 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Round",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Round stones, 2, 2.5 or 3 mm",
    "carat": null,
    "metalWeight": null,
    "style": "Eternity",
@@ -2095,16 +2411,23 @@
   {
    "id": 15541491073133,
    "handle": "round-eternity-stacking-bands",
-   "title": "Round Eternity Stacking Bands",
+   "title": "Round Eternity Stacking Band",
    "productType": "Rings",
-   "optionName": "Title",
+   "optionName": "Stone size",
    "variants": [
     {
      "id": 68351606358125,
-     "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "title": "2.5 mm",
+     "price": 682.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281156717,
+     "title": "3 mm",
+     "price": 742.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2131,10 +2454,10 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Round",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Round stones, 2.5 or 3 mm",
    "carat": null,
    "metalWeight": null,
    "style": "Eternity",
@@ -2144,16 +2467,37 @@
   {
    "id": 15541491138669,
    "handle": "round-half-eternity-bands",
-   "title": "Round Half-Eternity Bands",
+   "title": "Round Half-Eternity Band",
    "productType": "Rings",
-   "optionName": "Title",
+   "optionName": "Stone size",
    "variants": [
     {
      "id": 68351606521965,
-     "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "title": "1.5 mm",
+     "price": 529.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281189485,
+     "title": "2 mm",
+     "price": 522.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281222253,
+     "title": "2.5 mm",
+     "price": 622.0,
+     "available": true,
+     "max": null
+    },
+    {
+     "id": 68874281255021,
+     "title": "3 mm",
+     "price": 774.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2180,10 +2524,10 @@
    "videoUrl": null,
    "type": "Rings",
    "shape": "Round",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "Round stones, 1.5, 2, 2.5 or 3 mm",
    "carat": null,
    "metalWeight": null,
    "style": "Eternity",
@@ -2200,9 +2544,9 @@
     {
      "id": 68339927253101,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 721.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2228,15 +2572,63 @@
    "videoUrl": null,
    "type": "Earrings",
    "shape": "Round",
-   "metal": null,
-   "purity": null,
-   "stone": null,
-   "stoneDetail": null,
+   "metal": "White Gold",
+   "purity": "14K",
+   "stone": "Lab-grown diamond (centre), lab-created stones (halo)",
+   "stoneDetail": "2 cabochon-cut round stones (0.50 ct each) and 24 round green stones",
    "carat": null,
    "metalWeight": null,
    "style": "Halo",
    "tag": "New",
    "blurb": "A clear round centre stone ringed by small green stones, on push-back posts."
+  },
+  {
+   "id": 15636839170157,
+   "handle": "round-tennis-bracelet-white",
+   "title": "Round Tennis Bracelet in White",
+   "productType": "Bracelets",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 68873692708973,
+     "title": "Default Title",
+     "price": 0.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/round-tennis-bracelet-white-photo-1.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/round-tennis-bracelet-white-photo-2.jpg?v=1797942135&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/round-tennis-bracelet-white-photo-3.jpg?v=1797942135&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/preview_images/3f7c4756c3644987b0365554b30e81fd.thumbnail.0000000000.jpg?v=1797938767&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/3f7c4756c3644987b0365554b30e81fd/3f7c4756c3644987b0365554b30e81fd.m3u8?v=0",
+      "format": "m3u8",
+      "height": 1080
+     },
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/videos/c/vp/3f7c4756c3644987b0365554b30e81fd/3f7c4756c3644987b0365554b30e81fd.HD-1080p-7.2Mbps-106183009.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Bracelets",
+   "shape": "Round",
+   "metal": null,
+   "purity": null,
+   "stone": null,
+   "stoneDetail": "Round stones, four-prong set",
+   "carat": null,
+   "metalWeight": null,
+   "style": "Tennis",
+   "tag": "New",
+   "blurb": "Round stones, each held in four prongs."
   },
   {
    "id": 15376581132397,
@@ -2248,9 +2640,9 @@
     {
      "id": 67696735879277,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 3300.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2278,7 +2670,7 @@
    "shape": "Round",
    "metal": "Rose Gold & White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "7 radiant-cut accent stones (3.09 ct) and 44 round stones (4.16 ct)",
    "carat": 7.246,
    "metalWeight": 5.981,
@@ -2296,9 +2688,9 @@
     {
      "id": 67696735846509,
      "title": "Default Title",
-     "price": 0.0,
-     "available": false,
-     "max": 0
+     "price": 2583.0,
+     "available": true,
+     "max": null
     }
    ],
    "images": [
@@ -2324,9 +2716,9 @@
    "videoUrl": null,
    "type": "Bracelets",
    "shape": "Radiant",
-   "metal": null,
+   "metal": "Yellow Gold & White Gold",
    "purity": "14K",
-   "stone": null,
+   "stone": "Lab-grown diamond",
    "stoneDetail": "36 stones, 16.73 ct in total: 18 yellow radiant-cut and 18 white oval",
    "carat": 16.73,
    "metalWeight": 8.438,

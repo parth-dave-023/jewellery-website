@@ -74,11 +74,12 @@ export default function CheckoutView() {
         </div>
         <aside className="summary-card sticky">
           <h2>Your order</h2>
-          {cartProducts.map(({ key, product: p, variant, qty, price }) => (
+          {cartProducts.map(({ key, product: p, variant, fit, qty, price }) => (
             <div key={key} className="foot-row mini">
               <span>
                 {p.name}
-                {variant && ` · ${variant.label}`} <span className="qty-x">× {qty}</span>
+                {variant && ` · ${variant.label}`}
+                {fit && ` · ${fit.value}`} <span className="qty-x">× {qty}</span>
               </span>
               <span>{formatPrice(price * qty)}</span>
             </div>

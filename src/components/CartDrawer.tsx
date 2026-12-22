@@ -8,6 +8,7 @@ import {
   sized,
   specLine,
 } from '../data/products'
+import { fitFor } from '../data/fit'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
 
@@ -53,7 +54,7 @@ export function WishlistPanel() {
                   <div className="line-row">
                     <span className="line-price">{priceLabel(p)}</span>
                     {canBuy(p) &&
-                      (p.variants ? (
+                      (p.variants || fitFor(p) ? (
                         <button className="btn-outline small" onClick={() => dispatch({ type: 'openQuick', id: p.id })}>
                           Select
                         </button>
@@ -98,7 +99,7 @@ export default function CartDrawer() {
               </button>
             </div>
           )}
-          {cartProducts.map(({ key, product: p, variant, qty, price, max }) => {
+          {cartProducts.map(({ key, product: p, variant, fit, qty, price, max }) => {
             const photo = cardImageFor(p)
             return (
               <div key={key} className="line-item">
@@ -108,6 +109,7 @@ export default function CartDrawer() {
                 <div className="line-info">
                   <span className="line-name">{p.name}</span>
                   <span className="line-spec">{[variant?.label, specLine(p)].filter(Boolean).join(' · ')}</span>
+                  {fit && <span className="line-spec line-fit">{fit.name}: {fit.value}</span>}
                   <div className="line-row">
                     <span className="stepper">
                       <button aria-label="Decrease quantity" onClick={() => dispatch({ type: 'changeQty', key, delta: -1 })}>−</button>

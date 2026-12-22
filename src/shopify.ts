@@ -187,11 +187,16 @@ const postJson = (url: string, body?: unknown) =>
  * message for the shopper, who stays on the bag instead of landing on an empty or
  * partly filled checkout. Shopify's own reason is shown when it gives one (for
  * example when fewer pieces are left in stock than are in the bag).
+ *
+ * A line's `properties` (its ring size or length) stay with it in Shopify's cart,
+ * checkout and order, so the same ring in two sizes stays two lines there too.
  */
-export async function copyBagToShopifyCart(lines: { variantId?: number; qty: number }[]): Promise<string | null> {
+export async function copyBagToShopifyCart(
+  lines: { variantId?: number; qty: number; properties?: Record<string, string> }[],
+): Promise<string | null> {
   const items = lines
     .filter((l) => typeof l.variantId === 'number' && l.qty > 0)
-    .map((l) => ({ id: l.variantId as number, quantity: l.qty }))
+    .map((l) => ({ id: l.variantId as number, quantity: l.qty, ...(l.properties ? { properties: l.properties } : {}) }))
   if (!items.length) return CHECKOUT_FAILED
   try {
     if (!(await postJson('/cart/clear.js')).ok) return CHECKOUT_FAILED

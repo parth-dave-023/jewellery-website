@@ -14,6 +14,7 @@ import {
   sized,
   srcSetFor,
 } from '../data/products'
+import { fitFor } from '../data/fit'
 import { shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
@@ -27,10 +28,15 @@ export default function QuickView() {
   const media: string[] = product ? [...product.images, ...(product.video ? ['video'] : [])] : []
   const [active, setActive] = useState(0)
   const [variantId, setVariantId] = useState<number | null>(null)
+  const [fitValue, setFitValue] = useState<string | null>(null)
 
   useEffect(() => {
     setActive(0)
     setVariantId(null)
+    // Switching to another metal or carat of the same design keeps the ring size or
+    // length already chosen; a piece opened afresh starts with none chosen.
+    const next = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : undefined
+    setFitValue((v) => (next && v && fitFor(next)?.values.includes(v) ? v : null))
   }, [state.quickViewId])
 
   useEffect(() => {
@@ -55,6 +61,9 @@ export default function QuickView() {
   const variant = product.variants?.find((v) => v.id === variantId)
   const needsChoice = !!product.variants && !variant
   const optionName = product.optionName ?? 'Option'
+  // The ring size or length it is made to: asked for once the piece can be bought.
+  const fit = priced ? fitFor(product) : undefined
+  const needsFit = !!fit && !fitValue
 
   const specs = (
     [
@@ -162,6 +171,26 @@ export default function QuickView() {
               </div>
             </div>
           )}
+          {fit && (
+            <div className="qv-option">
+              <label className="qv-option-label" htmlFor="qv-fit">
+                {fit.name}
+              </label>
+              <select
+                id="qv-fit"
+                className={`fit-select ${fitValue ? '' : 'empty'}`}
+                value={fitValue ?? ''}
+                onChange={(e) => setFitValue(e.currentTarget.value || null)}
+              >
+                <option value="">Choose your {fit.name.toLowerCase()}</option>
+                {fit.values.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {specs.length > 0 && (
             <dl className="qv-specs">
               {specs.map(([k, v]) => (
@@ -183,10 +212,16 @@ export default function QuickView() {
                   <button className="btn-ink grow" disabled>
                     Select {optionName.toLowerCase()}
                   </button>
+                ) : needsFit && fit ? (
+                  <button className="btn-ink grow" disabled>
+                    Select {fit.name.toLowerCase()}
+                  </button>
                 ) : (
                   <button
                     className="btn-ink grow"
-                    onClick={() => dispatch({ type: 'addToCart', id: product.id, variantId: variant?.id })}
+                    onClick={() =>
+                      dispatch({ type: 'addToCart', id: product.id, variantId: variant?.id, fit: fitValue ?? undefined })
+                    }
                   >
                     Add to bag
                   </button>

@@ -22,7 +22,7 @@ export default function CartView() {
       ) : (
         <div className="cart-grid">
           <div className="cart-lines">
-            {cartProducts.map(({ key, product: p, variant, qty, price, max }) => {
+            {cartProducts.map(({ key, product: p, variant, fit, qty, price, max }) => {
               const photo = cardImageFor(p)
               return (
                 <div key={key} className="cart-line">
@@ -32,6 +32,7 @@ export default function CartView() {
                   <div className="line-info">
                     <span className="line-name">{p.name}</span>
                     <span className="line-spec">{[variant?.label, specLine(p)].filter(Boolean).join(' · ')}</span>
+                    {fit && <span className="line-spec line-fit">{fit.name}: {fit.value}</span>}
                     <div className="line-row">
                       <span className="stepper">
                         <button aria-label="Decrease quantity" onClick={() => dispatch({ type: 'changeQty', key, delta: -1 })}>−</button>

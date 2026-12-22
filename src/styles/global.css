@@ -2494,6 +2494,33 @@ input[type='range'] {
   margin-bottom: 12px;
 }
 
+/* Ring size or length (data/fit.ts): one native menu, so the long run of ring sizes
+   stays tidy and phones show their own picker. Drawn like the shop's other fields. */
+.fit-select {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  font: 400 15px/1.2 var(--ui);
+  color: var(--ink);
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  background-color: var(--surface);
+  padding: 11px 12px;
+  cursor: pointer;
+}
+
+.fit-select.empty {
+  color: var(--text-3);
+}
+
+.fit-select option {
+  color: var(--ink);
+}
+
+.line-fit {
+  color: var(--text-2);
+}
+
 .qv-spec-row {
   display: flex;
   justify-content: space-between;
@@ -3432,6 +3459,10 @@ input[type='range'] {
   .stepper button {
     width: 44px;
     height: 44px;
+  }
+
+  .fit-select {
+    min-height: 44px;
   }
 
   /* 16px stops iPhone Safari from zooming the page when a field is tapped */

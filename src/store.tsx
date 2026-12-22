@@ -15,6 +15,7 @@ import {
   type SortKey,
   type Variant,
 } from './data/products'
+import { fitFor, fitOk } from './data/fit'
 import { isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
 
 export type View = 'shop' | 'cart' | 'checkout' | 'confirmation'
@@ -24,12 +25,14 @@ export interface CartLine {
   id: string
   /** Chosen option, for pieces that come in more than one (e.g. a hoop size). */
   variantId?: number
+  /** Ring size or length the piece is made to (see data/fit.ts), e.g. "US 6½". */
+  fit?: string
   qty: number
 }
 
-/** Identifies a bag line: the same piece in two sizes is two lines. */
-export const lineKey = (l: { id: string; variantId?: number }): string =>
-  l.variantId ? `${l.id}#${l.variantId}` : l.id
+/** Identifies a bag line: the same piece in two sizes (or ring sizes) is two lines. */
+export const lineKey = (l: { id: string; variantId?: number; fit?: string }): string =>
+  l.id + (l.variantId ? `#${l.variantId}` : '') + (l.fit ? `@${l.fit}` : '')
 
 const findLine = (l: { id: string; variantId?: number }) => {
   const product = PRODUCTS.find((p) => p.id === l.id)
@@ -73,14 +76,26 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
     saved = null
   }
   const lines = Array.isArray(saved?.cart) ? (saved.cart as Partial<CartLine>[]) : []
-  const cart = lines.flatMap((l): CartLine[] => {
+  const kept = lines.flatMap((l): (CartLine & { max: number })[] => {
     if (!l || typeof l.id !== 'string' || typeof l.qty !== 'number' || !(l.qty >= 1)) return []
-    const line = { id: l.id, variantId: typeof l.variantId === 'number' ? l.variantId : undefined }
-    const { product, variant } = findLine(line)
+    const variantId = typeof l.variantId === 'number' ? l.variantId : undefined
+    const fit = typeof l.fit === 'string' ? l.fit : undefined
+    const { product, variant } = findLine({ id: l.id, variantId })
     if (!product || (product.variants && !variant) || !canBuy(product, variant)) return []
-    const qty = Math.min(Math.floor(l.qty), (variant ?? product).max ?? Infinity)
-    return qty >= 1 ? [{ ...line, qty }] : []
+    // A piece made to a size needs one of its sizes (older bags had none).
+    if (!fitOk(product, fit)) return []
+    const line = { id: l.id, variantId, fit: fitFor(product) ? fit : undefined }
+    const max = (variant ?? product).max ?? Infinity
+    const qty = Math.min(Math.floor(l.qty), max)
+    return qty >= 1 ? [{ ...line, qty, max }] : []
   })
+  // One line per piece and size, even if the saved bag was edited by hand.
+  const cart: CartLine[] = []
+  for (const { max, ...l } of kept) {
+    const same = cart.find((c) => lineKey(c) === lineKey(l))
+    if (same) same.qty = Math.min(same.qty + l.qty, max)
+    else cart.push(l)
+  }
   const ids = Array.isArray(saved?.wishlist) ? saved.wishlist : []
   const wishlist = ids.filter((id): id is string => typeof id === 'string' && PRODUCTS.some((p) => p.id === id))
   return { cart, wishlist }
@@ -150,7 +165,7 @@ type Action =
   | { type: 'clearFilters' }
   | { type: 'setSort'; sort: SortKey }
   | { type: 'setBrowse'; mode: BrowseMode }
-  | { type: 'addToCart'; id: string; variantId?: number }
+  | { type: 'addToCart'; id: string; variantId?: number; fit?: string }
   | { type: 'changeQty'; key: string; delta: number }
   | { type: 'removeItem'; key: string }
   | { type: 'toggleWish'; id: string }
@@ -184,15 +199,18 @@ const reducer = (s: State, a: Action): State => {
     case 'setBrowse':
       return { ...s, browseMode: a.mode }
     case 'addToCart': {
-      // Only priced, in-stock pieces go in the bag — and a piece with options needs one chosen.
+      // Only priced, in-stock pieces go in the bag — a piece with options needs one
+      // chosen, and a piece made to a size needs its ring size or length.
       const { product, variant } = findLine(a)
       if (!product || (product.variants && !variant) || !canBuy(product, variant)) return s
-      const key = lineKey(a)
+      if (!fitOk(product, a.fit)) return s
+      const line = { id: a.id, variantId: variant?.id, fit: fitFor(product) ? a.fit : undefined }
+      const key = lineKey(line)
       const max = (variant ?? product).max ?? Infinity
       const exists = s.cart.some((c) => lineKey(c) === key)
       const cart = exists
         ? s.cart.map((c) => (lineKey(c) === key ? { ...c, qty: Math.min(c.qty + 1, max) } : c))
-        : [...s.cart, { id: a.id, variantId: variant?.id, qty: 1 }]
+        : [...s.cart, { ...line, qty: 1 }]
       return { ...s, cart, checkoutError: null, drawerOpen: true, quickViewId: null, wishlistOpen: false, searchOpen: false }
     }
     case 'changeQty': {
@@ -260,6 +278,8 @@ export interface Store {
     product: Product
     /** The chosen option, when the piece has options. */
     variant?: Variant
+    /** The ring size or length it is made to, e.g. { name: 'Ring size', value: 'US 6½' }. */
+    fit?: { name: string; value: string }
     qty: number
     /** Unit price of this line. */
     price: number
@@ -341,7 +361,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const { product, variant } = findLine(c)
       if (!product) return []
       const price = variant?.price ?? product.price
-      return [{ key: lineKey(c), product, variant, qty: c.qty, price, max: (variant ?? product).max }]
+      const fitName = fitFor(product)?.name
+      const fit = fitName && c.fit ? { name: fitName, value: c.fit } : undefined
+      return [{ key: lineKey(c), product, variant, fit, qty: c.qty, price, max: (variant ?? product).max }]
     })
     const subtotal = cartProducts.reduce((sum, { price, qty }) => sum + price * qty, 0)
     const tax = Math.round(subtotal * TAX_RATE)
@@ -368,7 +390,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       handingOff.current = true
       dispatch({ type: 'checkoutStart' })
       void copyBagToShopifyCart(
-        cartProducts.map(({ product, variant, qty }) => ({ variantId: variant?.id ?? product.variantId, qty })),
+        cartProducts.map(({ product, variant, fit, qty }) => ({
+          variantId: variant?.id ?? product.variantId,
+          qty,
+          // Kept with the order line, so the ring size or length reaches the order.
+          properties: fit ? { [fit.name]: fit.value } : undefined,
+        })),
       ).then((problem) => {
         if (problem) {
           handingOff.current = false
