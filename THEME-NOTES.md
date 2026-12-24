@@ -21,6 +21,13 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   end of the page, so the page can be drawn while it is still arriving.
 - `assets/mj-hero.png` — the homepage hero photo; `assets/mj-hero-m.jpg` is its square
   middle crop for phones held upright (same framing, smaller file).
+- `assets/mj-cat.png` — the client's cat mark in the site's ink (its orange eyes kept),
+  shown beside the logo and on the password page; `assets/mj-icon-48.png` and
+  `assets/mj-icon-180.png` are the browser-tab and home-screen icons made from it.
+- The brand films and mood photos are not theme files: they live in Shopify's Files
+  (Content → Files, `mj-film-…` and `mj-mood-…`) and their addresses are listed in
+  `src/data/brandMedia.ts` on `main`. The shell's empty `.hero-film` layer is where the
+  app plays the films behind the hero.
 - `assets/mj-cuts.webp` — the twelve diamond pictures used by the shape pickers, in one
   4 × 3 grid (a copy of `public/img/cuts.webp` on `main`; computer renders, not photos
   of the shop's stones). `layout/theme.liquid` passes its address to the app.

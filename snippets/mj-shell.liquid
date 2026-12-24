@@ -2,7 +2,8 @@
   The top of the storefront, written straight into the page so it shows the moment
   the page arrives, before the app's script has downloaded: the banner (new pieces
   and the shop's email) and the header on every page, plus the hero photo and its
-  text on the home page.
+  text on the home page. (The home page's background films are added by the app
+  only, into the empty hero-film layer, once the rest of the page has loaded.)
 
   When the app starts it takes these same elements over (src/main.tsx on `main`),
   so the photo isn't fetched or drawn twice and nothing flickers. That only works
@@ -60,7 +61,7 @@
 <header class="header" data-mj-shell>
 <div class="header-inner">
 <nav class="header-nav" aria-label="Shop">{{ links }}</nav>
-<button class="wordmark" aria-label="Minimalist Jewellery by Dave’s — home"><span class="wm-main">MINIMALIST</span><span class="wm-sub">Jewellery</span><span class="wm-by">by Dave’s</span></button>
+<button class="wordmark" aria-label="Minimalist Jewellery by Dave’s — home"><img class="wm-cat" src="{{ 'mj-cat.png' | asset_url }}" alt="" width="90" height="112"><span class="wm-main">MINIMALIST</span><span class="wm-sub">Jewellery</span><span class="wm-by">by Dave’s</span></button>
 <div class="header-icons">
 <button class="icon-btn" aria-label="Search">{{ svg }}<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
 <a class="icon-btn" aria-label="Your account" href="/account">{{ svg }}<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
@@ -78,6 +79,7 @@
 <source media="(max-width: 900px) and (max-aspect-ratio: 39/50)" srcset="{{ 'mj-hero-m.jpg' | asset_url }}">
 <img class="hero-photo-img" src="{{ hero }}" srcset="{{ hero }}&width=1000 1000w, {{ hero }}&width=1400 1400w, {{ hero }}&width=1774 1774w" sizes="(max-aspect-ratio: 9/5) 180vh, 100vw" alt="A woman wearing a fine pendant necklace and stud earrings in warm daylight" fetchpriority="high">
 </picture>
+<div class="hero-film" aria-hidden="true"></div>
 <div class="hero-photo-scrim" aria-hidden="true"></div>
 <div class="container hero-photo-inner">
 <div class="hero-photo-copy rise">

@@ -74,7 +74,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ mj_title | escape }}">
     <meta name="twitter:description" content="{{ mj_description | escape }}">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' fill='none' stroke='%2316181B' stroke-width='1.5' transform='rotate(45 12 12)'/%3E%3C/svg%3E">
+    {%- comment -%} The client's cat mark, in the site's ink, as the tab and home-screen icon. {%- endcomment %}
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ 'mj-icon-48.png' | asset_url }}">
+    <link rel="apple-touch-icon" href="{{ 'mj-icon-180.png' | asset_url }}">
 
     {{ content_for_header }}
 
@@ -85,7 +87,8 @@
       window.MJ_ASSETS = {
         "/img/hero.png": {{ mj_hero | json }},
         "/img/hero-m.jpg": {{ 'mj-hero-m.jpg' | asset_url | json }},
-        "/img/cuts.webp": {{ 'mj-cuts.webp' | asset_url | json }}
+        "/img/cuts.webp": {{ 'mj-cuts.webp' | asset_url | json }},
+        "/img/cat.png": {{ 'mj-cat.png' | asset_url | json }}
       };
     </script>
   </head>
