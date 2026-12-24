@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   PRODUCTS,
   caratLabel,
@@ -18,8 +18,20 @@ import { fitFor } from '../data/fit'
 import { shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
-import OptionPicker from './OptionPicker'
+import OptionPicker, { pickerShows } from './OptionPicker'
+import { reducedMotion } from './LoopVideo'
 
+/**
+ * A piece's window. The rule for it: the choices (metal, carat weight, size or
+ * length) and the Add to bag and wishlist buttons are always on screen together,
+ * with no scrolling, on every screen from a small phone up. So the window is sized
+ * to the screen, and the photos give way first: on a short phone they shrink, never
+ * the buttons. The details come after the buttons, all of them in a compact list;
+ * only if a screen is too small even for that does the list scroll on its own.
+ *
+ * Laptops: photos on the left (thumbnails under them), everything else on the right.
+ * Phones and tablets: photos at the top to swipe through, everything else under them.
+ */
 export default function QuickView() {
   const { state, dispatch } = useStore()
   const product = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : null
@@ -29,10 +41,13 @@ export default function QuickView() {
   const [active, setActive] = useState(0)
   const [variantId, setVariantId] = useState<number | null>(null)
   const [fitValue, setFitValue] = useState<string | null>(null)
+  const track = useRef<HTMLDivElement>(null)
+  const settle = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     setActive(0)
     setVariantId(null)
+    if (track.current) track.current.scrollLeft = 0
     // Switching to another metal or carat of the same design keeps the ring size or
     // length already chosen; a piece opened afresh starts with none chosen.
     const next = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : undefined
@@ -48,11 +63,11 @@ export default function QuickView() {
     return () => window.removeEventListener('keydown', onKey)
   }, [product, dispatch])
 
+  useEffect(() => () => window.clearTimeout(settle.current), [])
+
   if (!product) return null
   const name = displayName(product)
   const wished = state.wishlist.includes(product.id)
-  const current = media[active]
-  const isVideo = current === 'video'
   const poster = product.video?.poster ?? product.images[0]
 
   // Options (e.g. hoop sizes) become a picker once the piece can be bought;
@@ -65,24 +80,53 @@ export default function QuickView() {
   const fit = priced ? fitFor(product) : undefined
   const needsFit = !!fit && !fitValue
 
+  const options = optionsOf(product)
+  const shows = pickerShows(options, product)
+
+  // Everything about the piece that the choices above don't already say: the metal
+  // and carat weight show in the picker when there is one to pick from.
   const specs = (
     [
-      ['Metal', metalLabel(product)],
+      ['Metal', shows.metal ? undefined : metalLabel(product)],
       ['Stone type', product.stone],
       ['Stones', product.stoneDetail],
       ['Stone shape', product.stoneDetail ? undefined : shapeLabel(product)],
-      ['Total carat weight', product.carat !== undefined ? caratLabel(product.carat) : undefined],
+      ['Total carat weight', !shows.carat && product.carat !== undefined ? caratLabel(product.carat) : undefined],
       ['Metal weight', product.metalWeight !== undefined ? `${product.metalWeight.toFixed(2)} g` : undefined],
       ['Style', product.style],
-      ['Category', product.type],
       [optionName, !priced ? product.variants?.map((v) => v.label).join(' · ') : undefined],
     ] as [string, string | undefined][]
   ).filter((row): row is [string, string] => !!row[1])
 
+  // Photos: the thumbnails (laptops) and swiping (phones) both move the same strip.
+  const goTo = (i: number) => {
+    setActive(i)
+    const el = track.current
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }
+  const onTrackScroll = () => {
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      const el = track.current
+      if (el && el.clientWidth) setActive(Math.round(el.scrollLeft / el.clientWidth))
+    }, 70)
+  }
+
+  const heart = (
+    <button
+      className={`btn-outline square ${wished ? 'wished' : ''}`}
+      aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+      aria-pressed={wished}
+      onClick={() => dispatch({ type: 'toggleWish', id: product.id })}
+    >
+      <HeartIcon size={17} filled={wished} />
+    </button>
+  )
+
   return (
-    <div className="overlay" onClick={() => dispatch({ type: 'closeQuick' })}>
+    <div className="overlay qv-overlay" onClick={() => dispatch({ type: 'closeQuick' })}>
       <div
-        className={`quickview rise ${media.length ? 'has-gallery' : ''}`}
+        className={`quickview rise ${media.length > 1 ? '' : 'one-media'}`}
         role="dialog"
         aria-modal="true"
         aria-label={name}
@@ -92,115 +136,138 @@ export default function QuickView() {
           <CloseIcon />
         </button>
 
-        {media.length ? (
-          <div className="qv-gallery">
-            <div className="qv-stage">
-              {isVideo && product.video ? (
-                <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
-                  {product.video.sources.map((s) => (
-                    <source key={s.src} src={s.src} type={s.type} />
-                  ))}
-                </video>
-              ) : (
-                <img
-                  key={current}
-                  src={sized(current, 900)}
-                  srcSet={srcSetFor(current, [600, 900, 1200, 1600])}
-                  sizes="(max-width: 900px) 100vw, 50vw"
-                  alt={name}
-                />
-              )}
-            </div>
-            {media.length > 1 && (
-              <div className="qv-thumbs" role="tablist" aria-label="Product media">
+        <div className="qv-gallery">
+          <div className="qv-stage">
+            {media.length ? (
+              <div className="qv-track" ref={track} onScroll={onTrackScroll}>
                 {media.map((m, i) => {
                   const vid = m === 'video'
-                  const thumb = vid ? poster : m
                   return (
-                    <button
-                      key={m + i}
-                      role="tab"
-                      aria-selected={active === i}
-                      className={`qv-thumb ${active === i ? 'on' : ''} ${vid ? 'is-video' : ''}`}
-                      onClick={() => setActive(i)}
-                      aria-label={vid ? 'Play product video' : `View angle ${i + 1}`}
-                    >
-                      {thumb && <img src={sized(thumb, 200)} alt="" loading="lazy" decoding="async" />}
-                      {vid && (
-                        <span className="qv-thumb-play" aria-hidden>
-                          <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
-                        </span>
+                    <div key={m + i} className="qv-slide" aria-hidden={i !== active}>
+                      {vid && product.video ? (
+                        // The film is only loaded once its slide is the one on show.
+                        i === active ? (
+                          <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
+                            {product.video.sources.map((s) => (
+                              <source key={s.src} src={s.src} type={s.type} />
+                            ))}
+                          </video>
+                        ) : (
+                          <button type="button" className="qv-slide-film" tabIndex={-1} onClick={() => goTo(i)} aria-label="Play product video">
+                            {poster && <img src={sized(poster, 900)} alt="" loading="lazy" decoding="async" />}
+                            <span className="qv-thumb-play" aria-hidden>
+                              <svg width="16" height="18" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
+                            </span>
+                          </button>
+                        )
+                      ) : (
+                        <img
+                          src={sized(m, 900)}
+                          srcSet={srcSetFor(m, [600, 900, 1200, 1600])}
+                          sizes="(max-width: 900px) 100vw, 50vw"
+                          alt={i === 0 ? name : `${name}, view ${i + 1}`}
+                          loading={i === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                        />
                       )}
-                    </button>
+                    </div>
                   )
                 })}
               </div>
+            ) : (
+              <div className="qv-media" style={{ background: mediaBackground(product) }} />
             )}
-          </div>
-        ) : (
-          <div className="qv-media" style={{ background: mediaBackground(product) }} />
-        )}
-
-        <div className="qv-info">
-          {product.tag && <span className={`card-tag static ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>}
-          <h2>{name}</h2>
-          <span className="qv-price">{variant && variant.price > 0 ? formatPrice(variant.price) : priceLabel(product)}</span>
-          {product.blurb && <p className="qv-blurb">{product.blurb}</p>}
-          <OptionPicker
-            options={optionsOf(product)}
-            current={product}
-            onPick={(p) => dispatch({ type: 'openQuick', id: p.id })}
-            layout="panel"
-          />
-          {priced && product.variants && (
-            <div className="qv-option">
-              <span className="qv-option-label">{optionName}</span>
-              <div className="chip-wrap" role="radiogroup" aria-label={optionName}>
-                {product.variants.map((v) => (
-                  <button
-                    key={v.id}
-                    role="radio"
-                    aria-checked={v.id === variantId}
-                    className={`chip ${v.id === variantId ? 'active' : ''}`}
-                    disabled={!canBuy(product, v)}
-                    onClick={() => setVariantId(v.id)}
-                  >
-                    {v.label}
-                  </button>
+            {media.length > 1 && (
+              <div className="qv-dots" aria-hidden>
+                {media.map((m, i) => (
+                  <span key={m + i} className={i === active ? 'on' : ''} />
                 ))}
               </div>
+            )}
+          </div>
+          {media.length > 1 && (
+            <div className="qv-thumbs" role="tablist" aria-label="Product media">
+              {media.map((m, i) => {
+                const vid = m === 'video'
+                const thumb = vid ? poster : m
+                return (
+                  <button
+                    key={m + i}
+                    role="tab"
+                    aria-selected={active === i}
+                    className={`qv-thumb ${active === i ? 'on' : ''} ${vid ? 'is-video' : ''}`}
+                    onClick={() => goTo(i)}
+                    aria-label={vid ? 'Play product video' : `View angle ${i + 1}`}
+                  >
+                    {thumb && <img src={sized(thumb, 200)} alt="" loading="lazy" decoding="async" />}
+                    {vid && (
+                      <span className="qv-thumb-play" aria-hidden>
+                        <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
             </div>
           )}
-          {fit && (
-            <div className="qv-option">
-              <label className="qv-option-label" htmlFor="qv-fit">
-                {fit.name}
-              </label>
-              <select
-                id="qv-fit"
-                className={`fit-select ${fitValue ? '' : 'empty'}`}
-                value={fitValue ?? ''}
-                onChange={(e) => setFitValue(e.currentTarget.value || null)}
-              >
-                <option value="">Choose your {fit.name.toLowerCase()}</option>
-                {fit.values.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+        </div>
+
+        <div className="qv-info">
+          <div className="qv-head">
+            <h2>{name}</h2>
+            <div className="qv-price-row">
+              <span className="qv-price">{variant && variant.price > 0 ? formatPrice(variant.price) : priceLabel(product)}</span>
+              {product.tag && <span className={`card-tag static ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>}
             </div>
-          )}
-          {specs.length > 0 && (
-            <dl className="qv-specs">
-              {specs.map(([k, v]) => (
-                <div key={k} className="qv-spec-row">
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
+          </div>
+
+          <div className="qv-choose">
+            <OptionPicker options={options} current={product} onPick={(p) => dispatch({ type: 'openQuick', id: p.id })} layout="panel" />
+            {priced && product.variants && (
+              <div className="qv-option">
+                <span className="qv-option-label">
+                  {optionName}
+                  {variant && <span className="opt-current">{variant.label}</span>}
+                </span>
+                <div className="chip-wrap" role="radiogroup" aria-label={optionName}>
+                  {product.variants.map((v) => (
+                    <button
+                      key={v.id}
+                      role="radio"
+                      aria-checked={v.id === variantId}
+                      className={`chip ${v.id === variantId ? 'active' : ''}`}
+                      disabled={!canBuy(product, v)}
+                      onClick={() => setVariantId(v.id)}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </dl>
-          )}
+              </div>
+            )}
+            {fit && (
+              <div className="qv-option qv-fit">
+                <label className="qv-option-label" htmlFor="qv-fit">
+                  {fit.name}
+                </label>
+                <select
+                  id="qv-fit"
+                  className={`fit-select ${fitValue ? '' : 'empty'}`}
+                  value={fitValue ?? ''}
+                  onChange={(e) => setFitValue(e.currentTarget.value || null)}
+                >
+                  {/* Short, as it sits beside its label: "Choose size", "Choose length". */}
+                  <option value="">Choose {fit.name.split(' ').pop()?.toLowerCase()}</option>
+                  {fit.values.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
           <div className="qv-actions">
             {priced ? (
               <>
@@ -226,13 +293,7 @@ export default function QuickView() {
                     Add to bag
                   </button>
                 )}
-                <button
-                  className={`btn-outline square ${wished ? 'wished' : ''}`}
-                  aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-                  onClick={() => dispatch({ type: 'toggleWish', id: product.id })}
-                >
-                  <HeartIcon size={17} filled={wished} />
-                </button>
+                {heart}
               </>
             ) : shopInfo.email ? (
               // Not priced yet: asking for the price is the main step, saving it the second.
@@ -243,14 +304,7 @@ export default function QuickView() {
                 >
                   Ask for the price
                 </a>
-                <button
-                  className={`btn-outline square ${wished ? 'wished' : ''}`}
-                  aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
-                  aria-pressed={wished}
-                  onClick={() => dispatch({ type: 'toggleWish', id: product.id })}
-                >
-                  <HeartIcon size={17} filled={wished} />
-                </button>
+                {heart}
               </>
             ) : (
               <button
@@ -272,6 +326,22 @@ export default function QuickView() {
                 </a>
               </span>
             </p>
+          )}
+
+          {(specs.length > 0 || product.blurb) && (
+            <div className="qv-details">
+              {specs.length > 0 && (
+                <dl className="qv-specs">
+                  {specs.map(([k, v]) => (
+                    <div key={k} className={`qv-spec ${v.length > 26 ? 'wide' : ''}`}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {product.blurb && <p className="qv-blurb">{product.blurb}</p>}
+            </div>
           )}
         </div>
       </div>

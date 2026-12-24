@@ -12,12 +12,21 @@ const swatch = (p: Product): string => {
 
 const caratText = (c: number | undefined): string => (c === undefined ? '—' : c.toFixed(2))
 
+/** Which choices the picker shows for this piece: a metal row, a carat row, both or none. */
+export function pickerShows(options: Product[], current: Product): { metal: boolean; carat: boolean } {
+  if (options.length < 2) return { metal: false, carat: false }
+  const metal = new Set(options.map(metalKey)).size > 1
+  const carat = options.filter((o) => metalKey(o) === metalKey(current)).length > 1
+  return { metal, carat }
+}
+
 /**
  * The sizes and metals of one design (see curation.ts): a swatch per metal, then
  * the carat weights it comes in in the chosen metal. Picking a metal keeps the
  * carat weight as close as that metal allows. Shows nothing for a single piece.
  * Every carat weight is always on show as its own framed button (on touch screens
- * a finger-sized one), so no size is hidden away in a menu.
+ * a finger-sized one), so no size is hidden away in a menu. In the piece's window
+ * each row's label also names the current choice ("Metal 14K White Gold").
  */
 export default function OptionPicker({
   options,
@@ -45,7 +54,7 @@ export default function OptionPicker({
   return (
     <div className={`opts opts-${layout}`}>
       {metals.length > 1 && (
-        <div className="opt-row" role="group" aria-label="Metal">
+        <div className="opt-row metal" role="group" aria-label="Metal">
           {panel && (
             <span className="opt-label">
               Metal <span className="opt-current">{metalLabel(current)}</span>
@@ -71,8 +80,12 @@ export default function OptionPicker({
         </div>
       )}
       {showCarats && (
-        <div className="opt-row" role="group" aria-label="Total carat weight">
-          {panel && <span className="opt-label">Total carat weight</span>}
+        <div className="opt-row carats" role="group" aria-label="Total carat weight">
+          {panel && (
+            <span className="opt-label">
+              Total carat weight <span className="opt-current">{caratText(current.carat)} ct</span>
+            </span>
+          )}
           <span className="opt-list">
             {sameMetal.map((o) => {
               const on = o.id === current.id
@@ -85,7 +98,6 @@ export default function OptionPicker({
                   onClick={() => !on && onPick(o)}
                 >
                   {caratText(o.carat)}
-                  {panel && ' ct'}
                 </button>
               )
             })}

@@ -50,11 +50,41 @@ The arrangement follows the client's rules (December 2026):
 When a new piece is added in Shopify, give it a first photo laid flat on the teal
 background, or name the photo it should lead with in `LEAD_PHOTO`.
 
-The logo reads "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size
-(styles under "The logo" in `src/styles/global.css`). The top banner links this season's
+The logo is the client's cat mark (redrawn in the site's dark ink, its orange eyes kept)
+beside "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size (styles
+under "The logo" in `src/styles/global.css`). On phones narrower than 360px the cat steps
+aside so the words and the four header buttons still fit. The same cat is the browser-tab
+and home-screen icon (`public/img/icon-48.png`, `icon-180.png`). The top banner links this season's
 new pieces and the shop's email (from Shopify's store settings); the email is also in the
 footer and under "Ask for the price" in each unpriced piece's window. The hero's main
 button is "Buy now".
+
+## Brand films and moodboard
+
+`src/data/brandMedia.ts` lists the client's brand films and photos (AI-made mood pictures,
+not pieces from the shop), kept in Shopify's Files (Content → Files, named `mj-film-…` and
+`mj-mood-…`).
+- The hero plays the films behind its words, in a random order, fading from one to the
+  next: upright films on upright screens, the wide film on wide ones. They start once the
+  page has finished loading and the hero is on screen, pause while a piece's window, the
+  bag or search is open (or the tab is hidden), and stay off for reduced-motion and
+  data-saver settings. A pause button sits in the hero's corner.
+- The moodboard (after "New this season") shows them all in one row to swipe.
+- The upright films are web copies (`mj-film-…-tall-web.mp4`, 576 × 1024) uploaded as
+  plain files: Shopify's own copies of upright videos are only 404 × 720, and its
+  originals don't stream on iPhones.
+- These films never go in "See it move": that section shows real pieces, uncut.
+
+## A piece's window
+
+The window that opens on a piece (`src/components/QuickView.tsx`, styles under "Quick
+view") always fits one screen: the name and price, the choices (metal, carat weight, ring
+size or length) and the Add to bag and wishlist buttons show together with no scrolling,
+on every screen from small phones to large monitors. The photos give way first; only on
+the smallest screens does the details list scroll, inside its own box. Phones get the
+whole screen, with the photos at the top to swipe through; laptops get the photos on the
+left. After changing it, open every piece at phone, tablet and laptop sizes and check that
+nothing is cut off.
 
 ## Shape pictures
 

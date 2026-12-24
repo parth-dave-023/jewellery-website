@@ -1,22 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { lightMode, posterWidth, sized, type Product } from '../data/products'
 
-const reducedMotion = () =>
+export const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /**
- * A product film that plays silently on a loop while it is on screen. Nothing is
- * downloaded until it comes near the viewport, and it pauses once it leaves, so a
- * page with several films stays light. Every film has its own pause / play button.
- * Films stay still (showing their still frame until played) for visitors whose
- * device asks for reduced motion, and on data-saver or very slow connections.
+ * A film that plays silently on a loop while it is on screen. Nothing is downloaded
+ * until it comes near the viewport, and it pauses once it leaves, so a page with
+ * several films stays light. Every film has its own pause / play button. Films stay
+ * still (showing their still frame until played) for visitors whose device asks for
+ * reduced motion, and on data-saver or very slow connections.
  */
-export default function LoopVideo({
-  product,
+export function Film({
+  sources,
+  poster,
+  label,
+  name = label,
   className = '',
   togglePlacement = 'bottom',
 }: {
-  product: Product
+  sources: { src: string; type: string }[]
+  /** The still frame, already at the size wanted. */
+  poster?: string
+  /** What the film shows, for screen readers. */
+  label: string
+  /** What the pause / play button names ("Pause the film of …"). */
+  name?: string
   className?: string
   togglePlacement?: 'top' | 'bottom'
 }) {
@@ -27,7 +36,6 @@ export default function LoopVideo({
   const [paused, setPaused] = useState(() => reducedMotion() || lightMode)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
-  const poster = product.video?.poster ?? product.images[0]
 
   useEffect(() => {
     const el = ref.current
@@ -47,7 +55,7 @@ export default function LoopVideo({
           el.pause()
         }
       },
-      { rootMargin: '150px 0px', threshold: 0.2 },
+      { rootMargin: '150px 150px', threshold: 0.2 },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -74,20 +82,19 @@ export default function LoopVideo({
     }
   }
 
-  if (!product.video) return null
   return (
     <>
       <video
         ref={ref}
         className={className}
-        poster={poster ? sized(poster, posterWidth(900)) : undefined}
+        poster={poster}
         muted
         loop
         playsInline
         preload="none"
-        aria-label={`${product.name}, film`}
+        aria-label={label}
       >
-        {near && product.video.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+        {near && sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
       </video>
       <button
         type="button"
@@ -96,18 +103,46 @@ export default function LoopVideo({
           e.stopPropagation()
           toggle()
         }}
-        aria-label={paused ? `Play the film of ${product.name}` : `Pause the film of ${product.name}`}
+        aria-label={paused ? `Play the film of ${name}` : `Pause the film of ${name}`}
       >
-        {paused ? (
-          <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
-            <path d="M1 1l10 6-10 6z" fill="currentColor" />
-          </svg>
-        ) : (
-          <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
-            <path d="M2 1h3v12H2zM7 1h3v12H7z" fill="currentColor" />
-          </svg>
-        )}
+        <PlayPauseIcon paused={paused} />
       </button>
     </>
+  )
+}
+
+export function PlayPauseIcon({ paused }: { paused: boolean }) {
+  return paused ? (
+    <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
+      <path d="M1 1l10 6-10 6z" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
+      <path d="M2 1h3v12H2zM7 1h3v12H7z" fill="currentColor" />
+    </svg>
+  )
+}
+
+/** A product's own film (the real piece), as on its card and in the films row. */
+export default function LoopVideo({
+  product,
+  className = '',
+  togglePlacement = 'bottom',
+}: {
+  product: Product
+  className?: string
+  togglePlacement?: 'top' | 'bottom'
+}) {
+  if (!product.video) return null
+  const poster = product.video.poster ?? product.images[0]
+  return (
+    <Film
+      sources={product.video.sources}
+      poster={poster ? sized(poster, posterWidth(900)) : undefined}
+      label={`${product.name}, film`}
+      name={product.name}
+      className={className}
+      togglePlacement={togglePlacement}
+    />
   )
 }

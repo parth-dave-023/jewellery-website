@@ -62,6 +62,7 @@ h1, h2, h3, .page-title {
   font-family: var(--display);
   font-weight: 400;
   line-height: 1.1;
+  text-wrap: balance; /* even lines: never one word left alone on the last line */
 }
 
 /* ============ Primitives ============ */
@@ -362,21 +363,30 @@ h1, h2, h3, .page-title {
   align-items: center;
 }
 
-/* The logo: MINIMALIST over "JEWELLERY — by Dave's", two lines at every screen size.
+/* The logo: the client's cat mark (in the site's ink, its orange eyes kept), then
+   MINIMALIST over "JEWELLERY — by Dave's", two lines at every screen size.
    "by Dave's", the house the brand belongs to, is in MINIMALIST's typeface and a deep
    gold dark enough to read on the cream. The gold line sits between the two words, and
    the second line comes out about as wide as the first, so the logo stays one neat
    block. Outer columns keep the second line centred under the first. */
 .wordmark {
   display: inline-grid;
-  grid-template-columns: 1fr auto auto 1fr;
+  grid-template-columns: auto 1fr auto auto 1fr;
   align-items: baseline;
   row-gap: 5px;
   line-height: 1;
 }
 
+.wordmark .wm-cat {
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  width: auto;
+  height: 46px;
+  margin-right: 14px;
+}
+
 .wordmark .wm-main {
-  grid-area: 1 / 1 / 2 / -1;
+  grid-area: 1 / 2 / 2 / -1;
   justify-self: center;
   font: 400 22px/1 var(--display);
   letter-spacing: 0.34em;
@@ -385,7 +395,7 @@ h1, h2, h3, .page-title {
 }
 
 .wordmark .wm-sub {
-  grid-area: 2 / 2;
+  grid-area: 2 / 3;
   display: flex;
   align-items: center;
   gap: 8px; /* plus the letter spacing after the last letter */
@@ -403,7 +413,7 @@ h1, h2, h3, .page-title {
 }
 
 .wordmark .wm-by {
-  grid-area: 2 / 3;
+  grid-area: 2 / 4;
   margin-left: 12px;
   font: 400 13px/1 var(--display);
   letter-spacing: 0.05em;
@@ -683,6 +693,58 @@ a.icon-btn {
   100% {
     transform: translateY(260%);
   }
+}
+
+/* The client's brand films behind the hero (src/components/Hero.tsx). The layer fades
+   in over the photo once a film is playing, and the films take turns, each fading in
+   over the last. The cream wash sits above them, so the words stay readable. */
+.hero-film {
+  position: absolute;
+  z-index: 0; /* keeps the films' own stacking inside this layer, under the wash and words */
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+.hero-film.on {
+  opacity: 1;
+}
+
+.hero-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.hero-film video.front {
+  z-index: 2;
+  opacity: 1;
+}
+
+.hero-film video.behind {
+  z-index: 1;
+  opacity: 1;
+  transition: none;
+}
+
+/* While a film plays the wash is lighter, so more of the film shows, and the words
+   get a soft cream glow instead. */
+.hero-photo:has(.hero-film.on) .hero-photo-scrim {
+  background:
+    linear-gradient(90deg, rgba(247, 243, 236, 0.92) 0%, rgba(247, 243, 236, 0.8) 27%, rgba(247, 243, 236, 0.32) 45%, rgba(247, 243, 236, 0) 62%),
+    linear-gradient(0deg, rgba(247, 243, 236, 0.55) 0%, rgba(247, 243, 236, 0) 36%);
+}
+
+.hero-photo:has(.hero-film.on) .hero-photo-copy .eyebrow,
+.hero-photo:has(.hero-film.on) .hero-photo-lede,
+.hero-photo:has(.hero-film.on) .hero-ctas .text-link,
+.hero-photo:has(.hero-film.on) .hero-scroll {
+  text-shadow: 0 0 18px rgba(247, 243, 236, 0.95), 0 0 3px rgba(247, 243, 236, 0.8);
 }
 
 /* ============ Shape strip ============ */
@@ -1751,6 +1813,72 @@ input[type='range'] {
   color: var(--on-teal-2);
 }
 
+/* ============ Moodboard: the client's brand films and photos ============ */
+.mood {
+  padding: clamp(60px, 7vw, 96px) 0;
+  scroll-margin-top: 84px;
+}
+
+.mood .sec-head {
+  margin-bottom: 30px;
+}
+
+.mood-arrows {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+/* One row to swipe or scroll through; every picture keeps its own shape. The row
+   starts in line with the page's left edge and runs out to the screen's edge. */
+.mood-row {
+  --mood-edge: max(var(--pad), calc((100% - var(--maxw)) / 2 + var(--pad)));
+  display: flex;
+  gap: 14px;
+  height: clamp(340px, 58vh, 560px);
+  padding: 0 var(--mood-edge);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--mood-edge);
+  scrollbar-width: none;
+}
+
+.mood-row::-webkit-scrollbar {
+  display: none;
+}
+
+.mood-item {
+  position: relative;
+  flex: none;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bg-alt);
+  scroll-snap-align: start;
+}
+
+.mood-item img,
+.mood-item video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Upright screens play the upright films in the hero, so the wide film gets its own
+   band here. */
+.mood-wide {
+  margin-top: 14px;
+}
+
+.mood-wide .mood-item {
+  width: 100%;
+  height: auto;
+}
+
 /* ============ How we list a piece ============ */
 .listing {
   background: var(--bg-alt);
@@ -2353,16 +2481,33 @@ input[type='range'] {
 }
 
 /* ============ Quick view ============ */
+/* A piece's window (src/components/QuickView.tsx). The rule for it: the choices and
+   the Add to bag and wishlist buttons are always on screen together, with no
+   scrolling. So the window is sized to the screen and the photos give way first; the
+   details come last, and scroll on their own only if a screen is too small for them.
+   Laptops: a square of photos on the left, sized to the screen; the rest on the right. */
+.qv-overlay {
+  padding: 20px;
+}
+
 .quickview {
+  --qv-h: min(740px, calc(100dvh - 40px));
+  --qv-w: min(1100px, calc(100vw - 40px));
+  --qv-thumb: 58px;
+  --qv-thumb-row: calc(var(--qv-thumb) + 12px);
+  --qv-stage: min(calc(var(--qv-h) - 32px - var(--qv-thumb-row)), calc(var(--qv-w) * 0.54 - 32px));
   position: relative;
-  width: min(840px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
+  display: flex;
+  width: var(--qv-w);
+  max-height: var(--qv-h);
+  overflow: hidden;
   background: var(--surface);
   border-radius: 4px;
   box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.5);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+}
+
+.quickview.one-media {
+  --qv-thumb-row: 0px;
 }
 
 .qv-close {
@@ -2373,12 +2518,53 @@ input[type='range'] {
   background: rgba(255, 255, 255, 0.8);
 }
 
-.qv-media {
-  position: relative;
-  min-height: 420px;
+.qv-gallery {
+  flex: none;
+  width: calc(var(--qv-stage) + 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-alt);
 }
 
-.qv-media img {
+.qv-stage {
+  position: relative;
+  flex: none;
+  width: var(--qv-stage);
+  height: var(--qv-stage);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+
+/* Every photo (and the film) in one strip: the thumbnails move it on laptops, a
+   swipe moves it on phones. */
+.qv-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.qv-track::-webkit-scrollbar {
+  display: none;
+}
+
+.qv-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.qv-slide img,
+.qv-slide video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2386,45 +2572,36 @@ input[type='range'] {
   object-fit: cover;
 }
 
-/* Real-media gallery (main stage + thumbnail rail) */
-.qv-gallery {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-alt);
-  padding: 16px;
-  gap: 12px;
+.qv-slide video {
+  background: var(--teal);
 }
 
-.qv-stage {
-  position: relative;
-  /* always square, like the photography — never stretched or side-cropped */
-  flex: none;
-  aspect-ratio: 1 / 1;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #efe8db;
+.qv-slide-film {
+  position: absolute;
+  inset: 0;
+  padding: 0;
 }
 
-.qv-stage img,
-.qv-stage video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.qv-media {
+  position: absolute;
+  inset: 0;
 }
 
-.qv-stage video {
-  background: #1a1611;
+/* On phones dots show which photo is on show; laptops have the thumbnails. */
+.qv-dots {
+  display: none;
 }
 
 .qv-thumbs {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  height: var(--qv-thumb);
 }
 
 .qv-thumb {
   position: relative;
-  flex: 1;
+  flex: 0 1 var(--qv-thumb);
+  align-self: flex-start;
   aspect-ratio: 1 / 1;
   border-radius: 3px;
   overflow: hidden;
@@ -2458,40 +2635,83 @@ input[type='range'] {
   background: rgba(16, 42, 44, 0.62);
 }
 
-.qv-blurb {
-  margin-top: 16px;
-  font: 400 15.5px/1.7 var(--ui);
-  color: var(--text-2);
+/* The words, in buying order: name and price, the choices, the buttons, the details. */
+.qv-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 34px 26px;
 }
 
-.qv-info {
-  padding: 40px 38px;
+.qv-info > * {
+  flex: none;
+}
+
+.qv-head {
+  padding-right: 34px; /* clear of the close button */
 }
 
 .qv-info h2 {
-  font-size: 30px;
-  margin-bottom: 8px;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.qv-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .qv-price {
   font: 400 19px/1 var(--ui);
 }
 
-.qv-specs {
-  margin-top: 24px;
+.qv-price-row .card-tag.static {
+  margin: 0;
 }
 
-.qv-option {
-  margin-top: 24px;
+.qv-choose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.qv-choose:empty {
+  display: none;
+}
+
+.qv-choose .opts-panel {
+  margin-top: 0;
+  gap: 16px;
 }
 
 .qv-option-label {
   display: block;
   font: 400 12px/1 var(--ui);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-3);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+/* Ring size or length: the label beside its menu, on one line. */
+.qv-fit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qv-fit .qv-option-label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.qv-fit .fit-select {
+  flex: 0 1 230px;
+  min-width: 0;
 }
 
 /* Ring size or length (data/fit.ts): one native menu, so the long run of ring sizes
@@ -2521,39 +2741,94 @@ input[type='range'] {
   color: var(--text-2);
 }
 
-.qv-spec-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 18px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--hair-08);
-}
-
-.qv-spec-row dt {
-  font: 400 12px/1 var(--ui);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.qv-spec-row dd {
-  font: 400 15px/1.4 var(--ui);
-  text-align: right;
-}
-
 .qv-actions {
   display: flex;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 
 .qv-footnote {
   display: flex;
   align-items: center;
-  margin-top: 18px;
+  margin-top: 12px;
   font: 400 14px/1.5 var(--ui);
   color: var(--text-3);
+}
+
+/* The details: everything else about the piece, in a compact two-column list, then
+   its description. */
+.qv-details {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair-08);
+  /* On the smallest screens, where the details scroll in their own box, a soft shade
+     at the box's edge shows there is more to read. The shades only appear when the
+     box can scroll that way. */
+  background:
+    linear-gradient(var(--surface) 30%, rgba(255, 253, 248, 0)) center top / 100% 26px no-repeat local,
+    linear-gradient(rgba(255, 253, 248, 0), var(--surface) 70%) center bottom / 100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(26, 22, 17, 0.13), rgba(26, 22, 17, 0)) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(26, 22, 17, 0.13), rgba(26, 22, 17, 0)) center bottom / 100% 10px no-repeat scroll;
+}
+
+.qv-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 22px;
+}
+
+.qv-spec.wide {
+  grid-column: 1 / -1;
+}
+
+.qv-spec dt {
+  font: 400 11px/1.2 var(--ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+.qv-spec dd {
+  font: 400 14.5px/1.45 var(--ui);
+  color: var(--ink);
+}
+
+.qv-blurb {
+  margin-top: 14px;
+  font: 400 14.5px/1.6 var(--ui);
+  color: var(--text-2);
+}
+
+/* Laptop windows that are short: everything a little tighter. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .qv-info {
+    padding: 24px 30px 20px;
+  }
+
+  .qv-info h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+  }
+
+  .qv-choose,
+  .qv-choose .opts-panel {
+    gap: 13px;
+  }
+
+  .qv-choose,
+  .qv-actions,
+  .qv-details {
+    margin-top: 17px;
+  }
+
+  .qv-details {
+    padding-top: 14px;
+  }
 }
 
 /* ============ Cart / checkout pages ============ */
@@ -2882,9 +3157,9 @@ input[type='range'] {
 }
 
 /* ============ Responsive ============ */
-/* Below ~1200px the shop links no longer fit beside the centred logo (on an iPad in
-   landscape they ran into it), so they move to their own row under the logo. */
-@media (max-width: 1199px) {
+/* Below 1260px the shop links no longer fit beside the centred logo and its cat mark
+   (on an iPad in landscape they ran into it), so they move to their own row under it. */
+@media (max-width: 1259px) {
   .header-nav {
     display: none;
   }
@@ -3018,14 +3293,6 @@ input[type='range'] {
     position: static;
   }
 
-  .quickview {
-    grid-template-columns: 1fr;
-  }
-
-  .qv-media {
-    min-height: 300px;
-  }
-
   .footer-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -3033,6 +3300,192 @@ input[type='range'] {
   .collection-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Quick view on phones and tablets held upright: photos at the top to swipe through
+   (dots show where you are), everything else under them. Phones get the whole
+   screen. The photos shrink first, so on a short phone the choices and buttons still
+   fit; the details then scroll on their own. */
+@media (max-width: 900px) {
+  .qv-overlay {
+    padding: 0;
+  }
+
+  .quickview {
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .qv-gallery {
+    position: relative;
+    flex: 1 1000 min(100vw, 640px);
+    width: auto;
+    min-height: max(150px, 25vh);
+    padding: 0;
+    gap: 0;
+  }
+
+  .qv-stage {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .qv-slide img,
+  .qv-slide video {
+    object-fit: contain;
+  }
+
+  .qv-thumbs {
+    display: none;
+  }
+
+  .qv-dots {
+    display: flex;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    justify-content: center;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  .qv-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(26, 22, 17, 0.25);
+    transition: background 0.2s;
+  }
+
+  .qv-dots span.on {
+    background: var(--ink);
+  }
+
+  .qv-info {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 16px 20px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .qv-head {
+    padding-right: 0;
+  }
+
+  .qv-info h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+  }
+
+  .qv-price {
+    font-size: 18px;
+  }
+
+  .qv-choose,
+  .qv-choose .opts-panel {
+    gap: 13px;
+  }
+
+  .qv-choose,
+  .qv-actions,
+  .qv-details {
+    margin-top: 15px;
+  }
+
+  .qv-details {
+    padding-top: 13px;
+  }
+
+  /* The metal row on one line: its name on the left, the swatches on the right. */
+  .qv-choose .opts-panel .opt-row.metal {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .qv-fit {
+    justify-content: space-between;
+  }
+}
+
+/* Short phones (an iPhone SE, or any phone with its browser bars showing): tighter
+   spacing and a smaller photo, so the details fit on screen with everything else. */
+@media (max-width: 900px) and (max-height: 760px) {
+  .qv-gallery {
+    min-height: 150px;
+  }
+
+  .qv-info {
+    padding-top: 12px;
+  }
+
+  .qv-info h2 {
+    font-size: 21px;
+    margin-bottom: 6px;
+  }
+
+  .qv-price {
+    font-size: 17px;
+  }
+
+  .qv-choose,
+  .qv-choose .opts-panel {
+    gap: 10px;
+  }
+
+  .qv-choose .opts-panel .opt-row {
+    gap: 8px;
+  }
+
+  .qv-option-label {
+    margin-bottom: 8px;
+  }
+
+  .qv-choose,
+  .qv-actions,
+  .qv-details {
+    margin-top: 12px;
+  }
+
+  .qv-details {
+    padding-top: 10px;
+  }
+
+  .qv-specs {
+    gap: 8px 18px;
+  }
+
+  .qv-spec dd {
+    font-size: 14px;
+  }
+
+  .qv-blurb {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+/* Tablets held upright: a card in the middle of the screen, not the whole screen. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .qv-overlay {
+    padding: 20px;
+  }
+
+  .quickview {
+    width: min(640px, 100%);
+    height: auto;
+    max-height: calc(100dvh - 40px);
+    border-radius: 4px;
   }
 }
 
@@ -3053,33 +3506,138 @@ input[type='range'] {
     overflow: visible;
   }
 
-  /* Quick view: photos on the left sized to the screen height, details beside them,
-     instead of a full-width photo that pushes the name and price out of sight. */
+  /* Quick view: the whole screen, photos on the left (a square as tall as the
+     screen, or under half the width), the rest beside them, so the choices and
+     buttons stay in sight even with the browser's bar showing. */
+  .qv-overlay {
+    padding: 0;
+  }
+
   .quickview {
-    grid-template-columns: auto minmax(0, 1fr);
-    max-height: 94vh;
-    max-height: 94dvh;
+    flex-direction: row;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
   }
 
   .qv-gallery {
-    width: 75vh;
-    width: 75dvh;
-    padding: 12px;
-    position: sticky;
-    top: 0;
-    align-self: start;
-  }
-
-  .qv-thumb {
-    flex: 0 0 calc((100% - 30px) / 4);
-  }
-
-  .qv-media {
+    position: relative;
+    flex: none;
+    width: min(100vh, 44%);
+    width: min(100dvh, 44%);
     min-height: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  .qv-slide img,
+  .qv-slide video {
+    object-fit: contain;
+  }
+
+  .qv-stage {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .qv-thumbs {
+    display: none;
+  }
+
+  .qv-dots {
+    display: flex;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    justify-content: center;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  .qv-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(26, 22, 17, 0.25);
+  }
+
+  .qv-dots span.on {
+    background: var(--ink);
   }
 
   .qv-info {
-    padding: 24px 26px;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .qv-head {
+    padding-right: 46px; /* clear of the close button */
+  }
+
+  .qv-info h2 {
+    font-size: 19px;
+    margin-bottom: 4px;
+  }
+
+  .qv-price {
+    font-size: 16px;
+  }
+
+  .qv-choose,
+  .qv-choose .opts-panel {
+    gap: 8px;
+  }
+
+  .qv-choose,
+  .qv-actions,
+  .qv-details {
+    margin-top: 10px;
+  }
+
+  .qv-details {
+    padding-top: 8px;
+  }
+
+  .qv-choose .opts-panel .opt-row {
+    gap: 6px 10px;
+  }
+
+  .qv-choose .opts-panel .opt-row.metal,
+  .qv-choose .opts-panel .opt-row.carats {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* Five carat weights fit on one line. */
+  .qv-choose .opts-panel .opt-chip {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .qv-option-label {
+    margin-bottom: 6px;
+  }
+
+  .qv-actions .btn-ink,
+  .qv-actions .btn-outline {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+/* Upright phones and tablets: the words sit at the bottom, so while a film plays the
+   cream rises a little higher from the bottom edge, and the film shows above it. */
+@media (max-width: 900px) and (max-aspect-ratio: 39 / 50) {
+  .hero-photo:has(.hero-film.on) .hero-photo-scrim {
+    background: linear-gradient(0deg, rgba(247, 243, 236, 0.95) 0%, rgba(247, 243, 236, 0.88) 24%, rgba(247, 243, 236, 0.66) 38%, rgba(247, 243, 236, 0.24) 52%, rgba(247, 243, 236, 0) 64%);
   }
 }
 
@@ -3188,6 +3746,15 @@ input[type='range'] {
     scroll-snap-align: start;
   }
 
+  .mood-row {
+    gap: 10px;
+    height: clamp(300px, 56svh, 500px);
+  }
+
+  .mood-arrows {
+    display: none;
+  }
+
   .tag-card {
     position: relative;
     width: 100%;
@@ -3213,6 +3780,11 @@ input[type='range'] {
   .header-inner {
     grid-template-columns: 0 auto 1fr;
     height: 62px;
+  }
+
+  .wordmark .wm-cat {
+    height: 32px;
+    margin-right: 8px;
   }
 
   .wordmark .wm-main {
@@ -3288,9 +3860,28 @@ input[type='range'] {
 /* The narrowest phones (320px): the logo a touch smaller, the icon tap areas 40px wide,
    and the banner and category row a little tighter, so the top of the page fits (every
    category in view) and the page isn't shrunk to fit it. */
+/* Phones from 360 to 389px wide: the four header icons a touch narrower (40px tap
+   areas), and below 375px the logo a step smaller, so the cat mark still fits. */
+@media (min-width: 360px) and (max-width: 389px) {
+  .header-icons .icon-btn {
+    width: 40px;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 374px) {
+  .header-inner > .wordmark {
+    zoom: 0.94;
+  }
+}
+
 @media (max-width: 359px) {
   .header-inner > .wordmark {
     zoom: 0.88;
+  }
+
+  /* No room for the cat mark beside the words and four icons. */
+  .wordmark .wm-cat {
+    display: none;
   }
 
   .header-icons .icon-btn {

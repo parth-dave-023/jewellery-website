@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, metalLabel, priceLabel, specLine, type ProductType } from '../data/products'
 import { isShopify, shopInfo } from '../shopify'
+import { asset } from '../shopifyAssets'
 import { nativeHtml } from '../native'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon } from './Icons'
 
@@ -103,7 +104,8 @@ function NavLinks() {
  * On Shopify the theme writes this banner and header into the page as plain HTML
  * (snippets/mj-shell.liquid on the `shopify` branch) so they show before the app has
  * loaded; the app then takes those elements over. Change the markup here and there
- * together: same elements, classes and text.
+ * together: same elements, classes, text and image addresses (the cat mark is the
+ * theme's mj-cat.png).
  */
 export default function Header() {
   const { state, dispatch, cartCount } = useStore()
@@ -146,6 +148,7 @@ export default function Header() {
             <NavLinks />
           </nav>
           <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery by Dave’s — home">
+            <img className="wm-cat" src={asset('/img/cat.png')} alt="" width={90} height={112} />
             <span className="wm-main">MINIMALIST</span>
             <span className="wm-sub">Jewellery</span>
             <span className="wm-by">by Dave’s</span>

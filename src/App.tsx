@@ -4,6 +4,7 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import ShapeStrip from './components/ShapeStrip'
 import Collection from './components/Collection'
+import Moodboard from './components/Moodboard'
 import {
   AskUs,
   CategoryTiles,
@@ -29,6 +30,7 @@ function ShopView() {
       <CategoryTiles />
       <ShapeStrip />
       <NewArrivals />
+      <Moodboard />
       <Collection />
       <EditsBand />
       <InMotion />
