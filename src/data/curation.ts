@@ -143,7 +143,14 @@ export const DISPLAY_ORDER: string[] = [
   'emerald-cut-tennis-necklace',
   'emerald-cut-statement-necklace',
   'blush-pear-drop-necklace',
-  // Earrings: darker to lighter; the two green halos side by side
+  // Earrings: the three on dark velvet, the three on teal leather, then the others from
+  // darker to lighter, the two green halos side by side
+  'double-heart-stud-earrings',
+  'round-princess-drop-earrings',
+  'marquise-pear-drop-earrings',
+  'butterfly-stud-earrings',
+  'heart-cluster-stud-earrings',
+  'oval-flower-stud-earrings',
   'pave-hoop-earrings',
   'blue-heart-halo-stud-earrings',
   'cushion-cut-stud-earrings',

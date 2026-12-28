@@ -9,7 +9,7 @@ export type Shape =
 export type Metal = 'Yellow Gold' | 'White Gold' | 'Rose Gold' | 'Platinum' | 'Silver'
 export type Style =
   | 'Tennis' | 'Statement' | 'Halo' | 'Pave' | 'Solitaire'
-  | 'Eternity' | 'Bangle' | 'Minimalist' | 'Three-Stone' | 'Cluster'
+  | 'Eternity' | 'Bangle' | 'Minimalist' | 'Three-Stone' | 'Cluster' | 'Drop'
 export type CaratBucket = 'under2' | '2to10' | '10to20' | '20plus'
 
 /** One purchasable option of a piece (e.g. a hoop diameter or a metal). */
@@ -210,7 +210,7 @@ export const toCards = (list: Product[], keepListOrder = false): Card[] => {
 
 /** How many cards a list of pieces makes (a design in several sizes counts once). */
 export const countCards = (list: Product[]): number => new Set(list.map((p) => p.group ?? p.id)).size
-const ALL_STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster']
+const ALL_STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster', 'Drop']
 const ALL_CARAT_BUCKETS: { value: CaratBucket; label: string }[] = [
   { value: 'under2', label: 'Under 2 ct' },
   { value: '2to10', label: '2 – 10 ct' },
@@ -307,8 +307,8 @@ export const METAL_DOTS: Record<Metal, string> = {
   Silver: '#BEC3C6',
 }
 
-/** Backdrop behind a piece's photo while it loads (the studio's dark teal). */
-export const mediaBackground = (_p?: Product): string => '#1b3a3d'
+/** Backdrop behind a piece's photo while it loads: sand (--photo in global.css). */
+export const mediaBackground = (_p?: Product): string => '#e8dac1'
 
 /** Ask Shopify's image CDN for a copy no wider than needed. Other URLs pass through untouched. */
 export const sized = (url: string, width: number): string => {

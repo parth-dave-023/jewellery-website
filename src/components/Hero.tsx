@@ -1,25 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { lightMode, srcSetFor } from '../data/products'
-import { TALL_FILMS, WIDE_FILMS, type BrandFilm } from '../data/brandMedia'
+import { lightMode } from '../data/products'
+import { HERO_STILL_TALL, HERO_STILL_WIDE, TALL_FILMS, WIDE_FILMS, type BrandFilm } from '../data/brandMedia'
 import { startsDeepLinked, useStore } from '../store'
-import { asset } from '../shopifyAssets'
 import { PlayPauseIcon, reducedMotion } from './LoopVideo'
 
 /**
- * Tall screens (phones, tablets held upright) only ever see the middle of the wide
- * hero photo, so they get a square crop of it: the same framing at about half the
- * download. The theme preloads the matching file with the same media queries
- * (layout/theme.liquid), so keep the two in step.
+ * Screens no wider than about square get the upright films, wider ones the wide film.
+ *
+ * Until a film plays, and for good where films stay off, the hero shows a still from
+ * the client's own films: the opening frame of the wide cat film on wide screens, so
+ * the picture simply comes to life, and the pink solitaire's on upright ones. The
+ * theme preloads the matching still with the same media query (layout/theme.liquid),
+ * so keep the two in step.
  *
  * On the home page the theme also writes this whole section into the page as plain
- * HTML (snippets/mj-shell.liquid) so the photo and text show before the app has
+ * HTML (snippets/mj-shell.liquid) so the still and text show before the app has
  * loaded; the app then takes those elements over. Change the markup here and there
  * together: same elements, classes, text and image addresses. (The films are added
  * by the app only, inside the empty .hero-film layer both of them start with.)
  */
-export const HERO_TALL = '(max-width: 900px) and (max-aspect-ratio: 39/50)'
-
-/** Screens no wider than about square get the upright films, wider ones the wide film. */
 export const TALL_FILM_SCREEN = '(max-aspect-ratio: 11/10)'
 
 const shuffled = <T,>(list: T[]): T[] => {
@@ -34,7 +33,7 @@ const shuffled = <T,>(list: T[]): T[] => {
 /**
  * The client's brand films for this screen, in a fresh random order on every visit
  * (src/data/brandMedia.ts). None for visitors whose device asks for less motion or
- * who are saving data: they keep the photo.
+ * who are saving data: they keep the still.
  */
 function useHeroFilms(): BrandFilm[] {
   const [films, setFilms] = useState<BrandFilm[]>([])
@@ -213,20 +212,18 @@ export default function Hero() {
     <section ref={ref} className="hero-photo" aria-label="Minimalist Jewellery">
         <h1 className="sr-only">Minimalist Jewellery</h1>
         <picture>
-          <source media={HERO_TALL} srcSet={asset('/img/hero-m.jpg')} />
+          <source media={TALL_FILM_SCREEN} srcSet={HERO_STILL_TALL} />
           <img
             className="hero-photo-img"
-            src={asset('/img/hero.png')}
-            srcSet={srcSetFor(asset('/img/hero.png'), [1000, 1400, 1774])}
-            sizes="(max-aspect-ratio: 9/5) 180vh, 100vw"
-            alt="A woman wearing a fine pendant necklace and stud earrings in warm daylight"
+            src={HERO_STILL_WIDE}
+            alt="A still from the Minimalist Jewellery brand films"
             // First in line on the home page; on a product or category link the visitor
             // starts on that piece instead, so its photos go first.
             fetchPriority={startsDeepLinked ? 'low' : 'high'}
           />
         </picture>
         {/* The brand films (mood pictures, not pieces in the shop) fade in over the
-            photo, under the cream wash that keeps the words readable. */}
+            still, under the ivory wash that keeps the words readable. */}
         <div className={showing ? 'hero-film on' : 'hero-film'} aria-hidden="true">
           {hasFilms && started && <FilmSlots films={films} run={run} onShow={() => setShowing(true)} />}
         </div>

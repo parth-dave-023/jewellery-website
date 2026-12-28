@@ -9,12 +9,12 @@ Shopify theme.
 
 - **`main` branch** — the app's source code (this branch).
 - **`shopify` branch** — the Shopify theme: the compiled app (`assets/mj-app.js`, with its
-  styles inlined from `snippets/mj-style.liquid`), the fonts and hero photos, plus a handful
-  of Liquid files. Shopify is connected to this branch and updates the live theme on every
+  styles inlined from `snippets/mj-style.liquid`), the fonts and the logo pictures, plus a
+  handful of Liquid files. Shopify is connected to this branch and updates the live theme on every
   push.
 - **Shopify admin** — products, prices, stock, photos and videos. None of that lives in
   this repo. The theme hands the published catalogue to the app
-  (`snippets/mj-catalog.liquid` → `window.MJ_PRODUCTS`), and checkout is Shopify's own.
+  (`snippets/mj-catalog.liquid` → `window.MJ_FEED`), and checkout is Shopify's own.
 
 ## What the storefront reads from each product
 
@@ -50,11 +50,17 @@ The arrangement follows the client's rules (December 2026):
 When a new piece is added in Shopify, give it a first photo laid flat on the teal
 background, or name the photo it should lead with in `LEAD_PHOTO`.
 
-The logo is the client's cat mark (redrawn in the site's dark ink, its orange eyes kept)
+The colours are the client's own (December 2026): ivory, sand cream, taupe, rusty terracotta,
+warm brown and amber, with no black and no blue. They are set once, at the top of
+`src/styles/global.css`. Ivory and sand are the pages, brown is only the thin text and the
+buttons, terracotta the one strong accent, amber the fine lines.
+
+The logo is the client's cat mark (thin warm-brown lines, terracotta eyes and nose)
 beside "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size (styles
 under "The logo" in `src/styles/global.css`). On phones narrower than 360px the cat steps
-aside so the words and the four header buttons still fit. The same cat is the browser-tab
-and home-screen icon (`public/img/icon-48.png`, `icon-180.png`). The top banner links this season's
+aside so the words and the four header buttons still fit. The same cat, drawn
+solid in ivory on terracotta so it still reads at 16 pixels, is the icon in browser tabs, in
+Google's results and on home screens (`public/img/icon-48.png`, `icon-192.png`, `icon-180.png`). The top banner links this season's
 new pieces and the shop's email (from Shopify's store settings); the email is also in the
 footer and under "Ask for the price" in each unpriced piece's window. The hero's main
 button is "Buy now".
@@ -122,8 +128,8 @@ Shopify's contact form, so messages arrive in the store's email inbox.
 2. On the `shopify` branch (pull first — Shopify's theme editor commits there too), copy
    `dist/assets/index-*.js` over `assets/mj-app.js`, and rewrite `snippets/mj-style.liquid`
    as its first comment line followed by `<style>` + `dist/assets/index-*.css` + `</style>`.
-   If `public/img/hero-m.jpg` changed, copy it over `assets/mj-hero-m.jpg`; if
-   `public/img/cuts.webp` changed, copy it over `assets/mj-cuts.webp`.
+   A picture changed in `public/img/` goes over its twin in `assets/` (`cuts.webp` →
+   `mj-cuts.webp`, `cat.png` → `mj-cat.png`, `icon-48.png` → `mj-icon-48.png` and so on).
 3. Commit and push `shopify`. Shopify picks it up within a minute.
 
 ## Speed
@@ -131,17 +137,17 @@ Shopify's contact form, so messages arrive in the store's email inbox.
 The site is built to stay quick on low-end phones and slow connections:
 - Photos come from Shopify's image CDN at the width each screen needs (`srcset`), and the
   second "hover" photo is only fetched on devices with a mouse.
-- Phones held upright get a square crop of the hero photo (`hero-m.jpg`), preloaded by the
-  theme with the same media query as `src/components/Hero.tsx`.
+- The hero opens on a still from the client's films (one for upright screens, one for wide
+  ones), preloaded by the theme with the same media query as `src/components/Hero.tsx`.
 - Fonts are self-hosted and preloaded; the styles are inlined; the script loads from the
   top of the page.
 - The theme writes the top of the page (offer banner, header and, on the home page, the
-  hero photo and text) into the HTML itself (`snippets/mj-shell.liquid`), so it appears
+  hero still and text) into the HTML itself (`snippets/mj-shell.liquid`), so it appears
   before the script has arrived. `src/main.tsx` uses Preact's own `render()`, which takes
   those elements over as they are instead of drawing them again. Keep that snippet's
   markup identical to `src/components/Header.tsx` and `src/components/Hero.tsx`.
-- The product catalogue (`window.MJ_PRODUCTS`) sits at the end of the page, so it never
-  holds up the first paint.
+- The product catalogue (`window.MJ_FEED`) is asked for at the top of the page, in parts of
+  100 pieces fetched side by side, so it never holds up the first paint.
 - Films load only when they come near the screen, and stay paused (showing a still) on
   data-saver or very slow connections and for reduced-motion settings.
 - Sections below the collection are drawn only when the visitor scrolls near them, so

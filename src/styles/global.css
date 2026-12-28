@@ -1,26 +1,36 @@
-/* ============ Minimalist Jewellery — Warm Cream design tokens ============ */
+/* ============ Minimalist Jewellery — the client's brand colours (December 2026) ============
+   Ivory, sand cream, taupe, rusty terracotta, warm brown and amber. "No black, no blue":
+   everything the site draws itself uses these six or a shade of them; only the product
+   photos bring in other colours. Ivory and sand cream are the pages (no big dark areas),
+   warm brown is the thin text and the buttons, terracotta is the one strong accent (the
+   strip at the top, the Ask us panel), amber the fine lines. */
 :root {
-  --bg: #f7f3ec;          /* warm cream page */
-  --bg-alt: #efe8db;      /* deeper cream band */
-  --surface: #fffdf8;     /* warm white card / surface */
-  --ink: #1a1611;         /* near-black warm — strong, readable */
-  --text-2: #4b453b;      /* secondary text — high contrast on cream */
-  --text-3: #675f50;      /* muted labels — 5.2:1 or better on every cream */
-  --placeholder: #756c5c;
-  --mono-cap: #675f50;
-  --link-hover: #6b5c3e;
-  --hair-08: rgba(26, 22, 17, 0.08);
-  --hair-10: rgba(26, 22, 17, 0.1);
-  --hair-12: rgba(26, 22, 17, 0.12);
-  --hair-16: rgba(26, 22, 17, 0.16);
-  --field-line: #857e72;  /* outline of fields and boxes you type in or tick — 3.3:1 or better on every cream */
-  --accent: #1a1611;      /* ink buttons */
-  --gold: #b08d57;        /* champagne rule / small accents */
-  --silver: #cdc7ba;      /* silver shimmer / small elements */
-  --teal: #183a3d;        /* the studio's leather, from the product photography */
-  --teal-deep: #102a2c;
-  --on-teal: #efe8db;
-  --on-teal-2: #a9bab6;
+  --ivory: #faf6ef;
+  --sand: #f3e9d7;
+  --taupe: #9a8878;
+  --terracotta: #b4653f;
+  --brown: #6b4632;
+  --amber: #c68a2e;
+
+  --bg: var(--ivory);     /* page */
+  --bg-alt: var(--sand);  /* deeper cream band */
+  --surface: #fffdf9;     /* card / surface, a touch lighter than the page */
+  --photo: #e8dac1;       /* behind a photo until it has loaded: sand, a shade deeper */
+  --ink: var(--brown);    /* text, 6.9:1 or better on every cream */
+  --text-2: #7a5a47;      /* secondary text — 5.2:1 or better */
+  --text-3: #76645a;      /* muted labels: taupe, dark enough to read — 4.7:1 or better */
+  --placeholder: #7d6b5e;
+  --mono-cap: #76645a;
+  --rust: #9c5230;        /* terracotta for small text and behind it — 4.8:1 or better */
+  --link-hover: var(--rust);
+  --hair-08: rgba(107, 70, 50, 0.13);
+  --hair-10: rgba(107, 70, 50, 0.16);
+  --hair-12: rgba(107, 70, 50, 0.19);
+  --hair-16: rgba(107, 70, 50, 0.26);
+  --field-line: #8f7d6d;  /* outline of fields and boxes you type in or tick — 3.3:1 or better on every cream */
+  --accent: var(--brown); /* buttons and chosen options */
+  --on-accent: #fffaf2;
+  --on-deep: #faf6ef;     /* words on terracotta and on the brown play buttons */
   --display: 'Marcellus', serif;
   --ui: 'Jost', sans-serif;
   --mono: ui-monospace, Menlo, monospace;
@@ -115,7 +125,7 @@ h1, h2, h3, .page-title {
 .btn-ink {
   display: inline-block;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: 400 13px/1 var(--ui);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -143,7 +153,7 @@ h1, h2, h3, .page-title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(20, 24, 27, 0.25);
+  border: 1px solid rgba(107, 70, 50, 0.42);
   color: var(--ink);
   font: 400 12.5px/1 var(--ui);
   letter-spacing: 0.12em;
@@ -156,7 +166,7 @@ h1, h2, h3, .page-title {
 
 .btn-outline:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -184,7 +194,7 @@ h1, h2, h3, .page-title {
 }
 
 .btn-outline.square.wished:hover {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-outline.grow {
@@ -237,7 +247,7 @@ h1, h2, h3, .page-title {
   height: 19px;
   border-radius: 2px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
   font: 500 11.5px/19px var(--ui);
   text-align: center;
 }
@@ -303,8 +313,8 @@ h1, h2, h3, .page-title {
   gap: 18px;
   min-height: 38px;
   padding: 0 var(--pad);
-  background: var(--teal-deep);
-  color: var(--on-teal);
+  background: var(--rust);
+  color: var(--on-deep);
   font: 400 12.5px/1 var(--ui);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -409,7 +419,7 @@ h1, h2, h3, .page-title {
   content: '';
   width: 16px;
   height: 1px;
-  background: var(--gold);
+  background: var(--amber);
 }
 
 .wordmark .wm-by {
@@ -417,7 +427,7 @@ h1, h2, h3, .page-title {
   margin-left: 12px;
   font: 400 13px/1 var(--display);
   letter-spacing: 0.05em;
-  color: #876838;
+  color: var(--rust);
   white-space: nowrap;
 }
 
@@ -477,7 +487,7 @@ a.icon-btn {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(20, 24, 27, 0.42);
+  background: rgba(74, 46, 31, 0.44);
   display: flex;
   justify-content: center;
   padding: 12vh 20px 0;
@@ -488,7 +498,7 @@ a.icon-btn {
   height: fit-content;
   background: var(--surface);
   border-radius: 4px;
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 40px 90px -30px rgba(74, 46, 31, 0.5);
   overflow: hidden;
 }
 
@@ -597,7 +607,7 @@ a.icon-btn {
   border: 0;
 }
 
-/* ============ Hero (photograph) ============ */
+/* ============ Hero (stills and films) ============ */
 .hero-photo {
   position: relative;
   width: 100%;
@@ -614,7 +624,6 @@ a.icon-btn {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 74% center;
   animation: heroReveal 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -629,13 +638,21 @@ a.icon-btn {
   }
 }
 
+/* The ivory wash that keeps the words readable over the still and the films: from the
+   left on wide screens, from the bottom on upright ones (same query as the films). */
 .hero-photo-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(247, 243, 236, 1) 0%, rgba(247, 243, 236, 1) 33%, rgba(247, 243, 236, 0.55) 50%, rgba(247, 243, 236, 0) 68%),
-    linear-gradient(0deg, rgba(247, 243, 236, 0.6) 0%, rgba(247, 243, 236, 0) 34%);
+    linear-gradient(90deg, rgba(250, 246, 239, 0.94) 0%, rgba(250, 246, 239, 0.84) 27%, rgba(250, 246, 239, 0.34) 45%, rgba(250, 246, 239, 0) 62%),
+    linear-gradient(0deg, rgba(250, 246, 239, 0.55) 0%, rgba(250, 246, 239, 0) 36%);
+}
+
+@media (max-aspect-ratio: 11 / 10) {
+  .hero-photo-scrim {
+    background: linear-gradient(0deg, rgba(250, 246, 239, 0.96) 0%, rgba(250, 246, 239, 0.9) 24%, rgba(250, 246, 239, 0.68) 38%, rgba(250, 246, 239, 0.24) 52%, rgba(250, 246, 239, 0) 64%);
+  }
 }
 
 .hero-photo-inner {
@@ -711,8 +728,8 @@ a.icon-btn {
 }
 
 /* The client's brand films behind the hero (src/components/Hero.tsx). The layer fades
-   in over the photo once a film is playing, and the films take turns, each fading in
-   over the last. The cream wash sits above them, so the words stay readable. */
+   in over the still once a film is playing, and the films take turns, each fading in
+   over the last. The ivory wash sits above them, so the words stay readable. */
 .hero-film {
   position: absolute;
   z-index: 0; /* keeps the films' own stacking inside this layer, under the wash and words */
@@ -747,19 +764,12 @@ a.icon-btn {
   transition: none;
 }
 
-/* While a film plays the wash is lighter, so more of the film shows, and the words
-   get a soft cream glow instead. */
-.hero-photo:has(.hero-film.on) .hero-photo-scrim {
-  background:
-    linear-gradient(90deg, rgba(247, 243, 236, 0.92) 0%, rgba(247, 243, 236, 0.8) 27%, rgba(247, 243, 236, 0.32) 45%, rgba(247, 243, 236, 0) 62%),
-    linear-gradient(0deg, rgba(247, 243, 236, 0.55) 0%, rgba(247, 243, 236, 0) 36%);
-}
-
-.hero-photo:has(.hero-film.on) .hero-photo-copy .eyebrow,
-.hero-photo:has(.hero-film.on) .hero-photo-lede,
-.hero-photo:has(.hero-film.on) .hero-ctas .text-link,
-.hero-photo:has(.hero-film.on) .hero-scroll {
-  text-shadow: 0 0 18px rgba(247, 243, 236, 0.95), 0 0 3px rgba(247, 243, 236, 0.8);
+/* The words get a soft ivory glow, for the moments a film turns dark behind them. */
+.hero-photo-copy .eyebrow,
+.hero-photo-lede,
+.hero-ctas .text-link,
+.hero-scroll {
+  text-shadow: 0 0 18px rgba(250, 246, 239, 0.95), 0 0 3px rgba(250, 246, 239, 0.8);
 }
 
 /* ============ Shape strip ============ */
@@ -934,7 +944,7 @@ a.icon-btn {
 
 .seg button.on {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .active-chips {
@@ -950,7 +960,7 @@ a.icon-btn {
   align-items: center;
   gap: 7px;
   border: 1px solid var(--hair-16);
-  color: #3c4247;
+  color: var(--text-2);
   font: 400 12px/1 var(--ui);
   letter-spacing: 0.04em;
   padding: 9px 14px;
@@ -965,7 +975,7 @@ a.icon-btn {
 .chip.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .chip:disabled {
@@ -1108,16 +1118,16 @@ a.icon-btn {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3);
   transition: box-shadow 0.15s;
 }
 
 .opt-swatch:hover span {
-  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.18), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--hair-16);
+  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--hair-16);
 }
 
 .opt-swatch.on span {
-  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.18), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--ink);
 }
 
 /* Each carat weight is a framed button, so they read as choices at a glance. */
@@ -1209,7 +1219,7 @@ a.icon-btn {
 }
 
 .empty-panel {
-  border: 1px dashed rgba(20, 24, 27, 0.2);
+  border: 1px dashed rgba(107, 70, 50, 0.36);
   border-radius: 4px;
   padding: 70px 30px;
   text-align: center;
@@ -1290,7 +1300,7 @@ a.icon-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--on-accent);
   transition: all 0.12s;
 }
 
@@ -1337,7 +1347,7 @@ a.icon-btn {
 
 .shape-tile.active {
   border-color: var(--accent);
-  background: rgba(20, 24, 27, 0.05);
+  background: rgba(180, 101, 63, 0.09);
   color: var(--ink);
 }
 
@@ -1346,7 +1356,7 @@ a.icon-btn {
   height: 15px;
   flex: none;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(20, 24, 27, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3);
 }
 
 input[type='range'] {
@@ -1393,7 +1403,7 @@ input[type='range'] {
 
 .shape-tile.big {
   min-height: 84px;
-  background: #f7f8f9;
+  background: var(--surface);
   font-size: 12.5px;
   gap: 8px;
 }
@@ -1430,7 +1440,7 @@ input[type='range'] {
   align-items: center;
   gap: 8px;
   border: 1px solid var(--hair-16);
-  color: #3c4247;
+  color: var(--text-2);
   font: 400 12.5px/1 var(--ui);
   padding: 10px 14px;
   border-radius: 2px;
@@ -1443,7 +1453,7 @@ input[type='range'] {
 
 .metal-tile.active {
   border-color: var(--accent);
-  background: rgba(20, 24, 27, 0.05);
+  background: rgba(180, 101, 63, 0.09);
   color: var(--ink);
   font-weight: 500;
 }
@@ -1466,7 +1476,7 @@ input[type='range'] {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, transparent 49.6%, rgba(20, 24, 27, 0.06) 50%, transparent 50.4%);
+  background: linear-gradient(135deg, transparent 49.6%, rgba(107, 70, 50, 0.08) 50%, transparent 50.4%);
   pointer-events: none;
 }
 
@@ -1537,11 +1547,11 @@ input[type='range'] {
 
 .tag-new {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .tag-best {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--hair-12);
 }
@@ -1576,8 +1586,8 @@ input[type='range'] {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(22, 24, 27, 0.86);
-  color: #fff;
+  background: rgba(107, 70, 50, 0.92);
+  color: var(--on-accent);
   font: 400 12px/1 var(--ui);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1665,7 +1675,7 @@ input[type='range'] {
   display: block;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: var(--teal);
+  background: var(--photo);
   border-radius: 2px;
 }
 
@@ -1781,18 +1791,9 @@ input[type='range'] {
 
 /* ============ In motion ============ */
 .films {
-  background: var(--teal);
-  color: var(--on-teal);
+  background: var(--bg-alt);
   padding: clamp(64px, 7vw, 96px) 0;
   scroll-margin-top: 84px;
-}
-
-.films .eyebrow {
-  color: var(--on-teal-2);
-}
-
-.films .sec-sub {
-  color: var(--on-teal-2);
 }
 
 .films .sec-head {
@@ -1820,7 +1821,7 @@ input[type='range'] {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--teal-deep);
+  background: var(--photo);
   padding: 0;
 }
 
@@ -1844,7 +1845,7 @@ input[type='range'] {
 
 .film-spec {
   font: 400 14px/1.45 var(--ui);
-  color: var(--on-teal-2);
+  color: var(--text-2);
 }
 
 /* ============ Moodboard: the client's brand films and photos ============ */
@@ -1915,7 +1916,6 @@ input[type='range'] {
 
 /* ============ How we list a piece ============ */
 .listing {
-  background: var(--bg-alt);
   padding: clamp(64px, 7vw, 100px) 0;
 }
 
@@ -1937,7 +1937,7 @@ input[type='range'] {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--teal);
+  background: var(--photo);
   padding: 0;
 }
 
@@ -1961,7 +1961,7 @@ input[type='range'] {
   border: 1px solid var(--hair-16);
   border-radius: 2px;
   padding: 18px 20px 12px;
-  box-shadow: 0 18px 40px -26px rgba(26, 22, 17, 0.45);
+  box-shadow: 0 18px 40px -26px rgba(74, 46, 31, 0.5);
 }
 
 .tag-title {
@@ -2060,7 +2060,7 @@ input[type='range'] {
 .askus-inner {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  background: var(--teal);
+  background: var(--rust);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -2071,7 +2071,7 @@ input[type='range'] {
 
 .askus-copy {
   padding: clamp(36px, 5vw, 70px);
-  color: var(--on-teal);
+  color: var(--on-deep);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2079,7 +2079,7 @@ input[type='range'] {
 }
 
 .askus-copy .eyebrow {
-  color: var(--on-teal-2);
+  color: var(--on-deep);
   margin-bottom: 0;
 }
 
@@ -2089,14 +2089,14 @@ input[type='range'] {
 
 .askus-copy p {
   font: 400 16.5px/1.75 var(--ui);
-  color: var(--on-teal-2);
+  color: var(--on-deep);
   max-width: 470px;
 }
 
 .btn-light {
   display: inline-block;
   margin-top: 6px;
-  background: var(--on-teal);
+  background: var(--on-deep);
   color: var(--ink);
   font: 400 13px/1 var(--ui);
   letter-spacing: 0.12em;
@@ -2109,11 +2109,11 @@ input[type='range'] {
 }
 
 .btn-light:hover {
-  background: #fff;
+  background: var(--sand);
 }
 
 .askus-note {
-  color: var(--on-teal-2);
+  color: var(--on-deep);
 }
 
 .askus-actions {
@@ -2125,7 +2125,7 @@ input[type='range'] {
 
 .askus-email {
   font: 400 15px/1.4 var(--ui);
-  color: var(--on-teal-2);
+  color: var(--on-deep);
   text-decoration: underline;
   text-underline-offset: 3px;
   word-break: break-all;
@@ -2133,7 +2133,7 @@ input[type='range'] {
 }
 
 .askus-email:hover {
-  color: var(--on-teal);
+  color: var(--on-deep);
 }
 
 .askus-media {
@@ -2232,7 +2232,7 @@ input[type='range'] {
 .native-form-note {
   font: 400 14.5px/1.6 var(--ui);
   color: var(--ink);
-  border-left: 2px solid var(--teal);
+  border-left: 2px solid var(--terracotta);
   padding: 4px 0 4px 14px;
 }
 
@@ -2244,7 +2244,6 @@ input[type='range'] {
 
 /* ============ Newsletter ============ */
 .newsletter {
-  background: var(--bg-alt);
   padding: 76px 0;
 }
 
@@ -2296,7 +2295,7 @@ input[type='range'] {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(20, 24, 27, 0.42);
+  background: rgba(74, 46, 31, 0.44);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2312,7 +2311,7 @@ input[type='range'] {
   width: min(420px, 92vw);
   height: 100%;
   background: var(--bg);
-  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.4);
+  box-shadow: -30px 0 60px -30px rgba(74, 46, 31, 0.4);
   display: flex;
   flex-direction: column;
 }
@@ -2539,7 +2538,7 @@ input[type='range'] {
   overflow: hidden;
   background: var(--surface);
   border-radius: 4px;
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 40px 90px -30px rgba(74, 46, 31, 0.5);
 }
 
 .quickview.one-media {
@@ -2551,7 +2550,7 @@ input[type='range'] {
   top: 12px;
   right: 12px;
   z-index: 3;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 253, 249, 0.86);
 }
 
 .qv-gallery {
@@ -2609,7 +2608,7 @@ input[type='range'] {
 }
 
 .qv-slide video {
-  background: var(--teal);
+  background: var(--photo);
 }
 
 .qv-slide-film {
@@ -2667,8 +2666,8 @@ input[type='range'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  background: rgba(16, 42, 44, 0.62);
+  color: var(--on-deep);
+  background: rgba(107, 70, 50, 0.72);
 }
 
 /* The words, in buying order: name and price, the choices, the buttons, the details. */
@@ -2805,10 +2804,10 @@ input[type='range'] {
      at the box's edge shows there is more to read. The shades only appear when the
      box can scroll that way. */
   background:
-    linear-gradient(var(--surface) 30%, rgba(255, 253, 248, 0)) center top / 100% 26px no-repeat local,
-    linear-gradient(rgba(255, 253, 248, 0), var(--surface) 70%) center bottom / 100% 26px no-repeat local,
-    radial-gradient(farthest-side at 50% 0, rgba(26, 22, 17, 0.13), rgba(26, 22, 17, 0)) center top / 100% 10px no-repeat scroll,
-    radial-gradient(farthest-side at 50% 100%, rgba(26, 22, 17, 0.13), rgba(26, 22, 17, 0)) center bottom / 100% 10px no-repeat scroll;
+    linear-gradient(var(--surface) 30%, rgba(255, 253, 249, 0)) center top / 100% 26px no-repeat local,
+    linear-gradient(rgba(255, 253, 249, 0), var(--surface) 70%) center bottom / 100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(107, 70, 50, 0.18), rgba(107, 70, 50, 0)) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(107, 70, 50, 0.18), rgba(107, 70, 50, 0)) center bottom / 100% 10px no-repeat scroll;
 }
 
 .qv-specs {
@@ -2956,7 +2955,7 @@ input[type='range'] {
   margin: 12px 0 4px;
   font: 400 14px/1.5 var(--ui);
   color: var(--ink);
-  border-left: 2px solid var(--teal);
+  border-left: 2px solid var(--terracotta);
   padding: 2px 0 2px 12px;
   text-align: left;
 }
@@ -3139,8 +3138,8 @@ input[type='range'] {
 
 /* ============ Footer ============ */
 .footer {
-  background: var(--teal-deep);
-  color: var(--on-teal);
+  background: var(--bg-alt);
+  color: var(--ink);
   padding: 64px 0 0;
 }
 
@@ -3154,21 +3153,21 @@ input[type='range'] {
 .footer-mark {
   font: 400 19px/1.3 var(--display);
   letter-spacing: 0.22em;
-  color: #f4f1ea;
+  color: var(--ink);
   display: block;
   margin-bottom: 16px;
 }
 
 .footer-brand p {
   font: 400 15px/1.7 var(--ui);
-  color: var(--on-teal-2);
+  color: var(--text-2);
   max-width: 300px;
 }
 
 .footer-col h3 {
   font: 500 12px/1 var(--ui);
   letter-spacing: 0.2em;
-  color: var(--on-teal-2);
+  color: var(--text-2);
   margin-bottom: 16px;
 }
 
@@ -3181,7 +3180,7 @@ input[type='range'] {
 
 .footer-col a {
   font: 400 15px/1.3 var(--ui);
-  color: var(--on-teal);
+  color: var(--ink);
   text-decoration: none;
   transition: color 0.15s;
   display: inline-block;
@@ -3193,7 +3192,7 @@ input[type='range'] {
 }
 
 .footer-col a:hover {
-  color: #fff;
+  color: var(--link-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -3206,13 +3205,13 @@ input[type='range'] {
   flex-wrap: wrap;
   padding-top: 22px;
   padding-bottom: 26px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--hair-16);
   font: 400 13.5px/1.4 var(--ui);
-  color: var(--on-teal-2);
+  color: var(--text-2);
 }
 
 .footer-base .mono {
-  color: var(--on-teal-2);
+  color: var(--text-2);
 }
 
 /* ============ Responsive ============ */
@@ -3284,15 +3283,6 @@ input[type='range'] {
 @media (max-width: 900px) {
   .hero-photo {
     min-height: 78vh;
-  }
-
-  .hero-photo-img {
-    object-position: 64% center;
-  }
-
-  .hero-photo-scrim {
-    background:
-      linear-gradient(0deg, rgba(247, 243, 236, 0.92) 4%, rgba(247, 243, 236, 0.3) 40%, rgba(247, 243, 236, 0) 68%);
   }
 
   .hero-photo-copy {
@@ -3421,7 +3411,7 @@ input[type='range'] {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(26, 22, 17, 0.25);
+    background: rgba(107, 70, 50, 0.32);
     transition: background 0.2s;
   }
 
@@ -3623,7 +3613,7 @@ input[type='range'] {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(26, 22, 17, 0.25);
+    background: rgba(107, 70, 50, 0.32);
   }
 
   .qv-dots span.on {
@@ -3692,28 +3682,16 @@ input[type='range'] {
   }
 }
 
-/* Upright phones and tablets: the words sit at the bottom, so while a film plays the
-   cream rises a little higher from the bottom edge, and the film shows above it. */
-@media (max-width: 900px) and (max-aspect-ratio: 39 / 50) {
-  .hero-photo:has(.hero-film.on) .hero-photo-scrim {
-    background: linear-gradient(0deg, rgba(247, 243, 236, 0.95) 0%, rgba(247, 243, 236, 0.88) 24%, rgba(247, 243, 236, 0.66) 38%, rgba(247, 243, 236, 0.24) 52%, rgba(247, 243, 236, 0) 64%);
-  }
-}
-
-/* Wide-but-short small screens (landscape phones, squat windows): the hero
-   photo's built-in wordmark would peek in from the left edge, so keep the
-   desktop side scrim there. */
-@media (max-width: 900px) and (min-aspect-ratio: 39 / 50) {
-  .hero-photo-scrim {
-    background:
-      linear-gradient(90deg, rgba(247, 243, 236, 1) 0%, rgba(247, 243, 236, 1) 33%, rgba(247, 243, 236, 0.55) 50%, rgba(247, 243, 236, 0) 68%),
-      linear-gradient(0deg, rgba(247, 243, 236, 0.6) 0%, rgba(247, 243, 236, 0) 34%);
-  }
-}
-
 @media (max-width: 560px) {
   :root {
     --pad: 18px;
+  }
+
+  /* The line under "See it move" goes below the heading instead of squeezing it. */
+  .films .sec-head.row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
 
   .edits-grid,
@@ -3990,10 +3968,8 @@ input[type='range'] {
 }
 
 .announce :focus-visible,
-.films :focus-visible,
-.askus-inner :focus-visible,
-.footer :focus-visible {
-  outline-color: var(--on-teal);
+.askus-inner :focus-visible {
+  outline-color: var(--on-deep);
 }
 
 .search-row input:focus-visible {
@@ -4012,14 +3988,14 @@ input[type='range'] {
   align-items: center;
   justify-content: center;
   border-radius: 2px;
-  border: 1px solid rgba(239, 232, 219, 0.45);
-  background: rgba(16, 42, 44, 0.78);
-  color: var(--on-teal);
+  border: 1px solid rgba(250, 246, 239, 0.5);
+  background: rgba(107, 70, 50, 0.82);
+  color: var(--on-deep);
   transition: background 0.2s;
 }
 
 .film-toggle:hover {
-  background: var(--teal-deep);
+  background: var(--brown);
 }
 
 .film-toggle.top {

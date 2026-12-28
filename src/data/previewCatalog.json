@@ -1,5 +1,5 @@
 {
- "snapshot": "2026-12-22",
+ "snapshot": "2026-12-28",
  "products": [
   {
    "id": 15636839071853,
@@ -2725,6 +2725,270 @@
    "style": "Statement",
    "tag": null,
    "blurb": "Yellow radiant-cut and white oval-cut stones alternate all the way round, each colour held in its own matching setting. Fastened with a box clasp."
+  },
+  {
+   "id": 90000,
+   "handle": "oval-flower-stud-earrings",
+   "title": "Oval Flower Stud Earrings",
+   "productType": "Earrings",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 91000,
+     "title": "Default Title",
+     "price": 421.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/oval-flower-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/oval-flower-stud-earrings-photo-2.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/oval-flower-stud-earrings-photo-3.jpg?v=1&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/oval-flower-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/files/oval-flower-stud-earrings.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Earrings",
+   "shape": "Oval, Round",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "6 oval stones (bezel set) and 2 round stones",
+   "carat": 1.4,
+   "metalWeight": null,
+   "style": "Cluster",
+   "tag": "New",
+   "blurb": "Three bezel-set oval stones around a small round one, like the petals of a flower. 1.40 ct in total across the pair, in sterling silver with push backs.",
+   "design": null
+  },
+  {
+   "id": 90001,
+   "handle": "round-princess-drop-earrings",
+   "title": "Round & Princess Drop Earrings",
+   "productType": "Earrings",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 91001,
+     "title": "Default Title",
+     "price": 421.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/round-princess-drop-earrings-photo-1.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/round-princess-drop-earrings-photo-2.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/round-princess-drop-earrings-photo-3.jpg?v=1&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/round-princess-drop-earrings-photo-1.jpg?v=1&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/files/round-princess-drop-earrings.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Earrings",
+   "shape": "Round, Princess",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "2 round and 2 princess-cut stones, prong set",
+   "carat": 1.35,
+   "metalWeight": null,
+   "style": "Drop",
+   "tag": "New",
+   "blurb": "A square princess-cut stone hanging from a round one, both in prong settings. 1.35 ct in total across the pair, in sterling silver with push backs.",
+   "design": null
+  },
+  {
+   "id": 90002,
+   "handle": "marquise-pear-drop-earrings",
+   "title": "Marquise & Pear Drop Earrings",
+   "productType": "Earrings",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 91002,
+     "title": "Default Title",
+     "price": 461.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/marquise-pear-drop-earrings-photo-1.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/marquise-pear-drop-earrings-photo-2.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/marquise-pear-drop-earrings-photo-3.jpg?v=1&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/marquise-pear-drop-earrings-photo-1.jpg?v=1&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/files/marquise-pear-drop-earrings.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Earrings",
+   "shape": "Marquise, Pear",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "2 marquise and 2 pear-shaped stones, bezel set",
+   "carat": 1.8,
+   "metalWeight": null,
+   "style": "Drop",
+   "tag": "New",
+   "blurb": "A pear-shaped stone hanging from a marquise, each wrapped in a smooth bezel. About 1.80 ct in total across the pair, in sterling silver with push backs.",
+   "design": null
+  },
+  {
+   "id": 90003,
+   "handle": "butterfly-stud-earrings",
+   "title": "Butterfly Stud Earrings",
+   "productType": "Earrings",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 91003,
+     "title": "Default Title",
+     "price": 381.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/butterfly-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/butterfly-stud-earrings-photo-2.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/butterfly-stud-earrings-photo-3.jpg?v=1&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/butterfly-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/files/butterfly-stud-earrings.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Earrings",
+   "shape": "Marquise, Pear",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "6 marquise and 2 pear-shaped stones, prong set",
+   "carat": 1.1,
+   "metalWeight": null,
+   "style": "Cluster",
+   "tag": "New",
+   "blurb": "Three marquise stones and a pear-shaped one on each ear, set like the wings of a butterfly. About 1.10 ct in total across the pair, in sterling silver with push backs.",
+   "design": null
+  },
+  {
+   "id": 90004,
+   "handle": "heart-cluster-stud-earrings",
+   "title": "Heart Cluster Stud Earrings",
+   "productType": "Earrings",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 91004,
+     "title": "Default Title",
+     "price": 381.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/heart-cluster-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/heart-cluster-stud-earrings-photo-2.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/heart-cluster-stud-earrings-photo-3.jpg?v=1&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/heart-cluster-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/files/heart-cluster-stud-earrings.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Earrings",
+   "shape": "Heart, Pear, Marquise",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "2 heart-shaped (4 × 4 mm), 2 pear-shaped (5 × 3 mm) and 2 marquise stones (5 × 2.5 mm), prong set",
+   "carat": 1.1,
+   "metalWeight": null,
+   "style": "Cluster",
+   "tag": "New",
+   "blurb": "A heart-shaped stone above a pear and a marquise on each ear. About 1.10 ct in total across the pair, in sterling silver with push backs.",
+   "design": null
+  },
+  {
+   "id": 90005,
+   "handle": "double-heart-stud-earrings",
+   "title": "Double Heart Stud Earrings",
+   "productType": "Earrings",
+   "optionName": "Title",
+   "variants": [
+    {
+     "id": 91005,
+     "title": "Default Title",
+     "price": 449.0,
+     "available": true,
+     "max": null
+    }
+   ],
+   "images": [
+    "//minimalistjewellery.com/cdn/shop/files/double-heart-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/double-heart-stud-earrings-photo-2.jpg?v=1&width=1200",
+    "//minimalistjewellery.com/cdn/shop/files/double-heart-stud-earrings-photo-3.jpg?v=1&width=1200"
+   ],
+   "video": {
+    "poster": "//minimalistjewellery.com/cdn/shop/files/double-heart-stud-earrings-photo-1.jpg?v=1&width=1200",
+    "sources": [
+     {
+      "url": "//minimalistjewellery.com/cdn/shop/files/double-heart-stud-earrings.mp4?v=0",
+      "format": "mp4",
+      "height": 1080
+     }
+    ]
+   },
+   "videoUrl": null,
+   "type": "Earrings",
+   "shape": "Heart",
+   "metal": "Silver",
+   "purity": "925",
+   "stone": "Lab-grown diamond",
+   "stoneDetail": "4 heart-shaped stones (4 mm and 5 mm), prong set",
+   "carat": 1.6,
+   "metalWeight": null,
+   "style": "Cluster",
+   "tag": "New",
+   "blurb": "A small heart-shaped stone above a larger one on each ear. About 1.60 ct in total across the pair, in sterling silver with push backs.",
+   "design": null
   }
  ]
 }
