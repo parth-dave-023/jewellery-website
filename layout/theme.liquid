@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7f3ec">
+    <meta name="theme-color" content="#faf6ef">
     {%- comment -%}
       When a visitor follows a link to another site, that site learns only
       "minimalistjewellery.com", never the page or search they came from.
@@ -13,8 +13,7 @@
     {%- liquid
       assign mj_description = page_description | default: 'Minimalist Jewellery: tennis bracelets, necklaces, earrings and rings in gold and sterling silver, each listed with its metal, stones and weights.'
       assign mj_title = page_title | default: shop.name
-      assign mj_hero = 'mj-hero.png' | asset_url
-      assign mj_share_image = mj_hero | append: '&width=1200'
+      assign mj_share_image = 'mj-share.jpg' | asset_url
       assign mj_share_type = 'website'
       if request.page_type == 'product'
         assign mj_share_type = 'product'
@@ -27,7 +26,7 @@
     <title>{{ mj_title | escape }}</title>
 
     {%- comment -%}
-      The app's script, fonts and first photo are requested straight away, before
+      The app's script, fonts and first picture are requested straight away, before
       Shopify's own scripts, so the page shows up quickly even on slow connections.
       Module scripts run only after the whole page is read, so the catalogue at the
       end of the page is in place when the app starts.
@@ -41,9 +40,9 @@
       {%- assign mj_first = product.images.first %}
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_first | image_url: width: 600 }} 600w, {{ mj_first | image_url: width: 900 }} 900w, {{ mj_first | image_url: width: 1200 }} 1200w, {{ mj_first | image_url: width: 1600 }} 1600w" imagesizes="(max-width: 900px) 100vw, 50vw">
     {%- elsif request.page_type == 'index' -%}
-      {%- comment -%} Same files and media queries as the hero in src/components/Hero.tsx. {%- endcomment %}
-    <link rel="preload" as="image" fetchpriority="high" href="{{ 'mj-hero-m.jpg' | asset_url }}" media="(max-width: 900px) and (max-aspect-ratio: 39/50)">
-    <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_hero }}&width=1000 1000w, {{ mj_hero }}&width=1400 1400w, {{ mj_hero }}&width=1774 1774w" imagesizes="(max-aspect-ratio: 9/5) 180vh, 100vw" media="(min-width: 901px), (min-aspect-ratio: 39/50)">
+      {%- comment -%} Same stills and media query as the hero in src/components/Hero.tsx (and snippets/mj-shell.liquid). {%- endcomment %}
+    <link rel="preload" as="image" fetchpriority="high" href="/cdn/shop/files/preview_images/9f3d797af7bc46dd96289c7fabad6f0e.thumbnail.0000000000.jpg?v=1798114525&width=720" media="(max-aspect-ratio: 11/10)">
+    <link rel="preload" as="image" fetchpriority="high" href="/cdn/shop/files/preview_images/d8418f6e47294aee9bfa9a875caa478e.thumbnail.0000000000.jpg?v=1798114533&width=1280" media="not all and (max-aspect-ratio: 11/10)">
     {%- endif %}
     <style>
       @font-face {
@@ -74,8 +73,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ mj_title | escape }}">
     <meta name="twitter:description" content="{{ mj_description | escape }}">
-    {%- comment -%} The client's cat mark, in the site's ink, as the tab and home-screen icon. {%- endcomment %}
+    {%- comment -%} The client's cat, solid so it reads when tiny: browser tabs, Google's results and home screens. {%- endcomment %}
     <link rel="icon" type="image/png" sizes="48x48" href="{{ 'mj-icon-48.png' | asset_url }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ 'mj-icon-192.png' | asset_url }}">
     <link rel="apple-touch-icon" href="{{ 'mj-icon-180.png' | asset_url }}">
 
     {{ content_for_header }}
@@ -85,8 +85,6 @@
 
     <script>
       window.MJ_ASSETS = {
-        "/img/hero.png": {{ mj_hero | json }},
-        "/img/hero-m.jpg": {{ 'mj-hero-m.jpg' | asset_url | json }},
         "/img/cuts.webp": {{ 'mj-cuts.webp' | asset_url | json }},
         "/img/cat.png": {{ 'mj-cat.png' | asset_url | json }}
       };
@@ -94,7 +92,7 @@
   </head>
   <body>
     {%- comment -%}
-      The banner, header and (on the home page) hero photo are written into the page
+      The banner, header and (on the home page) hero still are written into the page
       here, so they show before the app has loaded; the app takes them over when it
       starts. See snippets/mj-shell.liquid.
     {%- endcomment -%}
