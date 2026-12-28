@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, matchesSearch, priceLabel, specLine, toCards, type ProductType } from '../data/products'
-import { isShopify, shopInfo } from '../shopify'
+import { isShopify } from '../shopify'
 import { asset } from '../shopifyAssets'
 import { nativeHtml } from '../native'
+import { useContactLink } from './ContactForm'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon } from './Icons'
 
 /** Pieces listed under the search box; "See all" opens the rest in the collection. */
@@ -127,6 +128,7 @@ function NavLinks() {
  */
 export default function Header() {
   const { state, dispatch, cartCount } = useStore()
+  const contactLink = useContactLink()
   const home = () => {
     if (nativeHtml) window.location.href = '/'
     else dispatch({ type: 'go', view: 'shop' })
@@ -134,32 +136,27 @@ export default function Header() {
 
   return (
     <>
-      {/* The top banner: this season's new pieces, and the shop's email on every page. */}
-      {(NEW_ARRIVALS.length > 0 || shopInfo.email) && (
-        <div className="announce">
-          {NEW_ARRIVALS.length > 0 && (
-            <a
-              className="announce-new"
-              href="/#new"
-              onClick={(e) => {
-                if (nativeHtml) return
-                e.preventDefault()
-                if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
-                setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
-              }}
-            >
-              New pieces this season <span aria-hidden>→</span>
-            </a>
-          )}
-          {shopInfo.email && (
-            <a className="announce-mail" href={`mailto:${shopInfo.email}`}>
-              <MailIcon />
-              <span className="announce-mail-short">Email us</span>
-              <span className="announce-mail-long">{shopInfo.email}</span>
-            </a>
-          )}
-        </div>
-      )}
+      {/* The top banner: this season's new pieces, and the way to write to the shop on every page. */}
+      <div className="announce">
+        {NEW_ARRIVALS.length > 0 && (
+          <a
+            className="announce-new"
+            href="/#new"
+            onClick={(e) => {
+              if (nativeHtml) return
+              e.preventDefault()
+              if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
+              setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+            }}
+          >
+            New pieces this season <span aria-hidden>→</span>
+          </a>
+        )}
+        <a className="announce-contact" {...contactLink}>
+          <MailIcon />
+          <span>Contact us</span>
+        </a>
+      </div>
       <header className="header">
         <div className="header-inner">
           <nav className="header-nav" aria-label="Shop">

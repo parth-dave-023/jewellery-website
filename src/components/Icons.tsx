@@ -72,6 +72,14 @@ export const CheckIcon = ({ size = 10, strokeWidth = 3 }: IconProps) => (
   </svg>
 )
 
+/** Message sent: a thin ring and tick, drawn in once (styles: "Contact form" in global.css). */
+export const SentIcon = ({ size = 54, strokeWidth = 0.7 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth} className="sent-icon" aria-hidden="true">
+    <circle cx="12" cy="12" r="11" pathLength={1} />
+    <path d="M7.4 12.4l3.1 3.1 6.1-6.7" pathLength={1} />
+  </svg>
+)
+
 export const PlusIcon = ({ size = 14, strokeWidth = 1.4 }: IconProps) => (
   <svg {...base(size)} strokeWidth={strokeWidth}>
     <path d="M12 5v14M5 12h14" />

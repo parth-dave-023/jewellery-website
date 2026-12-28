@@ -16,6 +16,8 @@ import {
   type Variant,
 } from './data/products'
 import { fitFor, fitOk } from './data/fit'
+import { cameBackSent } from './contact'
+import { contactPageText } from './native'
 import { catalogState, isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
 
 export type View = 'shop' | 'cart' | 'checkout' | 'confirmation'
@@ -110,6 +112,16 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
   return { cart, wishlist }
 }
 
+/** The contact window (null in the state when it is closed). */
+export interface ContactWindowState {
+  /** The piece being asked about, if any. */
+  piece?: string
+  /** Opens it on "Message sent": Shopify took the message on a page of its own, or after the form was closed. */
+  sent?: boolean
+  /** Opens it with this note under the fields: a message sent just before the form was closed didn't go. */
+  note?: string
+}
+
 interface State {
   view: View
   browseMode: BrowseMode
@@ -121,6 +133,7 @@ interface State {
   wishlistOpen: boolean
   searchOpen: boolean
   quickViewId: string | null
+  contact: ContactWindowState | null
   orderNo: string | null
   /** The bag is being handed to Shopify's checkout (the button waits meanwhile). */
   checkingOut: boolean
@@ -157,6 +170,8 @@ const initialState: State = {
   wishlistOpen: false,
   searchOpen: false,
   quickViewId: null,
+  // The contact page says "Message sent" in the page itself.
+  contact: cameBackSent && contactPageText === null ? { sent: true } : null,
   orderNo: null,
   checkingOut: false,
   checkoutError: null,
@@ -186,6 +201,8 @@ type Action =
   | { type: 'setSearch'; open: boolean }
   | { type: 'openQuick'; id: string }
   | { type: 'closeQuick' }
+  | ({ type: 'openContact' } & ContactWindowState)
+  | { type: 'closeContact' }
   | { type: 'go'; view: View }
   | { type: 'placeOrder' }
   | { type: 'checkoutStart' }
@@ -252,9 +269,20 @@ const reducer = (s: State, a: Action): State => {
     case 'setSearch':
       return { ...s, searchOpen: a.open }
     case 'openQuick':
-      return { ...s, quickViewId: a.id, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+      return { ...s, quickViewId: a.id, contact: null, drawerOpen: false, wishlistOpen: false, searchOpen: false }
     case 'closeQuick':
       return { ...s, quickViewId: null }
+    case 'openContact':
+      return {
+        ...s,
+        contact: { piece: a.piece, sent: a.sent, note: a.note },
+        quickViewId: null,
+        drawerOpen: false,
+        wishlistOpen: false,
+        searchOpen: false,
+      }
+    case 'closeContact':
+      return { ...s, contact: null }
     case 'go':
       return { ...s, view: a.view, drawerOpen: false, wishlistOpen: false, quickViewId: null, searchOpen: false }
     case 'placeOrder': {

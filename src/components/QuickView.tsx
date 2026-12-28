@@ -15,7 +15,6 @@ import {
   srcSetFor,
 } from '../data/products'
 import { fitFor } from '../data/fit'
-import { shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
 import OptionPicker, { pickerShows } from './OptionPicker'
@@ -295,38 +294,16 @@ export default function QuickView() {
                 )}
                 {heart}
               </>
-            ) : shopInfo.email ? (
+            ) : (
               // Not priced yet: asking for the price is the main step, saving it the second.
               <>
-                <a
-                  className="btn-ink grow"
-                  href={`mailto:${shopInfo.email}?subject=${encodeURIComponent(`Price for ${product.name}`)}`}
-                >
+                <button className="btn-ink grow" onClick={() => dispatch({ type: 'openContact', piece: product.id })}>
                   Ask for the price
-                </a>
+                </button>
                 {heart}
               </>
-            ) : (
-              <button
-                className={`btn-outline grow ${wished ? 'wished' : ''}`}
-                aria-pressed={wished}
-                onClick={() => dispatch({ type: 'toggleWish', id: product.id })}
-              >
-                <HeartIcon size={15} filled={wished} />
-                {wished ? 'Saved to wishlist' : 'Save to wishlist'}
-              </button>
             )}
           </div>
-          {!priced && shopInfo.email && (
-            <p className="qv-footnote">
-              <span>
-                Or write to us at{' '}
-                <a className="text-link" href={`mailto:${shopInfo.email}`}>
-                  {shopInfo.email}
-                </a>
-              </span>
-            </p>
-          )}
 
           {(specs.length > 0 || product.blurb) && (
             <div className="qv-details">

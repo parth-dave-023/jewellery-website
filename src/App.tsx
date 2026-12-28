@@ -15,11 +15,12 @@ import {
   NewArrivals,
   Newsletter,
 } from './components/Sections'
-import { nativeHtml } from './native'
+import { contactPageText, nativeHtml } from './native'
 import CartView from './components/CartView'
 import CheckoutView from './components/CheckoutView'
 import Confirmation from './components/Confirmation'
 import CartDrawer, { WishlistPanel } from './components/CartDrawer'
+import { ContactWindow } from './components/ContactForm'
 import QuickView from './components/QuickView'
 import Footer from './components/Footer'
 
@@ -44,6 +45,12 @@ function ShopView() {
 
 /** A Shopify content page (policy, or a page written in Shopify admin) inside the site's header and footer. */
 function NativePage() {
+  if (contactPageText !== null)
+    return (
+      <main className="contact-page">
+        <AskUs page />
+      </main>
+    )
   return <main className="native-page container" dangerouslySetInnerHTML={{ __html: nativeHtml ?? '' }} />
 }
 
@@ -63,12 +70,13 @@ function Shell() {
   }, [])
 
   useEffect(() => {
-    const anyOverlay = state.drawerOpen || state.wishlistOpen || state.quickViewId !== null || state.searchOpen
+    const anyOverlay =
+      state.drawerOpen || state.wishlistOpen || state.quickViewId !== null || state.contact !== null || state.searchOpen
     document.body.style.overflow = anyOverlay ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [state.drawerOpen, state.wishlistOpen, state.quickViewId, state.searchOpen])
+  }, [state.drawerOpen, state.wishlistOpen, state.quickViewId, state.contact, state.searchOpen])
 
   return (
     <>
@@ -84,6 +92,7 @@ function Shell() {
       <CartDrawer />
       <WishlistPanel />
       <QuickView />
+      <ContactWindow />
     </>
   )
 }

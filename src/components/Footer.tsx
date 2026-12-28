@@ -2,9 +2,11 @@ import { NEW_ARRIVALS, SHAPES, TYPES, type Filters } from '../data/products'
 import { shopInfo } from '../shopify'
 import { nativeHtml } from '../native'
 import { scrollToSection, useStore } from '../store'
+import { useContactLink } from './ContactForm'
 
 export default function Footer() {
   const { shopWithFilters } = useStore()
+  const contactLink = useContactLink()
 
   /** On the shop page links filter in place; on a Shopify content page they are ordinary links home. */
   const shopLink = (filters: Partial<Filters>, href: string, label: string) => (
@@ -60,18 +62,9 @@ export default function Footer() {
         <div className="footer-col">
           <h3>HELP</h3>
           <ul>
-            {shopInfo.contactPage && (
-              <li>
-                <a href={shopInfo.contactPage}>Contact us</a>
-              </li>
-            )}
-            {shopInfo.email && (
-              <li>
-                <a className="footer-mail" href={`mailto:${shopInfo.email}`}>
-                  {shopInfo.email}
-                </a>
-              </li>
-            )}
+            <li>
+              <a {...contactLink}>Contact us</a>
+            </li>
             {shopInfo.aboutPage && (
               <li>
                 <a href={shopInfo.aboutPage}>About us</a>

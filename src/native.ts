@@ -5,3 +5,7 @@
 const tpl = typeof document !== 'undefined' ? (document.getElementById('mj-native') as HTMLTemplateElement | null) : null
 
 export const nativeHtml: string | null = tpl ? tpl.innerHTML : null
+
+/** On the shop's contact page: whatever text that page has in Shopify admin (often none). The app adds the form. */
+export const contactPageText: string | null =
+  tpl?.dataset.page === 'contact' ? (tpl.content.querySelector('.rte')?.innerHTML.trim() ?? '') : null

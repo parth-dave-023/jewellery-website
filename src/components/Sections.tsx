@@ -22,8 +22,10 @@ import {
   srcSetFor,
   toCards,
 } from '../data/products'
-import { isShopify, shopInfo } from '../shopify'
+import { contactPageText } from '../native'
+import { isShopify } from '../shopify'
 import { scrollToSection, useStore } from '../store'
+import ContactForm, { sentOnContactPage } from './ContactForm'
 import LoopVideo from './LoopVideo'
 import ProductCard from './ProductCard'
 
@@ -348,40 +350,24 @@ export function Faq() {
 
 /* ---------- Ask us ---------- */
 
-const mailto = (subject: string) =>
-  shopInfo.email ? `mailto:${shopInfo.email}?subject=${encodeURIComponent(subject)}` : undefined
-
-export function AskUs() {
+/** The contact form beside a photo: near the foot of the home page, and the whole of the contact page. */
+export function AskUs({ page = false }: { page?: boolean }) {
   const { dispatch } = useStore()
   const feature = ASK_PIECE
   const photo = feature?.images[0]
-  const href = mailto('A question about a piece')
+  const Title = page ? 'h1' : 'h2'
   return (
-    <section id="contact" className="askus container" aria-labelledby="askus-title">
+    <section id="contact" className={`askus container ${page ? 'page' : ''}`} aria-labelledby="askus-title">
       <div className={`askus-inner ${photo ? '' : 'solo'}`}>
         <div className="askus-copy">
           <span className="eyebrow">ASK US</span>
-          <h2 id="askus-title">Have a piece in mind?</h2>
+          <Title id="askus-title">Have a piece in mind?</Title>
           <p>
             A price, a length, a different metal, or something made to your own design — write to us and we will reply
             with the details.
           </p>
-          {shopInfo.contactPage || href ? (
-            <div className="askus-actions">
-              {shopInfo.contactPage && (
-                <a className="btn-light" href={shopInfo.contactPage}>
-                  Send us a message
-                </a>
-              )}
-              {href && (
-                <a className={shopInfo.contactPage ? 'askus-email' : 'btn-light'} href={href}>
-                  {shopInfo.contactPage ? `or email ${shopInfo.email}` : `Email ${shopInfo.email}`}
-                </a>
-              )}
-            </div>
-          ) : (
-            <span className="askus-note mono">CONTACT DETAILS APPEAR ON THE LIVE STORE</span>
-          )}
+          {page && contactPageText && <div className="askus-text" dangerouslySetInnerHTML={{ __html: contactPageText }} />}
+          <ContactForm light alreadySent={page && sentOnContactPage} />
         </div>
         {photo && feature && (
           <button className="askus-media" onClick={() => dispatch({ type: 'openQuick', id: feature.id })} aria-label={`Open ${displayName(feature)}`}>
@@ -390,7 +376,7 @@ export function AskUs() {
               srcSet={srcSetFor(photo, WIDE_WIDTHS)}
               sizes="(max-width: 1024px) 94vw, (max-width: 1340px) 42vw, 560px"
               alt={displayName(feature)}
-              loading="lazy"
+              loading={page ? 'eager' : 'lazy'}
               decoding="async"
             />
           </button>

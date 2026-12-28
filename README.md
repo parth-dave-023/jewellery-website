@@ -61,9 +61,23 @@ under "The logo" in `src/styles/global.css`). On phones narrower than 360px the 
 aside so the words and the four header buttons still fit. The same cat, drawn
 solid in ivory on terracotta so it still reads at 16 pixels, is the icon in browser tabs, in
 Google's results and on home screens (`public/img/icon-48.png`, `icon-192.png`, `icon-180.png`). The top banner links this season's
-new pieces and the shop's email (from Shopify's store settings); the email is also in the
-footer and under "Ask for the price" in each unpriced piece's window. The hero's main
-button is "Buy now".
+new pieces and the contact form. The hero's main button is "Buy now".
+
+## Contact form
+
+The shop's email address is never shown on the site, nor written into its pages. Customers
+write through the contact form (`src/components/ContactForm.tsx`), which is in three places:
+the Ask us panel near the foot of the home page, the contact page (`/pages/contact`), and a
+window that every "Contact us" link opens, as does "Ask for the price" on an unpriced piece.
+
+Shopify emails each message to the address under **Settings → Notifications → Sender email**
+in Shopify admin; change it there. Shopify marks messages it suspects with `[SPAM]` in the
+subject but still delivers them. Its spam check (hCaptcha) runs before a message is sent; now
+and then it shows the customer a page of its own first, then brings them back to the shop,
+where "Message sent" is shown either way (`src/contact.ts`).
+
+Shopify writes the shop's email into its policy texts. `layout/theme.liquid` turns it into a
+link to the contact form on the site; Shopify's own checkout still shows the text as written.
 
 ## Brand films and moodboard
 
@@ -119,8 +133,8 @@ demo checkout; nothing from it ships to the store.
 
 Policy pages (`/policies/...`) and pages written in Shopify admin (Online Store → Pages, e.g.
 About Us and Contact) are shown inside the app's header and footer: `layout/theme.liquid`
-passes their content to the app in `<template id="mj-native">`. The Contact page gets
-Shopify's contact form, so messages arrive in the store's email inbox.
+passes their content to the app in `<template id="mj-native">`. The Contact page shows the
+contact form (above), under any text that page has in Shopify admin.
 
 ## Publish a change
 

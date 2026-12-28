@@ -199,7 +199,7 @@ export default function Hero() {
   }, [])
 
   // Nothing plays behind a piece's window, the bag or the search panel.
-  const covered = state.quickViewId !== null || state.drawerOpen || state.wishlistOpen || state.searchOpen
+  const covered = state.quickViewId !== null || state.contact !== null || state.drawerOpen || state.wishlistOpen || state.searchOpen
   const run = hasFilms && pageReady && inView && tabShown && !covered && !userPaused
   // Nothing is even downloaded until the hero is first seen: a visitor who arrives on
   // a piece's link, or further down the page, doesn't fetch films they can't see.

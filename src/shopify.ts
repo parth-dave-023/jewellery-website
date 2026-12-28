@@ -62,7 +62,6 @@ interface MJWindow {
   MJ_SHOPIFY?: {
     domain: string
     currency: string
-    email?: string | null
     policies?: Partial<Record<'privacy' | 'refund' | 'shipping' | 'terms', string | null>>
     pages?: Partial<Record<'about' | 'contact', string | null>>
   }
@@ -86,10 +85,11 @@ const w = (typeof window !== 'undefined' ? window : {}) as unknown as MJWindow
  */
 export const isShopify: boolean = import.meta.env.DEV ? !!w.MJ_SHOPIFY : true
 
-/** Shop details the theme passes along: contact email, contact/about pages and policy pages. */
+/** Shop details the theme passes along: the contact and about pages, and the policy pages. The
+ *  shop's email address is not among them: customers write through the contact form. */
 export const shopInfo = {
-  email: w.MJ_SHOPIFY?.email || undefined,
-  contactPage: w.MJ_SHOPIFY?.pages?.contact || undefined,
+  /** Where "Contact us" links go. The app opens the contact window instead of following them. */
+  contactPage: w.MJ_SHOPIFY?.pages?.contact || '/#contact',
   aboutPage: w.MJ_SHOPIFY?.pages?.about || undefined,
   policies: [
     ['Privacy policy', w.MJ_SHOPIFY?.policies?.privacy],
