@@ -10,16 +10,17 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
   Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
-- `snippets/mj-shell.liquid` — the banner (new pieces and "Contact us"), header (it
-  links the categories whose Shopify collection has pieces in it) and
-  (home page) hero, written
+- `snippets/mj-shell.liquid` — the banner (new pieces and "Contact us"), header (the
+  "Menu" button, the logo, search, account, saved pieces, bag) and (home page) hero, written
   into the page so they show before the app's script has arrived. The app takes these
   elements over when it starts, so their markup must match `src/components/Header.tsx`
-  and `src/components/Hero.tsx` on `main` exactly. Change them together.
+  and `src/components/Hero.tsx` on `main` exactly. Change them together. What the menu
+  offers (`src/components/Menu.tsx`) comes from the catalogue: a shape, gold, carat, price
+  or style is listed as soon as a published piece has it.
 - `templates/collection.mj-pieces.liquid` — the live catalogue as JSON, 100 pieces at a
   time (`/collections/all?view=mj-pieces&page=1`): every product published to the
-  Online Store, with its price, stock, options, photos, video and `spec` metafields.
-  There is no limit on how many products it can list.
+  Online Store, with its price, stock, options, photos (the first 16), video and `spec`
+  metafields. There is no limit on how many products it can list.
 - `snippets/mj-catalog.liquid` — in the page's head: the shop's details for the app, and
   the requests for all the parts of the catalogue, started before the app has arrived.
 - `assets/mj-cat.png` — the client's cat mark (warm-brown lines, terracotta eyes and nose),
@@ -35,9 +36,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   `src/data/brandMedia.ts` on `main`. The hero's two stills are the first frames of two of
   them; their addresses are also in `snippets/mj-shell.liquid` and `layout/theme.liquid`. The shell's empty `.hero-film` layer is where the
   app plays the films behind the hero.
-- `assets/mj-cuts.webp` — the twelve diamond pictures used by the shape pickers, in one
-  4 × 3 grid (a copy of `public/img/cuts.webp` on `main`; computer renders, not photos
-  of the shop's stones). `layout/theme.liquid` passes its address to the app.
+- `assets/mj-cuts.webp` — the twelve diamond pictures used by the menu and the shape
+  pickers, in one 4 × 3 grid (a copy of `public/img/cuts.webp` on `main`; pictures of the
+  cuts, not photos of the shop's stones). `layout/theme.liquid` passes its address to the app.
 - Every other template is empty (`{"sections": {}, "order": []}`) — the app renders all
   views. A product URL opens that piece; a collection URL opens that category; a
   search URL (`/search?q=emerald`) opens the matching pieces.
@@ -47,9 +48,25 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - **Products, prices, stock, photos, videos** — Shopify admin. Nothing is
   hard-coded here; publish a product to the Online Store and it appears. Also add it to
   its category's collection (Rings, Bracelets…), which the menu links go by.
-- **One design in several metals or sizes** — make each a product and give them all the
-  same design name (the product's `spec.design` field): the site shows them as one card
-  with the metals and carat weights to pick from.
+- **A piece in white, yellow and rose gold** — one product with the option "Metal" (White
+  Gold, Yellow Gold, Rose Gold). The site shows one card with the three golds to pick from.
+  A photo belongs to a gold when its file name says so (`…-white-gold-…`,
+  `…-yellow-gold-…`, `…-rose-gold-…`); any other photo is shown with all of them. The first
+  photo is the one on the card: the front, in white gold.
+- **Its film** — one film that shows the golds one after another. The `spec.film` field says
+  how long each part is, in seconds and in order (`White Gold 20.03, Yellow Gold 20.03, Rose
+  Gold 20.03`); the site plays the part of the gold chosen. Leave the field empty for a
+  film that goes with every gold.
+- **One design in several sizes** — make each size a product and give them all the same
+  design name (`spec.design`): the site shows them as one card with the carat weights to
+  pick from.
+- **A piece without a price** shows "Price on request" and an "Ask for the price" button. It must
+  not be possible to order it for $0 through Shopify itself, so until it has a price it is
+  tracked with no stock and doesn't sell when out of stock. When you set its price, also
+  switch "Track quantity" off (made to order), or nobody can buy it.
+- **The first collection** (61 pieces photographed on dark blue) is kept in Shopify as drafts
+  with the tag `blue-collection`. Publish them again and the site shows them as before: which
+  photo leads, which pieces share a card and their order are in `src/data/curation.ts`.
 - **Checkout, payments, orders** — Shopify's own hosted checkout.
 - **Design / behaviour** — the app source on `main`.
 
