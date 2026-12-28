@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, metalLabel, priceLabel, specLine, type ProductType } from '../data/products'
+import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, matchesSearch, priceLabel, specLine, toCards, type ProductType } from '../data/products'
 import { isShopify, shopInfo } from '../shopify'
 import { asset } from '../shopifyAssets'
 import { nativeHtml } from '../native'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon } from './Icons'
 
+/** Pieces listed under the search box; "See all" opens the rest in the collection. */
+const SEARCH_HITS = 7
+
 function SearchOverlay() {
-  const { state, dispatch } = useStore()
+  const { state, dispatch, shopWithFilters } = useStore()
   const [q, setQ] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -28,22 +31,31 @@ function SearchOverlay() {
 
   if (!state.searchOpen) return null
 
-  const query = q.trim().toLowerCase()
+  const query = q.trim()
   // A design in several sizes or metals is listed once (its window offers the rest).
-  const hits = query
-    ? PRODUCTS.filter((p) =>
-        [p.name, displayName(p), p.type, p.style, p.stoneDetail, metalLabel(p), ...p.shapes].some((v) =>
-          v?.toLowerCase().includes(query),
-        ),
-      )
-        .filter((p, i, all) => !p.group || all.findIndex((x) => x.group === p.group) === i)
-        .slice(0, 7)
-    : []
+  const found = query ? toCards(PRODUCTS.filter((p) => matchesSearch(p, query))) : []
+  const seeAll = () => {
+    // On a Shopify content page the collection isn't there: go to it, already searched.
+    if (nativeHtml) {
+      window.location.href = `/search?q=${encodeURIComponent(query)}`
+      return
+    }
+    dispatch({ type: 'setSearch', open: false })
+    shopWithFilters({ query })
+  }
 
   return (
     <div className="search-overlay" onClick={() => dispatch({ type: 'setSearch', open: false })}>
       <div className="search-panel rise" onClick={(e) => e.stopPropagation()}>
-        <div className="search-row">
+        <form
+          className="search-row"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (found.length === 1) dispatch({ type: 'openQuick', id: found[0].product.id })
+            else if (found.length > 1) seeAll()
+          }}
+        >
           <SearchIcon size={17} />
           <input
             ref={inputRef}
@@ -51,15 +63,16 @@ function SearchOverlay() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search bracelets, emerald, 14K yellow gold…"
             aria-label="Search products"
+            enterKeyHint="search"
           />
-          <button className="icon-btn" aria-label="Close search" onClick={() => dispatch({ type: 'setSearch', open: false })}>
+          <button type="button" className="icon-btn" aria-label="Close search" onClick={() => dispatch({ type: 'setSearch', open: false })}>
             <CloseIcon size={16} />
           </button>
-        </div>
+        </form>
         {query && (
           <ul className="search-results">
-            {hits.map((p) => (
-              <li key={p.id}>
+            {found.slice(0, SEARCH_HITS).map(({ key, product: p }) => (
+              <li key={key}>
                 <button onClick={() => dispatch({ type: 'openQuick', id: p.id })}>
                   <span className="search-name">{displayName(p)}</span>
                   <span className="search-spec">{specLine(p)}</span>
@@ -67,7 +80,12 @@ function SearchOverlay() {
                 </button>
               </li>
             ))}
-            {hits.length === 0 && <li className="search-empty">No pieces found for “{q.trim()}”</li>}
+            {found.length > SEARCH_HITS && (
+              <li key="all" className="search-all">
+                <button onClick={seeAll}>See all {found.length} pieces</button>
+              </li>
+            )}
+            {found.length === 0 && <li className="search-empty">No pieces found for “{query}”</li>}
           </ul>
         )}
       </div>
@@ -130,7 +148,7 @@ export default function Header() {
                 setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
               }}
             >
-              {NEW_ARRIVALS.length} new pieces this season <span aria-hidden>→</span>
+              New pieces this season <span aria-hidden>→</span>
             </a>
           )}
           {shopInfo.email && (

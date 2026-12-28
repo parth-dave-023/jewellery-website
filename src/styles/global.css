@@ -563,6 +563,21 @@ a.icon-btn {
   white-space: nowrap;
 }
 
+/* "See all 17 pieces" stays in view under the list, however long the list is. */
+.search-results .search-all {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+}
+
+.search-results .search-all button {
+  display: block;
+  text-align: center;
+  font: 400 14.5px/1.35 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .search-empty {
   padding: 18px;
   font: 400 14.5px/1.5 var(--ui);
@@ -1032,6 +1047,25 @@ a.icon-btn {
   font: 400 12.5px/1 var(--ui);
   letter-spacing: 0.12em;
   color: var(--text-3);
+}
+
+/* Under a list that has more to show. */
+.grid-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+}
+
+.grid-more-count {
+  font: 400 13.5px/1 var(--ui);
+  color: var(--text-2);
+}
+
+.load-note {
+  margin: 0 0 24px;
+  color: var(--text-2);
 }
 
 /* ============ Sizes and metals of one design (OptionPicker) ============ */

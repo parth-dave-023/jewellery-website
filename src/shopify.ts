@@ -1,8 +1,9 @@
 // Bridge between the storefront app and the real Shopify store when the app is
-// embedded in the Shopify theme. The theme injects window.MJ_SHOPIFY (shop info)
-// and window.MJ_PRODUCTS (the live catalogue) before the bundle runs. Outside
-// Shopify (local dev) these are absent; the app then previews a snapshot of the
-// catalogue (see data/previewCatalog.ts) with the demo checkout.
+// embedded in the Shopify theme. Before the bundle runs, the theme sets
+// window.MJ_SHOPIFY (shop info) and window.MJ_FEED (the live catalogue, already on
+// its way in parts). Outside Shopify (local dev) these are absent; the app then
+// previews a snapshot of the catalogue (see data/previewCatalog.ts) with the demo
+// checkout.
 import type { Product, ProductType, ProductVideo, Shape, Metal, Style, Variant } from './data/products'
 
 export interface InjectedVariant {
@@ -14,7 +15,7 @@ export interface InjectedVariant {
   max?: number | null
 }
 
-/** One product exactly as snippets/mj-catalog.liquid writes it into the page. */
+/** One product exactly as the theme's templates/collection.mj-pieces.liquid writes it. */
 export interface InjectedProduct {
   id: number | string
   handle: string
@@ -49,6 +50,12 @@ export interface InjectedProduct {
   blurb?: string | null
 }
 
+/** One part of the catalogue: up to 100 pieces, and how many parts there are in all. */
+interface FeedPart {
+  pages: number
+  products: InjectedProduct[]
+}
+
 interface MJWindow {
   MJ_SHOPIFY?: {
     domain: string
@@ -57,6 +64,13 @@ interface MJWindow {
     policies?: Partial<Record<'privacy' | 'refund' | 'shipping' | 'terms', string | null>>
     pages?: Partial<Record<'about' | 'contact', string | null>>
   }
+  /**
+   * The live catalogue. The theme starts asking for every part at the top of the page,
+   * all at once, before this script has arrived (snippets/mj-catalog.liquid). `parts`
+   * holds those requests in order; one that failed gives null.
+   */
+  MJ_FEED?: { url: string; parts: Promise<FeedPart | null>[] }
+  /** The catalogue written into the page itself: how the theme did it before MJ_FEED (250 pieces at most). */
   MJ_PRODUCTS?: InjectedProduct[]
 }
 const w = (typeof window !== 'undefined' ? window : {}) as unknown as MJWindow
@@ -166,8 +180,51 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
   })
 }
 
-/** The live catalogue the theme injected (empty if nothing is published yet). */
-export const injectedCatalog = (): Product[] => toProducts(w.MJ_PRODUCTS ?? [])
+/**
+ * How the catalogue arrived: 'whole'; 'part' when some of it could not be fetched
+ * (a dropped connection); 'none' when nothing could. Set by loadCatalog.
+ */
+export let catalogState: 'whole' | 'part' | 'none' = 'whole'
+
+const wait = (ms: number) => new Promise<null>((done) => setTimeout(() => done(null), ms))
+
+const askForPart = async (url: string): Promise<FeedPart | null> => {
+  try {
+    const res = await fetch(url)
+    return res.ok ? ((await res.json()) as FeedPart) : null
+  } catch {
+    return null
+  }
+}
+
+/** A part that hasn't come after this long counts as failed. */
+const PART_PATIENCE = 15_000
+
+/** One part of the catalogue: the request the theme started, then two more tries if that failed. */
+const getPart = async (url: string, started?: Promise<FeedPart | null>): Promise<FeedPart | null> => {
+  let part = await Promise.race([started ?? askForPart(url), wait(PART_PATIENCE)])
+  for (const pause of [400, 1500]) {
+    if (Array.isArray(part?.products)) return part
+    await wait(pause)
+    part = await Promise.race([askForPart(url), wait(PART_PATIENCE)])
+  }
+  return Array.isArray(part?.products) ? part : null
+}
+
+/** The live catalogue (empty if nothing is published yet). */
+export async function loadCatalog(): Promise<Product[]> {
+  const feed = w.MJ_FEED
+  if (!feed) return toProducts(w.MJ_PRODUCTS ?? [])
+  const parts = await Promise.all(feed.parts.map((started, i) => getPart(feed.url + (i + 1), started)))
+  // Pieces were added since the page was made: fetch the parts it didn't know about.
+  const known = parts.length
+  const more = Math.max(0, ...parts.map((p) => p?.pages ?? 0)) - known
+  if (more > 0) parts.push(...(await Promise.all([...Array(more).keys()].map((i) => getPart(feed.url + (known + i + 1))))))
+  catalogState = parts.every((p) => p) ? 'whole' : parts.some((p) => p) ? 'part' : 'none'
+  // A piece can come twice if the list shifted between two requests: keep it once.
+  const byId = new Map(parts.flatMap((p) => p?.products ?? []).map((p) => [p.id, p]))
+  return toProducts([...byId.values()])
+}
 
 const CHECKOUT_FAILED = 'We could not open checkout just now. Please check your connection and try again.'
 

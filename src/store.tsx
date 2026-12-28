@@ -16,7 +16,7 @@ import {
   type Variant,
 } from './data/products'
 import { fitFor, fitOk } from './data/fit'
-import { isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
+import { catalogState, isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
 
 export type View = 'shop' | 'cart' | 'checkout' | 'confirmation'
 export type BrowseMode = 'rail' | 'discover'
@@ -67,6 +67,13 @@ const local = {
   },
 }
 
+/**
+ * Saved pieces that belong to a part of the catalogue that didn't load this time (a
+ * dropped connection). They can't be shown, but they aren't gone from the shop, so
+ * they stay in the saved bag and wishlist for the next visit.
+ */
+const heldBack: { cart: unknown[]; wishlist: string[] } = { cart: [], wishlist: [] }
+
 /** The saved bag and wishlist, keeping only pieces still for sale and no more than is in stock. */
 const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
   let saved: { cart?: unknown; wishlist?: unknown } | null = null
@@ -81,6 +88,7 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
     const variantId = typeof l.variantId === 'number' ? l.variantId : undefined
     const fit = typeof l.fit === 'string' ? l.fit : undefined
     const { product, variant } = findLine({ id: l.id, variantId })
+    if (!product && catalogState !== 'whole') heldBack.cart.push(l)
     if (!product || (product.variants && !variant) || !canBuy(product, variant)) return []
     // A piece made to a size needs one of its sizes (older bags had none).
     if (!fitOk(product, fit)) return []
@@ -96,8 +104,9 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
     if (same) same.qty = Math.min(same.qty + l.qty, max)
     else cart.push(l)
   }
-  const ids = Array.isArray(saved?.wishlist) ? saved.wishlist : []
-  const wishlist = ids.filter((id): id is string => typeof id === 'string' && PRODUCTS.some((p) => p.id === id))
+  const ids = (Array.isArray(saved?.wishlist) ? saved.wishlist : []).filter((id): id is string => typeof id === 'string')
+  const wishlist = ids.filter((id) => PRODUCTS.some((p) => p.id === id))
+  if (catalogState !== 'whole') heldBack.wishlist = ids.filter((id) => !wishlist.includes(id))
   return { cart, wishlist }
 }
 
@@ -130,6 +139,9 @@ const startFromUrl = (): Partial<State> => {
   const linked = path.match(/\/products\/([^/?#]+)/)?.[1]
   const product = linked && resolveHandle(linked)
   if (product && PRODUCTS.some((p) => p.id === product)) return { quickViewId: product }
+  // Shopify's own search address (/search?q=…): start on the pieces that match.
+  const query = /\/search$/.test(path) && new URLSearchParams(window.location.search).get('q')?.trim()
+  if (query) return { filters: { ...EMPTY_FILTERS, query } }
   const collection = path.match(/\/collections\/([^/?#]+)/)?.[1]?.toLowerCase()
   const type = TYPES.find((t) => t.toLowerCase() === collection)
   return type ? { filters: { ...EMPTY_FILTERS, types: [type] } } : {}
@@ -351,7 +363,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Keep the bag and wishlist in this browser whenever they change.
   useEffect(() => {
-    local.set(SAVED_KEY, JSON.stringify({ cart: state.cart, wishlist: state.wishlist }))
+    const cart = [...state.cart, ...heldBack.cart]
+    const wishlist = [...state.wishlist, ...heldBack.wishlist]
+    local.set(SAVED_KEY, JSON.stringify({ cart, wishlist }))
   }, [state.cart, state.wishlist])
 
   const store = useMemo<Store>(() => {
@@ -370,7 +384,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const f = state.filters
     const activeChipCount =
       f.types.length + f.shapes.length + f.metals.length + f.carats.length + f.styles.length +
-      (f.priceMax < EMPTY_FILTERS.priceMax ? 1 : 0)
+      (f.priceMax < EMPTY_FILTERS.priceMax ? 1 : 0) + (f.query ? 1 : 0)
 
     const shopWithFilters = (filters: Partial<Filters>) => {
       dispatch({ type: 'setFilters', filters })

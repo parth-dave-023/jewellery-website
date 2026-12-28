@@ -1,4 +1,4 @@
-import { injectedCatalog, isShopify, toProducts } from '../shopify'
+import { isShopify, loadCatalog, toProducts } from '../shopify'
 import { DISPLAY_ORDER, DUPLICATES, GROUPS, LEAD_PHOTO, type DesignGroup } from './curation'
 import { previewProducts } from './previewCatalog'
 
@@ -121,12 +121,16 @@ const arrange = (list: Product[]): Product[] => {
 }
 
 /**
- * The catalogue. On the store it is whatever Shopify has published (injected by
- * the theme); in local dev it is a snapshot of that catalogue. Nothing is ever
+ * The catalogue. On the store it is whatever Shopify has published, however many
+ * pieces that is; in local dev it is a snapshot of that catalogue. Nothing is ever
  * hard-coded into the production build. Arranged for display by curation.ts.
+ *
+ * The `await` holds the whole app back until every piece is here, so everything
+ * below (and in the other files) can treat the list as complete. Meanwhile the
+ * visitor sees the top of the page, which the theme writes into the HTML.
  */
 export const PRODUCTS: Product[] = arrange(
-  isShopify ? injectedCatalog() : import.meta.env.DEV ? toProducts(previewProducts()) : [],
+  isShopify ? await loadCatalog() : import.meta.env.DEV ? toProducts(previewProducts()) : [],
 )
 
 /* ---------------- Designs in several sizes or metals ---------------- */
@@ -330,7 +334,60 @@ export const hoverImageFor = (p: Product): string | undefined => p.images[1]
 /** Find a piece by its Shopify handle. */
 export const byHandle = (handle: string): Product | undefined => PRODUCTS.find((p) => p.id === handle)
 
+/* ---------------- Search ---------------- */
+
+/** The words of a text, lower case, without accents or punctuation ("Pavé Hoop, 14K" gives pave, hoop, 14k). */
+const wordsIn = (s: string): string[] =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9.]+/)
+    .map((t) => t.replace(/^\.+|\.+$/g, ''))
+    .filter(Boolean)
+
+const SEARCH_WORDS = new Map<string, string[]>()
+const searchWords = (p: Product): string[] => {
+  let found = SEARCH_WORDS.get(p.id)
+  if (!found) {
+    const facts = [p.name, displayName(p), p.type, p.type && SINGULAR[p.type], p.style, p.stone, p.stoneDetail, metalLabel(p), ...p.metals, ...p.shapes]
+    if (p.carat !== undefined) facts.push(caratLabel(p.carat), 'carat')
+    found = wordsIn(facts.filter(Boolean).join(' '))
+    SEARCH_WORDS.set(p.id, found)
+  }
+  return found
+}
+
+/** True when `word` begins with what was typed; a whole number only with that number (5 begins 5.06, not 50). */
+const begins = (word: string, typed: string): boolean =>
+  word.startsWith(typed) && !(/^\d+$/.test(typed) && /^\d/.test(word.slice(typed.length)))
+
+/**
+ * True when every word typed begins a word in the piece's facts, in any order
+ * ("emerald ring", "14k yellow gold"). Beginnings only, so "ring" doesn't bring up
+ * earrings; a plural finds the singular too. "2 carat" or "2ct" asks for the piece's
+ * weight: 2.00 to 2.99 ct.
+ */
+export const matchesSearch = (p: Product, query: string): boolean => {
+  const weights: string[] = []
+  const words = wordsIn(
+    query.replace(/(\d+(?:\.\d+)?)\s*(?:ct|carat)s?\b/gi, (_, n: string) => {
+      weights.push(n)
+      return ' '
+    }),
+  )
+  if (!weights.length && !words.length) return false
+  const { carat } = p
+  if (!weights.every((n) => carat !== undefined && begins(carat.toFixed(2), n))) return false
+  return words.every((typed) => {
+    const start = typed.length > 3 ? typed.replace(/s$/, '') : typed
+    return searchWords(p).some((w) => begins(w, start))
+  })
+}
+
 export interface Filters {
+  /** Words from the search box; empty when the shopper isn't searching. */
+  query: string
   types: ProductType[]
   shapes: Shape[]
   metals: Metal[]
@@ -340,6 +397,7 @@ export interface Filters {
 }
 
 export const EMPTY_FILTERS: Filters = {
+  query: '',
   types: [],
   shapes: [],
   metals: [],
@@ -354,6 +412,7 @@ const has = <T,>(list: T[], v: T | undefined): boolean => v !== undefined && lis
 const any = <T,>(list: T[], values: T[]): boolean => values.some((v) => list.includes(v))
 
 export const passes = (p: Product, f: Filters): boolean => {
+  if (f.query && !matchesSearch(p, f.query)) return false
   if (f.types.length && !has(f.types, p.type)) return false
   if (f.shapes.length && !any(f.shapes, p.shapes)) return false
   if (f.metals.length && !any(f.metals, p.metals)) return false
