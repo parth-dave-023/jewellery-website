@@ -85,6 +85,7 @@
     {%- comment -%} The app's styles, inlined: one less file to wait for before the first paint. {%- endcomment -%}
     {%- render 'mj-style' %}
 
+    {%- comment -%} The app's two pictures: the diamond shapes (one sheet) and the client's cat. {%- endcomment %}
     <script>
       window.MJ_ASSETS = {
         "/img/cuts.webp": {{ 'mj-cuts.webp' | asset_url | json }},

@@ -77,8 +77,9 @@ Shopify is connected to this branch and pulls every push.
    `snippets/mj-style.liquid` as its first comment line followed by `<style>` +
    `dist/assets/index-*.css` + `</style>`.
 3. Commit and push. (Pull first — Shopify's theme editor commits here too.)
-   Two pushes in a row: wait until Shopify shows the first one, or it can miss the second
-   (a further push brings everything in).
+   Two pushes in a row: wait until Shopify shows the first one, or it can miss the second.
+   Then push once more with the missed files changed again (a push of this file alone does
+   nothing: Shopify only looks at the theme's own folders).
 
 ## Security rules (keep them)
 - Payments happen only in Shopify's own hosted checkout. The app never shows a
