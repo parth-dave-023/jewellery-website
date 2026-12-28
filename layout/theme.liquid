@@ -106,31 +106,32 @@
 
       Policy pages and the pages written in Shopify admin (Online Store > Pages)
       are handed to the app inside <template id="mj-native">, and the app shows
-      them between its own header and footer. The contact page gets Shopify's
-      own contact form, so messages arrive in the store's inbox.
+      them between its own header and footer. On the contact page the app adds its
+      contact form (src/components/ContactForm.tsx on `main`), whose messages Shopify
+      emails to the address under Settings > Notifications > Sender email.
+
+      The site never shows the shop's email address. Shopify writes it into its policy
+      texts, so there it becomes a link to the contact form.
       Shopify's other pages (captcha, gift cards, accounts) render as usual.
     {%- endcomment -%}
     {%- assign app_pages = 'index,product,collection,list-collections,cart,search,404,blog,article' | split: ',' -%}
     {%- if request.page_type == 'policy' -%}
-      <template id="mj-native">{{ content_for_layout }}</template>
+      {%- assign contact_url = pages['contact'].url | default: '/#contact' -%}
+      {%- capture policy -%}{{ content_for_layout }}{%- endcapture -%}
+      {%- if shop.email != blank -%}
+        {%- assign mail_link = 'mailto:' | append: shop.email -%}
+        {%- assign mail_label = '>' | append: shop.email | append: '</a>' -%}
+        {%- assign mail_at = ' at ' | append: shop.email -%}
+        {%- capture form_link -%}<a href="{{ contact_url }}">our contact form</a>{%- endcapture -%}
+        {%- assign through_form = ' through ' | append: form_link -%}
+        {%- assign policy = policy | replace: mail_link, contact_url | replace: mail_label, '>our contact form</a>' | replace: mail_at, through_form | replace: shop.email, form_link -%}
+      {%- endif -%}
+      <template id="mj-native">{{ policy }}</template>
     {%- elsif request.page_type == 'page' -%}
       {%- capture discarded -%}{{ content_for_layout }}{%- endcapture -%}
-      <template id="mj-native">
+      <template id="mj-native"{% if page.template_suffix == 'contact' or page.handle == 'contact' %} data-page="contact"{% endif %}>
         <h1>{{ page.title | escape }}</h1>
         <div class="rte">{{ page.content }}</div>
-        {%- if page.template_suffix == 'contact' or page.handle == 'contact' -%}
-          {%- form 'contact', class: 'native-form' -%}
-            {%- if form.posted_successfully? -%}
-              <p class="native-form-note">Thank you. Your message has been sent and we will reply by email.</p>
-            {%- else -%}
-              {{ form.errors | default_errors }}
-              <label>Name<input type="text" name="contact[name]" autocomplete="name" value="{{ form.name | escape }}"></label>
-              <label>Email<input type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | escape }}"></label>
-              <label>Message<textarea name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea></label>
-              <button type="submit" class="btn-ink">Send message</button>
-            {%- endif -%}
-          {%- endform -%}
-        {%- endif -%}
       </template>
     {%- elsif app_pages contains request.page_type -%}
       {%- capture discarded -%}{{ content_for_layout }}{%- endcapture -%}

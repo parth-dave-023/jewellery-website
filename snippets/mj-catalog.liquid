@@ -11,7 +11,6 @@
   window.MJ_SHOPIFY = {
     domain: {{ shop.permanent_domain | json }},
     currency: {{ shop.currency | json }},
-    email: {{ shop.email | json }},
     policies: {
       privacy: {{ shop.privacy_policy.url | json }},
       refund: {{ shop.refund_policy.url | json }},

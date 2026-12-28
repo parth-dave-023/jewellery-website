@@ -10,7 +10,7 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
   Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
-- `snippets/mj-shell.liquid` — the banner (new pieces and the shop's email), header (it
+- `snippets/mj-shell.liquid` — the banner (new pieces and "Contact us"), header (it
   links the categories whose Shopify collection has pieces in it) and
   (home page) hero, written
   into the page so they show before the app's script has arrived. The app takes these
