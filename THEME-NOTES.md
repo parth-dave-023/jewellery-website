@@ -22,14 +22,18 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   There is no limit on how many products it can list.
 - `snippets/mj-catalog.liquid` — in the page's head: the shop's details for the app, and
   the requests for all the parts of the catalogue, started before the app has arrived.
-- `assets/mj-hero.png` — the homepage hero photo; `assets/mj-hero-m.jpg` is its square
-  middle crop for phones held upright (same framing, smaller file).
-- `assets/mj-cat.png` — the client's cat mark in the site's ink (its orange eyes kept),
-  shown beside the logo and on the password page; `assets/mj-icon-48.png` and
-  `assets/mj-icon-180.png` are the browser-tab and home-screen icons made from it.
+- `assets/mj-cat.png` — the client's cat mark (warm-brown lines, terracotta eyes and nose),
+  shown beside the logo and on the password page.
+- `assets/mj-icon-48.png`, `mj-icon-192.png`, `mj-icon-180.png` — the same cat drawn solid,
+  ivory on terracotta: the icon in browser tabs, Google's results and on home screens.
+  Keep these file names: Google looks for the icon at a steady address, and shows a new
+  one only after its own next visit (days to weeks).
+- `assets/mj-share.jpg` — the picture shown when someone shares a link to the shop (a
+  piece's own photo is used on its page).
 - The brand films and mood photos are not theme files: they live in Shopify's Files
   (Content → Files, `mj-film-…` and `mj-mood-…`) and their addresses are listed in
-  `src/data/brandMedia.ts` on `main`. The shell's empty `.hero-film` layer is where the
+  `src/data/brandMedia.ts` on `main`. The hero's two stills are the first frames of two of
+  them; their addresses are also in `snippets/mj-shell.liquid` and `layout/theme.liquid`. The shell's empty `.hero-film` layer is where the
   app plays the films behind the hero.
 - `assets/mj-cuts.webp` — the twelve diamond pictures used by the shape pickers, in one
   4 × 3 grid (a copy of `public/img/cuts.webp` on `main`; computer renders, not photos
