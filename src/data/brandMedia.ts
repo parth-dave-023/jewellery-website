@@ -6,18 +6,16 @@
  * They live in the store's Files (Shopify admin › Content › Files), named mj-film-…
  * and mj-mood-…. Claude trimmed the "Launching soon" end card off every film and took
  * the sound out (they always play muted), and cropped the phone-screenshot frame off
- * the cat pendant photo; nothing else was changed. The pink-and-green leaf ring (one
- * film, three photos) came off the site at the client's request on 28 Dec 2026; its
- * files are still in the store.
+ * the cat pendant photo; nothing else was changed. On 28 Dec 2026 the pink-and-green leaf
+ * ring (one film, three photos) and the snow village film were taken off the site and
+ * deleted from the store, as asked.
  *
  * Shopify's own streaming copies of the upright films are smaller than what the
  * client sent (404 px wide instead of 576), and the full-size video uploads can't be
  * streamed, which iPhones need. So the upright films play their own web copies,
  * uploaded as plain files (mj-film-…-web.mp4, same size and look as the client's).
  * The wide film plays Shopify's 720p copy, which is its full size. Posters are each
- * film's first frame, made by Shopify; the snow village film has only its web copy, so
- * its poster was uploaded beside it (mj-film-snow-village-poster.jpg), which also saves
- * one of the plan's video places for the pieces' own films.
+ * film's first frame, made by Shopify.
  */
 import { isShopify } from '../shopify'
 import { sized } from './products'
@@ -65,15 +63,6 @@ const photo = (id: string, width: number, height: number, label: string): BrandP
 })
 
 export const CAT_FILM_TALL = tallFilm('cat-collection', 'e9bf1deb947a435aada276acf525d300', '1798114527', 576, 1024, 'Cat-motif jewellery, worn')
-const SNOW_VILLAGE: BrandFilm = {
-  kind: 'film',
-  id: 'snow-village',
-  src: `${FILES}/mj-film-snow-village-tall-web.mp4?v=1798452287`,
-  poster: `${FILES}/mj-film-snow-village-poster.jpg?v=1798452286`,
-  width: 576,
-  height: 1024,
-  label: 'A woman in a snowy village wearing a pendant, stud earrings, a tennis bracelet and a ring',
-}
 const YELLOW_BAND = tallFilm('yellow-eternity', '3108199d17be47cb8a30cd3d1c3d4526', '1798114519', 352, 624, 'A yellow oval-stone eternity band')
 const PINK_BAND = tallFilm('pink-eternity', '5f8797288bed4b0d9b76b1f5417d7742', '1798114520', 576, 1024, 'A pink square-cut eternity band')
 const PINK_SOLITAIRE = tallFilm('pink-solitaire', '9f3d797af7bc46dd96289c7fabad6f0e', '1798114525', 576, 1024, 'A pink oval solitaire ring')
@@ -100,9 +89,8 @@ export const HERO_STILL_TALL = heroStill(PINK_SOLITAIRE, 720)
 export const HERO_STILL_WIDE = heroStill(CAT_FILM_WIDE, 1280)
 
 /**
- * Upright films: behind the hero on phones and other upright screens, in turn. The snow
- * village film stays out: it opens on a woman's face, and the client asked for the lady
- * photo to come off the intro. The moodboard opens on it instead.
+ * Upright films: behind the hero on phones and other upright screens, in turn. (None may
+ * open on a woman's face: the client asked for the lady photo to come off the intro.)
  */
 export const TALL_FILMS: BrandFilm[] = [CAT_FILM_TALL, PINK_SOLITAIRE, PINK_BAND, YELLOW_BAND]
 
@@ -115,12 +103,11 @@ const CAT_LINE = photo('cat-line-pendant', 720, 1280, 'A line-drawn cat pendant,
 
 /**
  * The moodboard further down the home page: every photo, and every upright film,
- * films and photos taking turns. It opens on the snow village and ends on the cat
- * film, which starts on the same walking cat as the hero's wide film. The wide film
- * joins it on upright screens, where the hero shows the upright films instead.
+ * films and photos taking turns. It ends on the cat film, which starts on the same
+ * walking cat as the hero's wide film. The wide film joins it on upright screens, where
+ * the hero shows the upright films instead.
  */
 export const MOODBOARD: BrandMedia[] = [
-  SNOW_VILLAGE,
   CAT_PENDANT,
   PINK_SOLITAIRE,
   PACKAGING,

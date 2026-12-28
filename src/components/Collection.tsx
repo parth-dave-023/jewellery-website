@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, formatPrice, type Card, type SortKey } from '../data/products'
+import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, priceRangeLabel, styleLabel, type Card, type SortKey } from '../data/products'
 import { catalogState } from '../shopify'
 import { useStore } from '../store'
 import FilterRail from './FilterRail'
@@ -19,10 +19,10 @@ function ActiveChips() {
     ...f.shapes.map((v) => ({ label: v, onRemove: () => dispatch({ type: 'toggleFilter', kind: 'shapes' as const, value: v }) })),
     ...f.metals.map((v) => ({ label: v, onRemove: () => dispatch({ type: 'toggleFilter', kind: 'metals' as const, value: v }) })),
     ...f.carats.map((v) => ({ label: caratLabel(v), onRemove: () => dispatch({ type: 'toggleFilter', kind: 'carats' as const, value: v }) })),
-    ...f.styles.map((v) => ({ label: v, onRemove: () => dispatch({ type: 'toggleFilter', kind: 'styles' as const, value: v }) })),
+    ...f.styles.map((v) => ({ label: styleLabel(v), onRemove: () => dispatch({ type: 'toggleFilter', kind: 'styles' as const, value: v }) })),
   ]
-  if (f.priceMax < PRICE_CAP) {
-    chips.push({ label: `Up to ${formatPrice(f.priceMax)}`, onRemove: () => dispatch({ type: 'setPrice', value: PRICE_CAP }) })
+  if (f.priceMin > 0 || f.priceMax < PRICE_CAP) {
+    chips.push({ label: priceRangeLabel(f.priceMin, f.priceMax), onRemove: () => dispatch({ type: 'setPrice', value: PRICE_CAP }) })
   }
 
   return (

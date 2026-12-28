@@ -31,7 +31,7 @@ export default function ShapeStrip() {
           return (
             <button key={shape} className="shape-card" onClick={() => shopWithFilters({ shapes: [shape] })}>
               <span className="shape-card-gem">
-                <DiamondIcon shape={shape} size={56} />
+                <DiamondIcon shape={shape} size={84} />
               </span>
               <span className="shape-card-name">{shape}</span>
               <span className="shape-card-count">{count} {count === 1 ? 'piece' : 'pieces'}</span>

@@ -3,10 +3,14 @@ import { asset } from '../shopifyAssets'
 
 /**
  * A picture of a loose white diamond in each cut, seen from above. All twelve
- * come from one image (public/img/cuts.webp, a 4 × 3 grid of 128px squares in
+ * come from one image (public/img/cuts.webp, a 4 × 3 grid of 208px squares in
  * the order below), so the shop loads a single small file for every shape
- * picker. The pictures are computer renders of each cut's real facet layout,
- * lit like a studio photo; they are not photos of the shop's own stones.
+ * picker. The stones are on white; the styles blend that white away, so they sit
+ * on any light background (.diamond-icon in global.css).
+ *
+ * Ten of them are cut out of the picture of shapes the shop chose (28 Dec 2026), each
+ * lying or standing as it does there. That picture has no baguette: it is made from
+ * its emerald cut. The hexagon, which no piece on show has, is still the older render.
  */
 const ORDER: Shape[] = [
   'Round', 'Oval', 'Emerald', 'Princess',

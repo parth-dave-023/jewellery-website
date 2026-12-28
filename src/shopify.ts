@@ -50,6 +50,11 @@ export interface InjectedProduct {
   blurb?: string | null
   /** The design's name, on a piece that is also listed in other sizes or metals. */
   design?: string | null
+  /**
+   * Which gold the film shows when, for a film of the piece in one gold after another:
+   * "White Gold 20, Yellow Gold 20, Rose Gold 20" (seconds each). Blank: one film for all.
+   */
+  film?: string | null
 }
 
 /** One part of the catalogue: up to 100 pieces, and how many parts there are in all. */
@@ -102,7 +107,10 @@ export const shopInfo = {
 const TYPES: ProductType[] = ['Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Pendants']
 const SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
 const METALS: Metal[] = ['Yellow Gold', 'White Gold', 'Rose Gold', 'Platinum', 'Silver']
-const STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster', 'Drop']
+const STYLES: Style[] = [
+  'Tennis', 'Solitaire', 'Halo', 'Pave', 'Three-Stone', 'Eternity', 'Band', 'Stud', 'Hoop', 'Climber', 'Drop',
+  'Pendant', 'Station', 'Cross', 'Motif', 'Cluster', 'Bangle', 'Statement', 'Minimalist',
+]
 
 /** A spec value is used only if it is one the storefront knows; otherwise it is left blank. */
 const pick = <T extends string>(v: unknown, list: T[]): T | undefined =>
@@ -127,9 +135,12 @@ const pickVideo = (p: InjectedProduct): ProductVideo | undefined => {
   if (mp4.length) {
     // Adaptive stream first (Safari / mobile pick it up), then one right-sized
     // MP4 for everything else: 480p on phones, 720p on larger screens.
-    const want = typeof window !== 'undefined' && window.innerWidth < 700 ? 480 : 720
+    // A film that shows one gold after another is always the 720p MP4: a browser starts
+    // that from the middle at once, where the stream takes a second or more.
+    const parts = !!text(p.film)
+    const want = !parts && typeof window !== 'undefined' && window.innerWidth < 700 ? 480 : 720
     const best = [...mp4].sort((a, b) => Math.abs((a.height ?? 0) - want) - Math.abs((b.height ?? 0) - want))[0]
-    const hls = all.find((s) => s.format === 'm3u8')
+    const hls = parts ? undefined : all.find((s) => s.format === 'm3u8')
     return {
       poster: p.video?.poster || undefined,
       sources: [
@@ -141,9 +152,70 @@ const pickVideo = (p: InjectedProduct): ProductVideo | undefined => {
   return p.videoUrl ? { sources: [{ src: p.videoUrl, type: 'video/mp4' }] } : undefined
 }
 
+/* ---------------- One product in several golds ---------------- */
+
+const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+/** A photo's file name without its folder, extension or CDN settings. */
+export const fileName = (url: string): string => (url.split('?')[0].split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '')
+
+/**
+ * True when the product's one Shopify option is its metal (Metal: White Gold / Yellow
+ * Gold / Rose Gold). Such a piece becomes one app product per metal, each with its own
+ * photos, price and part of the film, and the metals are then offered as swatches
+ * (OptionPicker) like any design that comes in several metals.
+ */
+const comesInMetals = (p: InjectedProduct): boolean =>
+  /^(metal|gold)\b/i.test(p.optionName ?? '') && !!p.variants?.length && p.variants.every((v) => pick(v.title, METALS))
+
+/** The metal a photo shows, said in its file name ("…-yellow-gold-…"); none: it goes with every metal. */
+const metalInPhoto = (url: string): Metal | undefined => {
+  const name = fileName(url).toLowerCase()
+  return METALS.find((m) => name.includes(slug(m)))
+}
+
+/** The seconds of the film that show this metal, or null when the film doesn't show it. It starts a frame late, so
+ *  that the last picture of the metal before never flashes by. */
+const filmPart = (film: string, metal: Metal): [from: number, to: number] | null => {
+  let at = 0
+  for (const [, name, seconds] of film.matchAll(/([A-Za-z ]+?)\s+(\d+(?:\.\d+)?)/g)) {
+    const to = at + Number(seconds)
+    if (name.trim() === metal) return [at && at + 0.04, to]
+    at = to
+  }
+  return null
+}
+
+const inEachMetal = (whole: Product, p: InjectedProduct): Product[] =>
+  (p.variants ?? []).map((v, i): Product => {
+    const metal = v.title as Metal
+    const shown = whole.images.filter((u) => (metalInPhoto(u) ?? metal) === metal)
+    const images = shown.length ? shown : whole.images
+    const part = p.film ? filmPart(p.film, metal) : undefined
+    const price = Number(v.price) || 0
+    return {
+      ...whole,
+      // The first metal keeps the product's own name on the site; "~" never occurs in a Shopify handle.
+      id: i === 0 ? whole.id : `${whole.id}~${slug(metal)}`,
+      link: i === 0 ? whole.link : `${whole.link}?variant=${v.id}`,
+      metals: [metal],
+      twoTone: undefined,
+      price,
+      available: !!v.available && price > 0,
+      max: typeof v.max === 'number' ? v.max : undefined,
+      images,
+      // Shopify's still of the film is its very first frame, so it only suits the metal that comes first.
+      video: part === null || !whole.video ? undefined : { ...whole.video, part, poster: part?.[0] ? images[0] : whole.video.poster },
+      design: whole.design ?? whole.name,
+      variantId: v.id,
+      optionName: undefined,
+      variants: undefined,
+    }
+  })
+
 /** Map Shopify's catalogue (as injected by the theme) to the app's Product shape. */
 export function toProducts(raw: InjectedProduct[]): Product[] {
-  return raw.map((p): Product => {
+  return raw.flatMap((p): Product[] => {
     const variants: Variant[] = (p.variants ?? []).map((v) => ({
       id: v.id,
       label: v.title,
@@ -155,8 +227,11 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
     const priced = variants.filter((v) => v.price > 0).map((v) => v.price)
     const first = sellable[0] ?? variants[0]
     const multi = variants.length > 1
-    return {
-      id: p.handle || String(p.id),
+    const id = p.handle || String(p.id)
+    const whole: Product = {
+      id,
+      handle: id,
+      link: `/products/${id}`,
       name: p.title,
       type: pick(p.type, TYPES) ?? pick(p.productType, TYPES),
       shapes: pickAll(p.shape, SHAPES),
@@ -180,6 +255,7 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
       optionName: multi ? p.optionName || 'Option' : undefined,
       variants: multi ? variants : undefined,
     }
+    return comesInMetals(p) ? inEachMetal(whole, p) : [whole]
   })
 }
 

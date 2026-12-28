@@ -13,12 +13,21 @@ import {
   shapeLabel,
   sized,
   srcSetFor,
+  styleLabel,
+  type Product,
 } from '../data/products'
 import { fitFor } from '../data/fit'
+import { fileName } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
 import OptionPicker, { pickerShows } from './OptionPicker'
-import { reducedMotion } from './LoopVideo'
+import LoopVideo, { reducedMotion } from './LoopVideo'
+
+/** What the window shows of a piece: its photos, then its film ('video') if it has one. */
+const mediaOf = (p: Product): string[] => [...p.images, ...(p.video ? ['video'] : [])]
+
+/** Which view of its piece a photo shows: the end of its file name, after the piece's code ("…-mjr2605069-2", "…-mjr2605069-worn"). */
+const viewOf = (m: string): string | undefined => (m === 'video' ? m : fileName(m).match(/-mj[a-z]\d+-(\w+)$/)?.[1])
 
 /**
  * A piece's window. The rule for it: the choices (metal, carat weight, size or
@@ -35,18 +44,25 @@ export default function QuickView() {
   const { state, dispatch } = useStore()
   const product = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : null
 
-  // Media gallery: images followed by an optional video slide ('video').
-  const media: string[] = product ? [...product.images, ...(product.video ? ['video'] : [])] : []
+  const media = product ? mediaOf(product) : []
   const [active, setActive] = useState(0)
   const [variantId, setVariantId] = useState<number | null>(null)
   const [fitValue, setFitValue] = useState<string | null>(null)
   const track = useRef<HTMLDivElement>(null)
   const settle = useRef<number | undefined>(undefined)
+  const last = useRef<Product | null>(null)
 
   useEffect(() => {
-    setActive(0)
+    // Another metal or carat of the same design stays on the same view, so the two can be
+    // compared; a piece opened afresh starts on its first photo.
+    const before = last.current
+    const shown = before?.group && before.group === product?.group ? mediaOf(before) : []
+    const view = shown[active] && viewOf(shown[active])
+    last.current = product ?? null
+    const at = shown.length === media.length ? active : Math.max(0, media.findIndex((m) => !!view && viewOf(m) === view))
+    setActive(at)
     setVariantId(null)
-    if (track.current) track.current.scrollLeft = 0
+    if (track.current) track.current.scrollLeft = at * track.current.clientWidth
     // Switching to another metal or carat of the same design keeps the ring size or
     // length already chosen; a piece opened afresh starts with none chosen.
     const next = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : undefined
@@ -75,8 +91,9 @@ export default function QuickView() {
   const variant = product.variants?.find((v) => v.id === variantId)
   const needsChoice = !!product.variants && !variant
   const optionName = product.optionName ?? 'Option'
-  // The ring size or length it is made to: asked for once the piece can be bought.
-  const fit = priced ? fitFor(product) : undefined
+  // The ring size or length it is made to. Needed for the bag; while a piece has no price
+  // yet it is up to them, and goes along when they ask for the price.
+  const fit = fitFor(product)
   const needsFit = !!fit && !fitValue
 
   const options = optionsOf(product)
@@ -92,7 +109,7 @@ export default function QuickView() {
       ['Stone shape', product.stoneDetail ? undefined : shapeLabel(product)],
       ['Total carat weight', !shows.carat && product.carat !== undefined ? caratLabel(product.carat) : undefined],
       ['Metal weight', product.metalWeight !== undefined ? `${product.metalWeight.toFixed(2)} g` : undefined],
-      ['Style', product.style],
+      ['Style', product.style && styleLabel(product.style)],
       [optionName, !priced ? product.variants?.map((v) => v.label).join(' · ') : undefined],
     ] as [string, string | undefined][]
   ).filter((row): row is [string, string] => !!row[1])
@@ -142,10 +159,14 @@ export default function QuickView() {
                 {media.map((m, i) => {
                   const vid = m === 'video'
                   return (
-                    <div key={m + i} className="qv-slide" aria-hidden={i !== active}>
+                    // Kept by place, not by photo: the photo on show stays until the next metal's has loaded.
+                    <div key={i} className="qv-slide" aria-hidden={i !== active}>
                       {vid && product.video ? (
                         // The film is only loaded once its slide is the one on show.
-                        i === active ? (
+                        i === active && product.video.part ? (
+                          // One film for all metals: it plays this one's part, over and over.
+                          <LoopVideo key={product.id} product={product} />
+                        ) : i === active ? (
                           <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
                             {product.video.sources.map((s) => (
                               <source key={s.src} src={s.src} type={s.type} />
@@ -178,8 +199,8 @@ export default function QuickView() {
             )}
             {media.length > 1 && (
               <div className="qv-dots" aria-hidden>
-                {media.map((m, i) => (
-                  <span key={m + i} className={i === active ? 'on' : ''} />
+                {media.map((_, i) => (
+                  <span key={i} className={i === active ? 'on' : ''} />
                 ))}
               </div>
             )}
@@ -191,7 +212,7 @@ export default function QuickView() {
                 const thumb = vid ? poster : m
                 return (
                   <button
-                    key={m + i}
+                    key={i}
                     role="tab"
                     aria-selected={active === i}
                     className={`qv-thumb ${active === i ? 'on' : ''} ${vid ? 'is-video' : ''}`}
@@ -297,7 +318,10 @@ export default function QuickView() {
             ) : (
               // Not priced yet: asking for the price is the main step, saving it the second.
               <>
-                <button className="btn-ink grow" onClick={() => dispatch({ type: 'openContact', piece: product.id })}>
+                <button
+                  className="btn-ink grow"
+                  onClick={() => dispatch({ type: 'openContact', piece: product.id, fit: fitValue ?? undefined })}
+                >
                   Ask for the price
                 </button>
                 {heart}

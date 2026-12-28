@@ -9,6 +9,7 @@ import {
   STYLES,
   countFor,
   formatPrice,
+  styleLabel,
 } from '../data/products'
 import { useStore } from '../store'
 import DiamondIcon from './DiamondIcon'
@@ -30,7 +31,7 @@ export default function DiscoverPanel() {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'shapes', value: sh })}
                 aria-pressed={f.shapes.includes(sh)}
               >
-                <DiamondIcon shape={sh} size={38} />
+                <DiamondIcon shape={sh} size={62} />
                 <span>{sh}</span>
                 <span className="tile-count">{countFor(f, 'shapes', sh)}</span>
               </button>
@@ -87,7 +88,7 @@ export default function DiscoverPanel() {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'styles', value: st })}
                 aria-pressed={f.styles.includes(st)}
               >
-                {st}
+                {styleLabel(st)}
               </button>
             ))}
           </div>

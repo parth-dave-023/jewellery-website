@@ -1,4 +1,4 @@
-import { isShopify, loadCatalog, toProducts } from '../shopify'
+import { fileName, isShopify, loadCatalog, toProducts } from '../shopify'
 import { DISPLAY_ORDER, DUPLICATES, GROUPS, LEAD_PHOTO, type DesignGroup } from './curation'
 import { previewProducts } from './previewCatalog'
 
@@ -8,9 +8,10 @@ export type Shape =
   | 'Cushion' | 'Asscher' | 'Radiant' | 'Hexagon' | 'Baguette' | 'Heart'
 export type Metal = 'Yellow Gold' | 'White Gold' | 'Rose Gold' | 'Platinum' | 'Silver'
 export type Style =
-  | 'Tennis' | 'Statement' | 'Halo' | 'Pave' | 'Solitaire'
-  | 'Eternity' | 'Bangle' | 'Minimalist' | 'Three-Stone' | 'Cluster' | 'Drop'
-export type CaratBucket = 'under2' | '2to10' | '10to20' | '20plus'
+  | 'Tennis' | 'Solitaire' | 'Halo' | 'Pave' | 'Three-Stone' | 'Eternity' | 'Band'
+  | 'Stud' | 'Hoop' | 'Climber' | 'Drop' | 'Pendant' | 'Station' | 'Cross' | 'Motif'
+  | 'Cluster' | 'Bangle' | 'Statement' | 'Minimalist'
+export type CaratBucket = 'under1' | '1to2' | '2to5' | '5to10' | '10to20' | '20plus'
 
 /** One purchasable option of a piece (e.g. a hoop diameter or a metal). */
 export interface Variant {
@@ -26,10 +27,22 @@ export interface Variant {
 export interface ProductVideo {
   sources: { src: string; type: string }[]
   poster?: string
+  /** The seconds that show this piece's metal, when one film shows the metals one after another. */
+  part?: [from: number, to: number]
 }
 
+/**
+ * One piece in one metal. A Shopify product with a Metal option (White / Yellow / Rose
+ * Gold) gives one of these per metal, each with that metal's photos, price and film
+ * (see toProducts in shopify.ts); together they make one card.
+ */
 export interface Product {
+  /** The Shopify handle; for a second or third metal the handle plus "~yellow-gold". */
   id: string
+  /** The Shopify product it comes from. */
+  handle: string
+  /** Its address on the site, which opens it in this metal. */
+  link: string
   name: string
   /* Facts about the piece. Each one is optional: whatever isn't filled in on
      the Shopify product is left off the page rather than guessed. */
@@ -77,9 +90,6 @@ const ALL_TYPES: ProductType[] = ['Bracelets', 'Necklaces', 'Earrings', 'Rings',
 const ALL_SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
 const ALL_METALS: Metal[] = ['White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum', 'Silver']
 
-/** A photo's file name without its folder, extension or CDN settings. */
-const fileName = (url: string): string => (url.split('?')[0].split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '')
-
 /** The piece with its lead photo (curation.ts) moved to the front, when it has one. */
 const withLeadPhoto = (p: Product): Product => {
   const lead = LEAD_PHOTO[p.id]
@@ -92,7 +102,7 @@ const withLeadPhoto = (p: Product): Product => {
  * the groups listed in curation.ts, plus every piece that names its design in Shopify
  * (spec.design), so a new size or metal needs no change here. A design is offered by
  * metal and carat weight, so a piece with the same two as another one of its design
- * keeps a card of its own: the choices couldn't tell them apart.
+ * keeps a card of its own (with its own metals): the choices couldn't tell them apart.
  */
 const designsIn = (list: Product[]): Map<string, string> => {
   const byId = new Map(list.map((p) => [p.id, p]))
@@ -102,42 +112,68 @@ const designsIn = (list: Product[]): Map<string, string> => {
     if (!p.design || listed.has(p)) continue
     const name = p.design.toLowerCase()
     const id = GROUPS.find((g) => g.name.toLowerCase() === name)?.id ?? `${p.type} ${name}`
-    const others = designs.get(id) ?? []
-    const taken = others.some((o) => o.metals.join() === p.metals.join() && o.carat === p.carat)
-    if (!taken) designs.set(id, [...others, p])
+    const taken = designs.get(id)?.some((o) => o.metals.join() === p.metals.join() && o.carat === p.carat)
+    const own = taken ? `${id} ${p.handle}` : id
+    designs.set(own, [...(designs.get(own) ?? []), p])
   }
   return new Map([...designs].flatMap(([id, pieces]) => (pieces.length > 1 ? pieces.map((p) => [p.id, id] as const) : [])))
 }
 
 /**
- * The shop's arrangement of the catalogue (curation.ts): by category, then in the
- * curated order; each piece leads with its matching photo; duplicate listings are
- * left out; and pieces that are one design in several sizes or metals are marked
- * as such.
+ * Mixes a list so that alike things end up as far apart as they can be: each kind is
+ * spread evenly over the whole of it (a kind with four in it takes a place in each quarter).
+ */
+const spread = <T>(list: T[], kind: (x: T) => string): T[] => {
+  const kinds = new Map<string, T[]>()
+  for (const x of list) kinds.set(kind(x), [...(kinds.get(kind(x)) ?? []), x])
+  return [...kinds.values()]
+    .flatMap((xs) => xs.map((x, i) => ({ x, at: (i + 0.5) / xs.length })))
+    .sort((a, b) => a.at - b.at)
+    .map(({ x }) => x)
+}
+
+/**
+ * The shop's arrangement of the catalogue: by category; in each one the designs listed in
+ * curation.ts, in that order, and after them all the others, mixed by style and stone shape
+ * so that no two look-alikes sit side by side. The sizes and metals of one design stay
+ * together, the one to show first in front. Each piece leads with its matching photo, and
+ * duplicate listings are left out.
  */
 const arrange = (list: Product[]): Product[] => {
   const present = new Set(list.map((p) => p.id))
   const kept = list.filter((p) => !(DUPLICATES[p.id] && present.has(DUPLICATES[p.id])))
   const groupOf = designsIn(kept)
+
   const rank = new Map<string, number>()
   for (const entry of DISPLAY_ORDER) {
     const g = GROUPS.find((x) => x.id === entry)
     for (const h of g ? g.members : [entry]) if (!rank.has(h)) rank.set(h, rank.size)
   }
-  const typeRank = (p: Product) => (p.type ? ALL_TYPES.indexOf(p.type) : ALL_TYPES.length)
-  return kept
-    .map((p, n) => ({ p, n }))
-    .sort(
-      (a, b) =>
-        typeRank(a.p) - typeRank(b.p) ||
-        (rank.get(a.p.id) ?? Infinity) - (rank.get(b.p.id) ?? Infinity) ||
-        a.n - b.n,
-    )
-    .map(({ p }) => {
+  // The new collection is listed by its code, which its handles end with ("…-mjr2605048").
+  const rankOf = (p: Product) => rank.get(p.handle) ?? rank.get(p.handle.split('-').pop()!.toUpperCase()) ?? Infinity
+  const byRank = (a: Product, b: Product) => (rankOf(a) === rankOf(b) ? 0 : rankOf(a) - rankOf(b))
+  const metalRank = (p: Product) => (p.metals.length ? ALL_METALS.indexOf(p.metals[0]) : ALL_METALS.length)
+
+  const designs = new Map<string, Product[]>()
+  for (const p of kept) {
+    const key = groupOf.get(p.id) ?? p.id
+    designs.set(key, [...(designs.get(key) ?? []), p])
+  }
+  // Shown first: the option listed first, else the heaviest one (its stones show best), in white gold.
+  for (const options of designs.values())
+    options.sort((a, b) => byRank(a, b) || (b.carat ?? 0) - (a.carat ?? 0) || metalRank(a) - metalRank(b))
+
+  return [...ALL_TYPES, undefined].flatMap((type) => {
+    const all = [...designs.values()].filter(([p]) => p.type === type)
+    const listed = all.filter(([p]) => rankOf(p) < Infinity).sort(([a], [b]) => byRank(a, b))
+    const others = all.filter(([p]) => rankOf(p) === Infinity)
+    const mixed = spread(spread(others, ([p]) => String(p.shapes[0])), ([p]) => String(p.style))
+    return [...listed, ...mixed].flat().map((p) => {
       const group = groupOf.get(p.id)
       const shown = withLeadPhoto(p)
       return group ? { ...shown, group } : shown
     })
+  })
 }
 
 /**
@@ -163,9 +199,12 @@ const optionOrder = (a: Product, b: Product): number => {
   return metal(a) - metal(b) || (a.carat ?? 0) - (b.carat ?? 0)
 }
 
+const BY_GROUP = new Map<string, Product[]>()
+for (const p of PRODUCTS) if (p.group) BY_GROUP.set(p.group, [...(BY_GROUP.get(p.group) ?? []), p])
+for (const options of BY_GROUP.values()) options.sort(optionOrder)
+
 /** Every size and metal a design comes in, in option order (just the piece itself when it has none). */
-export const optionsOf = (p: Product): Product[] =>
-  p.group ? PRODUCTS.filter((x) => x.group === p.group).sort(optionOrder) : [p]
+export const optionsOf = (p: Product): Product[] => (p.group && BY_GROUP.get(p.group)) || [p]
 
 /** The design's name for grouped pieces (e.g. "Tennis Necklace"), else the piece's own. */
 export const displayName = (p: Product): string => (p.group && (GROUP_BY_ID.get(p.group)?.name ?? p.design)) || p.name
@@ -210,17 +249,27 @@ export const toCards = (list: Product[], keepListOrder = false): Card[] => {
 
 /** How many cards a list of pieces makes (a design in several sizes counts once). */
 export const countCards = (list: Product[]): number => new Set(list.map((p) => p.group ?? p.id)).size
-const ALL_STYLES: Style[] = ['Tennis', 'Statement', 'Halo', 'Pave', 'Solitaire', 'Eternity', 'Bangle', 'Minimalist', 'Three-Stone', 'Cluster', 'Drop']
+/** Rings by setting first, then earrings, necklaces and the rest, so the list reads in families. */
+const ALL_STYLES: Style[] = [
+  'Tennis', 'Solitaire', 'Halo', 'Pave', 'Three-Stone', 'Eternity', 'Band', 'Stud', 'Hoop', 'Climber', 'Drop',
+  'Pendant', 'Station', 'Cross', 'Motif', 'Cluster', 'Bangle', 'Statement', 'Minimalist',
+]
+/** The style as written on the page (Shopify keeps "Pave" without its accent). */
+export const styleLabel = (s: Style): string => (s === 'Pave' ? 'Pavé' : s)
 const ALL_CARAT_BUCKETS: { value: CaratBucket; label: string }[] = [
-  { value: 'under2', label: 'Under 2 ct' },
-  { value: '2to10', label: '2 – 10 ct' },
+  { value: 'under1', label: 'Under 1 ct' },
+  { value: '1to2', label: '1 – 2 ct' },
+  { value: '2to5', label: '2 – 5 ct' },
+  { value: '5to10', label: '5 – 10 ct' },
   { value: '10to20', label: '10 – 20 ct' },
   { value: '20plus', label: '20 ct +' },
 ]
 
 export const caratBucket = (c: number): CaratBucket => {
-  if (c < 2) return 'under2'
-  if (c < 10) return '2to10'
+  if (c < 1) return 'under1'
+  if (c < 2) return '1to2'
+  if (c < 5) return '2to5'
+  if (c < 10) return '5to10'
   if (c < 20) return '10to20'
   return '20plus'
 }
@@ -254,6 +303,16 @@ export const TAX_RATE = 0.03
 export const formatPrice = (n: number) =>
   '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
 
+/** A price range as the chips and the menu write it: "Up to $1,000", "$1,000 – $2,500", "$10,000 and up". */
+export const priceRangeLabel = (min: number, max: number): string =>
+  min <= 0 ? `Up to ${formatPrice(max)}` : max >= PRICE_CAP ? `${formatPrice(min)} and up` : `${formatPrice(min)} – ${formatPrice(max)}`
+
+/** "Shop by price" in the menu: the ranges that hold at least one piece. Empty until pieces have prices. */
+export const PRICE_BANDS: { min: number; max: number; label: string }[] = [0, 500, 1000, 2500, 5000, 10000]
+  .map((min, i, steps) => ({ min, max: Math.min(steps[i + 1] ?? Infinity, PRICE_CAP) }))
+  .filter(({ min, max }) => PRICES.some((n) => n >= min && n <= max && n > 0))
+  .map((b) => ({ ...b, label: priceRangeLabel(b.min, b.max) }))
+
 /** What to show where a price goes: the price, "From …" across options, or a note when unpriced. */
 export const priceLabel = (p: Product): string => {
   if (p.price <= 0) return 'Price on request'
@@ -278,11 +337,12 @@ export const metalLabel = (p: Product): string | undefined => {
   if (!p.metals.length) return undefined
   if (p.metals.length === 1 && p.metals[0] === 'Silver') return 'Sterling Silver'
   const golds = p.metals.filter((m) => m.endsWith('Gold'))
-  const joiner = p.twoTone ? ' & ' : ' or '
+  const list = (names: string[]) =>
+    p.twoTone ? names.join(' & ') : names.join(', ').replace(/, ([^,]+)$/, ' or $1')
   const named =
     golds.length === p.metals.length && golds.length > 1
-      ? `${golds.map((m) => m.replace(' Gold', '')).join(joiner)} Gold`
-      : p.metals.join(joiner)
+      ? `${list(golds.map((m) => m.replace(' Gold', '')))} Gold`
+      : list(p.metals)
   return p.purity ? `${p.purity} ${named}` : named
 }
 
@@ -291,6 +351,20 @@ export const shapeLabel = (p: Product): string | undefined => (p.shapes.length ?
 
 /** Carat weight as jewellers write it: two decimals, no trailing noise. */
 export const caratLabel = (c: number): string => `${c.toFixed(2)} ct`
+
+/**
+ * The piece in words, with the choices made for it: "Round Tennis Bracelet in white gold,
+ * 26.00 ct, 7 in (17.8 cm)". For messages to the shop.
+ */
+export const described = (p: Product, fit?: string): string => {
+  const metal = metalLabel(p)?.replace(/[A-Z][a-z]+/g, (w) => w.toLowerCase())
+  const carats = new Set(optionsOf(p).map((o) => o.carat)).size
+  return [
+    displayName(p) + (metal ? ` in ${metal}` : ''),
+    carats > 1 && p.carat !== undefined ? caratLabel(p.carat) : undefined,
+    fit,
+  ].filter(Boolean).join(', ')
+}
 
 /** One-line summary under a piece's name, built only from the facts we have. */
 export const specLine = (p: Product): string => {
@@ -307,8 +381,8 @@ export const METAL_DOTS: Record<Metal, string> = {
   Silver: '#BEC3C6',
 }
 
-/** Backdrop behind a piece's photo while it loads: sand (--photo in global.css). */
-export const mediaBackground = (_p?: Product): string => '#e8dac1'
+/** Backdrop behind a piece's photo while it loads: white, like the photos (--photo in global.css). */
+export const mediaBackground = (_p?: Product): string => '#ffffff'
 
 /** Ask Shopify's image CDN for a copy no wider than needed. Other URLs pass through untouched. */
 export const sized = (url: string, width: number): string => {
@@ -348,11 +422,15 @@ export const lightMode: boolean = (() => {
 /** Primary card image, if the piece has photography. */
 export const cardImageFor = (p: Product): string | undefined => p.images[0]
 
-/** Second angle shown on card hover, if there is one. */
-export const hoverImageFor = (p: Product): string | undefined => p.images[1]
+/** The photo of the piece worn by a model, if it has one: its file name ends in "-worn". */
+export const wornPhoto = (p: Product): string | undefined => p.images.find((u) => /-worn(_|$)/.test(fileName(u)))
 
-/** Find a piece by its Shopify handle. */
-export const byHandle = (handle: string): Product | undefined => PRODUCTS.find((p) => p.id === handle)
+/** The photo shown on card hover: the piece worn, or else a second angle, if there is one. */
+export const hoverImageFor = (p: Product): string | undefined => wornPhoto(p) ?? p.images[1]
+
+/** Find a piece by its Shopify handle, or by the code its handle ends with ("MJR2605048"). */
+export const byHandle = (handle: string): Product | undefined =>
+  PRODUCTS.find((p) => p.id === handle || p.id.endsWith(`-${handle.toLowerCase()}`))
 
 /* ---------------- Search ---------------- */
 
@@ -370,7 +448,8 @@ const SEARCH_WORDS = new Map<string, string[]>()
 const searchWords = (p: Product): string[] => {
   let found = SEARCH_WORDS.get(p.id)
   if (!found) {
-    const facts = [p.name, displayName(p), p.type, p.type && SINGULAR[p.type], p.style, p.stone, p.stoneDetail, metalLabel(p), ...p.metals, ...p.shapes]
+    // The handle too: it ends with the piece's code, so the shop can look a piece up by it.
+    const facts = [p.name, displayName(p), p.type, p.type && SINGULAR[p.type], p.style, p.stone, p.stoneDetail, metalLabel(p), ...p.metals, ...p.shapes, p.handle]
     if (p.carat !== undefined) facts.push(caratLabel(p.carat), 'carat')
     found = wordsIn(facts.filter(Boolean).join(' '))
     SEARCH_WORDS.set(p.id, found)
@@ -413,6 +492,7 @@ export interface Filters {
   metals: Metal[]
   carats: CaratBucket[]
   styles: Style[]
+  priceMin: number
   priceMax: number
 }
 
@@ -423,7 +503,47 @@ export const EMPTY_FILTERS: Filters = {
   metals: [],
   carats: [],
   styles: [],
+  priceMin: 0,
   priceMax: PRICE_CAP,
+}
+
+/* ---------------- Links to a filtered collection ---------------- */
+
+/**
+ * The filters as part of a page address: /collections/all?shape=Oval&metal=Rose+Gold. It
+ * gives the menu's choices real links, which work from every page of the site, in a new
+ * tab, and when shared. (Shopify ignores these; filtersFromLink reads them.)
+ */
+export const shopLink = (f: Partial<Filters>): string => {
+  const q = new URLSearchParams()
+  const add = (name: string, values: (string | number)[] = []) => values.forEach((v) => q.append(name, String(v)))
+  add('shape', f.shapes)
+  add('metal', f.metals)
+  add('carat', f.carats)
+  add('style', f.styles)
+  if (f.priceMin) add('from', [f.priceMin])
+  if (f.priceMax !== undefined && f.priceMax < PRICE_CAP) add('to', [f.priceMax])
+  const [type, ...others] = f.types ?? []
+  if (others.length) add('type', f.types)
+  const page = type && !others.length ? type.toLowerCase() : 'all'
+  return `/collections/${page}${String(q) ? `?${q}` : ''}`
+}
+
+/** The filters an address asks for (see shopLink), keeping only the ones the catalogue has. */
+export const filtersFromLink = (path: string, search: string): Partial<Filters> => {
+  const q = new URLSearchParams(search)
+  const pick = <T extends string>(name: string, known: T[]): T[] => known.filter((v) => q.getAll(name).includes(v))
+  const page = path.match(/\/collections\/([^/?#]+)/)?.[1]?.toLowerCase()
+  const amount = (name: string): number => Math.max(0, Number(q.get(name)) || 0)
+  return {
+    types: [...new Set([...TYPES.filter((t) => t.toLowerCase() === page), ...pick('type', TYPES)])],
+    shapes: pick('shape', SHAPES),
+    metals: pick('metal', METALS),
+    carats: pick('carat', CARAT_BUCKETS.map((b) => b.value)),
+    styles: pick('style', STYLES),
+    priceMin: HAS_PRICES ? amount('from') : 0,
+    priceMax: HAS_PRICES && amount('to') ? Math.min(amount('to'), PRICE_CAP) : PRICE_CAP,
+  }
 }
 
 export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'carat-desc'
@@ -438,7 +558,8 @@ export const passes = (p: Product, f: Filters): boolean => {
   if (f.metals.length && !any(f.metals, p.metals)) return false
   if (f.styles.length && !has(f.styles, p.style)) return false
   if (f.carats.length && !(p.carat !== undefined && f.carats.includes(caratBucket(p.carat)))) return false
-  // A price ceiling only applies once the slider is moved, and then only priced pieces qualify.
+  // A price limit only applies once one is chosen, and then only priced pieces qualify.
+  if (f.priceMin > 0 && p.price < f.priceMin) return false
   if (f.priceMax < PRICE_CAP && !(p.price > 0 && p.price <= f.priceMax)) return false
   return true
 }

@@ -198,8 +198,9 @@ export default function Hero() {
     return () => document.removeEventListener('visibilitychange', onChange)
   }, [])
 
-  // Nothing plays behind a piece's window, the bag or the search panel.
-  const covered = state.quickViewId !== null || state.contact !== null || state.drawerOpen || state.wishlistOpen || state.searchOpen
+  // Nothing plays behind the menu, a piece's window, the bag or the search panel.
+  const covered =
+    state.menuOpen || state.quickViewId !== null || state.contact !== null || state.drawerOpen || state.wishlistOpen || state.searchOpen
   const run = hasFilms && pageReady && inView && tabShown && !covered && !userPaused
   // Nothing is even downloaded until the hero is first seen: a visitor who arrives on
   // a piece's link, or further down the page, doesn't fetch films they can't see.
@@ -230,8 +231,8 @@ export default function Hero() {
         <div className="hero-photo-scrim" aria-hidden />
         <div className="container hero-photo-inner">
           <div className="hero-photo-copy rise">
-            <span className="eyebrow">TENNIS LINES · FANCY CUTS · COLOURED STONES</span>
-            <p className="hero-photo-lede">Open any piece to see it from three angles — most of them on film too.</p>
+            <span className="eyebrow">WHITE GOLD · YELLOW GOLD · ROSE GOLD</span>
+            <p className="hero-photo-lede">Open any piece to see it from every side, worn, and in all three golds.</p>
             <div className="hero-ctas">
               <button className="btn-ink" onClick={scrollToShop}>
                 Buy now

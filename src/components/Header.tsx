@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { NEW_ARRIVALS, PRODUCTS, TYPES, displayName, matchesSearch, priceLabel, specLine, toCards, type ProductType } from '../data/products'
+import { NEW_ARRIVALS, PRODUCTS, displayName, matchesSearch, priceLabel, specLine, toCards } from '../data/products'
 import { isShopify } from '../shopify'
 import { asset } from '../shopifyAssets'
 import { nativeHtml } from '../native'
 import { useContactLink } from './ContactForm'
-import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon } from './Icons'
+import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon, MenuIcon } from './Icons'
+import Menu from './Menu'
 
 /** Pieces listed under the search box; "See all" opens the rest in the collection. */
 const SEARCH_HITS = 7
@@ -62,7 +63,7 @@ function SearchOverlay() {
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search bracelets, emerald, 14K yellow gold…"
+            placeholder="Search halo ring, oval, yellow gold…"
             aria-label="Search products"
             enterKeyHint="search"
           />
@@ -94,40 +95,18 @@ function SearchOverlay() {
   )
 }
 
-/** Category links: real URLs (so they work from any page), handled in-app on the shop page. */
-function NavLinks() {
-  const { shopWithFilters } = useStore()
-  const go = (e: React.MouseEvent, filters: { types?: ProductType[] }, anchor?: string) => {
-    if (nativeHtml) return // on a Shopify content page: follow the real link
-    e.preventDefault()
-    if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    else shopWithFilters(filters)
-  }
-  return (
-    <>
-      {TYPES.map((t) => (
-        <a key={t} href={`/collections/${t.toLowerCase()}`} onClick={(e) => go(e, { types: [t] })}>
-          {t}
-        </a>
-      ))}
-      {NEW_ARRIVALS.length > 0 && (
-        <a href="/#new" onClick={(e) => go(e, {}, 'new')}>
-          New
-        </a>
-      )}
-    </>
-  )
-}
-
 /**
  * On Shopify the theme writes this banner and header into the page as plain HTML
  * (snippets/mj-shell.liquid on the `shopify` branch) so they show before the app has
  * loaded; the app then takes those elements over. Change the markup here and there
  * together: same elements, classes, text and image addresses (the cat mark is the
- * theme's mj-cat.png).
+ * theme's mj-cat.png). The menu behind the "Menu" button is the app's alone (Menu.tsx).
+ *
+ * Phones have room for the menu, search and the bag beside the logo; there the account
+ * and the saved pieces are in the menu.
  */
 export default function Header() {
-  const { state, dispatch, cartCount } = useStore()
+  const { state, dispatch, cartCount, goToSection } = useStore()
   const contactLink = useContactLink()
   const home = () => {
     if (nativeHtml) window.location.href = '/'
@@ -145,8 +124,7 @@ export default function Header() {
             onClick={(e) => {
               if (nativeHtml) return
               e.preventDefault()
-              if (state.view !== 'shop') dispatch({ type: 'go', view: 'shop' })
-              setTimeout(() => document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+              goToSection('new')
             }}
           >
             New pieces this season <span aria-hidden>→</span>
@@ -159,9 +137,16 @@ export default function Header() {
       </div>
       <header className="header">
         <div className="header-inner">
-          <nav className="header-nav" aria-label="Shop">
-            <NavLinks />
-          </nav>
+          <button
+            className="menu-btn"
+            aria-label="Menu"
+            aria-haspopup="dialog"
+            aria-expanded={state.menuOpen}
+            onClick={() => dispatch({ type: 'setMenu', open: true })}
+          >
+            <MenuIcon />
+            <span aria-hidden>Menu</span>
+          </button>
           <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery by Dave’s — home">
             <img className="wm-cat" src={asset('/img/cat.png')} alt="" width={90} height={112} />
             <span className="wm-main">MINIMALIST</span>
@@ -173,12 +158,12 @@ export default function Header() {
               <SearchIcon />
             </button>
             {isShopify && (
-              <a className="icon-btn" aria-label="Your account" href="/account">
+              <a className="icon-btn wide-only" aria-label="Your account" href="/account">
                 <AccountIcon />
               </a>
             )}
             <button
-              className="icon-btn"
+              className="icon-btn wide-only"
               aria-label={`Wishlist, ${state.wishlist.length} saved`}
               onClick={() => dispatch({ type: 'setWishlistPanel', open: !state.wishlistOpen })}
             >
@@ -195,10 +180,8 @@ export default function Header() {
             </button>
           </div>
         </div>
-        <nav className="header-nav-mobile" aria-label="Shop">
-          <NavLinks />
-        </nav>
       </header>
+      <Menu />
       <SearchOverlay />
     </>
   )

@@ -13,6 +13,12 @@ const base = (size: number) => ({
   strokeLinejoin: 'round' as const,
 })
 
+export const MenuIcon = ({ size = 19, strokeWidth = 1.4 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth}>
+    <path d="M3 7h18M3 12h18M3 17h18" />
+  </svg>
+)
+
 export const SearchIcon = ({ size = 19, strokeWidth = 1.4 }: IconProps) => (
   <svg {...base(size)} strokeWidth={strokeWidth}>
     <circle cx="11" cy="11" r="7" />

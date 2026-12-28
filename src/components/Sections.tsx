@@ -16,11 +16,13 @@ import {
   caratLabel,
   displayName,
   metalLabel,
+  optionsOf,
   shapeLabel,
   sized,
   specLine,
   srcSetFor,
   toCards,
+  wornPhoto,
 } from '../data/products'
 import { contactPageText } from '../native'
 import { isShopify } from '../shopify'
@@ -135,7 +137,7 @@ export function NewArrivals() {
             <span className="eyebrow">JUST IN</span>
             <h2 id="newin-title">New this season</h2>
             <p className="newin-sub">
-              {NEW_ARRIVALS.length} new pieces, each photographed from three sides — most of them on film too.
+              {tabs.reduce((n, t) => n + t.cards.length, 0)} of our newest pieces. Pick one to see every side.
             </p>
           </div>
           {tabs.length > 1 && (
@@ -238,7 +240,7 @@ export function InMotion() {
             <span className="eyebrow">IN MOTION</span>
             <h2 id="films-title">See it move</h2>
           </div>
-          <p className="sec-sub">A still can’t show how a stone throws light. Every film is the real piece, uncut.</p>
+          <p className="sec-sub">A still can’t show how a stone throws light. Most pieces have a film like these.</p>
         </div>
       </div>
       <div className="films-row">
@@ -264,9 +266,10 @@ export function InMotion() {
 export function HowWeList() {
   const { dispatch } = useStore()
   const p = SPEC_EXAMPLE
+  const golds = p ? [...new Set(optionsOf(p).flatMap((o) => o.metals))] : []
   const rows: [string, string | undefined][] = p
     ? [
-        ['Metal', metalLabel(p)],
+        ['Metal', metalLabel({ ...p, metals: golds })],
         ['Stones', p.stoneDetail ?? shapeLabel(p)],
         ['Total carat weight', p.carat !== undefined ? caratLabel(p.carat) : undefined],
         ['Metal weight', p.metalWeight !== undefined ? `${p.metalWeight.toFixed(2)} g` : undefined],
@@ -307,9 +310,9 @@ export function HowWeList() {
           <span className="eyebrow">HOW WE LIST A PIECE</span>
           <h2 id="listing-title">The numbers, written down</h2>
           <p>
-            A listing should tell you what a jeweller would across the counter: the metal and how pure it is, how many
-            stones there are and how they are cut, the total carat weight and the weight of the metal itself. Lab-grown
-            diamonds are named as lab-grown, along with how they were grown.
+            A listing should tell you what a jeweller would across the counter: the golds a piece comes in, how many
+            stones it has, how each one is cut and how big it is, and what they weigh together. Some of our names use
+            words from the workshop, so here is what they mean.
           </p>
           <dl className="glossary">
             {GLOSSARY.map((g) => (
@@ -354,7 +357,7 @@ export function Faq() {
 export function AskUs({ page = false }: { page?: boolean }) {
   const { dispatch } = useStore()
   const feature = ASK_PIECE
-  const photo = feature?.images[0]
+  const photo = feature && (wornPhoto(feature) ?? feature.images[0])
   const Title = page ? 'h1' : 'h2'
   return (
     <section id="contact" className={`askus container ${page ? 'page' : ''}`} aria-labelledby="askus-title">
@@ -363,7 +366,7 @@ export function AskUs({ page = false }: { page?: boolean }) {
           <span className="eyebrow">ASK US</span>
           <Title id="askus-title">Have a piece in mind?</Title>
           <p>
-            A price, a length, a different metal, or something made to your own design — write to us and we will reply
+            A price, a size, a different stone, or something made to your own design — write to us and we will reply
             with the details.
           </p>
           {page && contactPageText && <div className="askus-text" dangerouslySetInnerHTML={{ __html: contactPageText }} />}

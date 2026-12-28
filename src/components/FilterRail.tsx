@@ -11,6 +11,7 @@ import {
   TYPES,
   countFor,
   formatPrice,
+  styleLabel,
 } from '../data/products'
 import { useStore } from '../store'
 import DiamondIcon from './DiamondIcon'
@@ -73,7 +74,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'shapes', value: sh })}
                 aria-pressed={f.shapes.includes(sh)}
               >
-                <DiamondIcon shape={sh} size={30} />
+                <DiamondIcon shape={sh} size={50} />
                 <span>{sh}</span>
               </button>
             ))}
@@ -141,7 +142,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
                 onClick={() => dispatch({ type: 'toggleFilter', kind: 'styles', value: st })}
                 aria-pressed={f.styles.includes(st)}
               >
-                {st}
+                {styleLabel(st)}
               </button>
             ))}
           </div>

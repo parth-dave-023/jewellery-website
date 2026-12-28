@@ -1,9 +1,17 @@
 /* How the catalogue is arranged on the page, so every row looks deliberate. Shopify
    holds the pieces themselves; this file only decides their order, which photo each
    one leads with, and which pieces are really one design in several sizes or metals.
-   Every entry is a Shopify product handle. A handle that is missing from the store
-   is simply skipped, and a new piece that isn't listed here goes to the end of its
-   category, so nothing ever disappears because of this file. */
+   Every entry is a Shopify product handle, or the code a new piece's handle ends with
+   (MJR2605048). An entry that is missing from the store is simply skipped, and a piece
+   that isn't listed here comes after the listed ones of its category, so nothing ever
+   disappears because of this file.
+
+   Two collections share it. The new one (28 Dec 2026) is on the site: photos on white, a
+   code per piece, one Shopify product per design with a Metal option. It needs only the
+   first entries of DISPLAY_ORDER; the rest looks after itself (see arrange in
+   products.ts). The first collection (61 pieces, photos on blue) is off the site, kept in
+   Shopify as drafts: LEAD_PHOTO, GROUPS, DUPLICATES and its part of DISPLAY_ORDER are its
+   rules, and they apply again by themselves the moment those pieces are published. */
 
 /**
  * The photo a piece leads with, where Shopify's first photo is a different kind of
@@ -112,11 +120,69 @@ export const DUPLICATES: Record<string, string> = {
 
 /**
  * Order within each category (categories themselves go Bracelets, Necklaces,
- * Earrings, Rings). Neighbours are matched by the tone of their photos — the darker
- * studio shots together, then the lighter ones — and, where tones are alike, by
- * metal, stone shape or stone colour. A group's name stands for all its options.
+ * Earrings, Rings). The new collection first: the dozen each category opens with, picked
+ * so that no two are alike in cut and setting. (A design in several carat weights shows
+ * the one listed here first.) Then the first collection, where neighbours are matched by
+ * the tone of their photos — the darker studio shots together, then the lighter ones —
+ * and, where tones are alike, by metal, stone shape or stone colour. A group's name
+ * stands for all its options.
  */
 export const DISPLAY_ORDER: string[] = [
+  /* ---- The new collection ---- */
+  // Bracelets
+  'MJB2605124', // oval tennis
+  'MJB2605175', // marquise leaves
+  'MJB2606031', // open cuff
+  'MJB2605126', // emerald-cut tennis
+  'MJB2605127', // heart tennis
+  'MJB2605130', // round tennis with a centre stone
+  'MJB2605185', // mixed cuts
+  'MJB2605081', // oval bangle
+  'MJB2605122', // round tennis
+  'MJB2605137', // alternating pears
+  'MJB2605176', // ovals and emerald cuts
+  'MJB2605139', // channel-set baguettes
+  // Necklaces
+  'MJN2605195', // emerald-cut halos on a tennis line
+  'MJN2605131', // bezel-set emerald cut
+  'MJN2605063', // circle of ovals and emerald cuts
+  'MJN2605198', // oval lariat
+  'MJN2605014', // pear and oval, toi et moi
+  'MJN2605184', // heart tennis
+  'MJN2605038', // bold cross
+  'MJN2605140', // compass-set cushion
+  'MJN2605021', // flower stations
+  'MJN2605183', // mixed cuts on a chain
+  'MJN2606002', // puppy
+  'MJN2605134', // bezel-set marquise
+  // Earrings
+  'MJE2606025', // emerald cuts under marquise crowns
+  'MJE2605103', // pear halo drops
+  'MJE2605116', // wide baguette hoops
+  'MJE2605193', // heart studs
+  'MJE2607012', // wing climbers
+  'MJE2605014', // baguette bursts
+  'MJE2605199', // oval halos
+  'MJE2605120', // pear hoops
+  'MJE2606016', // paw prints
+  'MJE2605154', // double round drops
+  'MJE2607036', // Asscher studs
+  'MJE2605039', // star flowers
+  // Rings
+  'MJR2607051', // oval with pear shoulders
+  'MJR2605394', // pear and marquise, toi et moi
+  'MJR2607047', // emerald cut on a baguette band
+  'MJR2605261', // oval eternity band
+  'MJR2605019', // flower halo
+  'MJR2607043', // marquise with cluster shoulders
+  'MJR2605368', // graduated emerald-cut band
+  'MJR2605143', // pear on a double band
+  'MJR2605388', // three princess cuts
+  'MJR2607044', // radiant on an emerald-cut band
+  'MJR2605259', // heart eternity band
+  'MJR2605007', // round between two pears
+
+  /* ---- The first collection ---- */
   // Bracelets: the darker shots (white gold, then yellow), then the lighter ones
   'marquise-round-bracelet-white-gold',
   'marquise-princess-round-bracelet-white-gold',

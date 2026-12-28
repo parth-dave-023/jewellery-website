@@ -3,8 +3,8 @@ import {
   EMPTY_FILTERS,
   TAX_RATE,
   PRODUCTS,
-  TYPES,
   canBuy,
+  filtersFromLink,
   passes,
   resolveHandle,
   sortProducts,
@@ -17,7 +17,7 @@ import {
 } from './data/products'
 import { fitFor, fitOk } from './data/fit'
 import { cameBackSent } from './contact'
-import { contactPageText } from './native'
+import { contactPageText, nativeHtml } from './native'
 import { catalogState, isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
 
 export type View = 'shop' | 'cart' | 'checkout' | 'confirmation'
@@ -116,6 +116,8 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
 export interface ContactWindowState {
   /** The piece being asked about, if any. */
   piece?: string
+  /** The ring size or length chosen for it, if one was. */
+  fit?: string
   /** Opens it on "Message sent": Shopify took the message on a page of its own, or after the form was closed. */
   sent?: boolean
   /** Opens it with this note under the fields: a message sent just before the form was closed didn't go. */
@@ -129,6 +131,7 @@ interface State {
   sort: SortKey
   cart: CartLine[]
   wishlist: string[]
+  menuOpen: boolean
   drawerOpen: boolean
   wishlistOpen: boolean
   searchOpen: boolean
@@ -144,20 +147,24 @@ interface State {
 /**
  * Shopify gives every product and collection its own URL (the admin's "View"
  * link, shared links, search engines). The storefront is a single page, so when
- * it is opened on one of those URLs it starts on that piece or that category.
+ * it is opened on one of those URLs it starts on that piece (in the metal the link
+ * names, ?variant=…) or that category, with any filters the link asks for.
  */
 const startFromUrl = (): Partial<State> => {
   if (typeof window === 'undefined') return {}
   const path = window.location.pathname
   const linked = path.match(/\/products\/([^/?#]+)/)?.[1]
-  const product = linked && resolveHandle(linked)
-  if (product && PRODUCTS.some((p) => p.id === product)) return { quickViewId: product }
+  if (linked) {
+    const handle = resolveHandle(linked)
+    const variant = Number(new URLSearchParams(window.location.search).get('variant'))
+    const of = PRODUCTS.filter((p) => p.handle === handle)
+    const product = of.find((p) => p.variantId === variant) ?? of.find((p) => p.id === handle)
+    if (product) return { quickViewId: product.id }
+  }
   // Shopify's own search address (/search?q=…): start on the pieces that match.
   const query = /\/search$/.test(path) && new URLSearchParams(window.location.search).get('q')?.trim()
   if (query) return { filters: { ...EMPTY_FILTERS, query } }
-  const collection = path.match(/\/collections\/([^/?#]+)/)?.[1]?.toLowerCase()
-  const type = TYPES.find((t) => t.toLowerCase() === collection)
-  return type ? { filters: { ...EMPTY_FILTERS, types: [type] } } : {}
+  return /\/collections\//.test(path) ? { filters: { ...EMPTY_FILTERS, ...filtersFromLink(path, window.location.search) } } : {}
 }
 
 const initialState: State = {
@@ -166,6 +173,7 @@ const initialState: State = {
   filters: EMPTY_FILTERS,
   sort: 'featured',
   ...readSaved(),
+  menuOpen: false,
   drawerOpen: false,
   wishlistOpen: false,
   searchOpen: false,
@@ -178,7 +186,7 @@ const initialState: State = {
   ...startFromUrl(),
 }
 
-/** True when the page was opened on a category URL, i.e. it starts pre-filtered. */
+/** True when the page was opened on a collection's address, so it starts on the pieces (filtered or not). */
 export const startsFiltered = initialState.filters !== EMPTY_FILTERS
 /** Opened on a product or category link: the hero starts covered or scrolled past. */
 export const startsDeepLinked = startsFiltered || initialState.quickViewId !== null
@@ -196,6 +204,7 @@ type Action =
   | { type: 'changeQty'; key: string; delta: number }
   | { type: 'removeItem'; key: string }
   | { type: 'toggleWish'; id: string }
+  | { type: 'setMenu'; open: boolean }
   | { type: 'setDrawer'; open: boolean }
   | { type: 'setWishlistPanel'; open: boolean }
   | { type: 'setSearch'; open: boolean }
@@ -218,9 +227,9 @@ const reducer = (s: State, a: Action): State => {
       return { ...s, filters: { ...s.filters, [a.kind]: next } }
     }
     case 'setFilters':
-      return { ...s, view: 'shop', filters: { ...EMPTY_FILTERS, ...a.filters } }
+      return { ...s, view: 'shop', menuOpen: false, filters: { ...EMPTY_FILTERS, ...a.filters } }
     case 'setPrice':
-      return { ...s, filters: { ...s.filters, priceMax: a.value } }
+      return { ...s, filters: { ...s.filters, priceMin: 0, priceMax: a.value } }
     case 'clearFilters':
       return { ...s, filters: EMPTY_FILTERS }
     case 'setSort':
@@ -262,21 +271,24 @@ const reducer = (s: State, a: Action): State => {
           ? s.wishlist.filter((w) => w !== a.id)
           : [...s.wishlist, a.id],
       }
+    case 'setMenu':
+      return { ...s, menuOpen: a.open }
     case 'setDrawer':
-      return { ...s, drawerOpen: a.open, wishlistOpen: false }
+      return { ...s, drawerOpen: a.open, wishlistOpen: false, menuOpen: false }
     case 'setWishlistPanel':
-      return { ...s, wishlistOpen: a.open, drawerOpen: false }
+      return { ...s, wishlistOpen: a.open, drawerOpen: false, menuOpen: false }
     case 'setSearch':
-      return { ...s, searchOpen: a.open }
+      return { ...s, searchOpen: a.open, menuOpen: false }
     case 'openQuick':
-      return { ...s, quickViewId: a.id, contact: null, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+      return { ...s, quickViewId: a.id, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
     case 'closeQuick':
       return { ...s, quickViewId: null }
     case 'openContact':
       return {
         ...s,
-        contact: { piece: a.piece, sent: a.sent, note: a.note },
+        contact: { piece: a.piece, fit: a.fit, sent: a.sent, note: a.note },
         quickViewId: null,
+        menuOpen: false,
         drawerOpen: false,
         wishlistOpen: false,
         searchOpen: false,
@@ -284,7 +296,7 @@ const reducer = (s: State, a: Action): State => {
     case 'closeContact':
       return { ...s, contact: null }
     case 'go':
-      return { ...s, view: a.view, drawerOpen: false, wishlistOpen: false, quickViewId: null, searchOpen: false }
+      return { ...s, view: a.view, menuOpen: false, drawerOpen: false, wishlistOpen: false, quickViewId: null, searchOpen: false }
     case 'placeOrder': {
       // Demo checkout only (local previews); real orders are placed in Shopify's checkout.
       if (!import.meta.env.DEV) return s
@@ -332,6 +344,8 @@ export interface Store {
   /* helpers */
   scrollToShop: () => void
   shopWithFilters: (filters: Partial<Filters>) => void
+  /** Go to a section of the home page (#new, #films…) from anywhere on the site. */
+  goToSection: (id: string) => void
   /** Proceed to checkout: Shopify's hosted checkout when live, else the demo flow. */
   checkout: () => void
 }
@@ -412,12 +426,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const f = state.filters
     const activeChipCount =
       f.types.length + f.shapes.length + f.metals.length + f.carats.length + f.styles.length +
-      (f.priceMax < EMPTY_FILTERS.priceMax ? 1 : 0) + (f.query ? 1 : 0)
+      (f.priceMin > 0 || f.priceMax < EMPTY_FILTERS.priceMax ? 1 : 0) + (f.query ? 1 : 0)
 
     const shopWithFilters = (filters: Partial<Filters>) => {
       dispatch({ type: 'setFilters', filters })
       // let the shop view mount before scrolling
       setTimeout(scrollToShopEl, 60)
+    }
+
+    const goToSection = (id: string) => {
+      // On a Shopify content page (a policy, the contact page) the home page isn't there.
+      if (nativeHtml) {
+        window.location.href = `/#${id}`
+        return
+      }
+      dispatch({ type: 'go', view: 'shop' })
+      setTimeout(() => scrollToSection(id), 60)
     }
 
     const checkout = () => {
@@ -463,6 +487,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       isShopify,
       scrollToShop: scrollToShopEl,
       shopWithFilters,
+      goToSection,
       checkout,
     }
   }, [state])

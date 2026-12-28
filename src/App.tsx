@@ -61,7 +61,7 @@ function Shell() {
     window.scrollTo({ top: 0 })
   }, [state.view])
 
-  // Opened on a category URL: land directly on the (already filtered) pieces.
+  // Opened on a collection's address: land directly on the pieces (filtered, if it asks for that).
   // Opened with a section in the address (/#films, e.g. from a footer link on the
   // About page): land on that section, which the scroll to the top above would undo.
   useEffect(() => {
@@ -71,12 +71,17 @@ function Shell() {
 
   useEffect(() => {
     const anyOverlay =
-      state.drawerOpen || state.wishlistOpen || state.quickViewId !== null || state.contact !== null || state.searchOpen
+      state.menuOpen ||
+      state.drawerOpen ||
+      state.wishlistOpen ||
+      state.quickViewId !== null ||
+      state.contact !== null ||
+      state.searchOpen
     document.body.style.overflow = anyOverlay ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [state.drawerOpen, state.wishlistOpen, state.quickViewId, state.contact, state.searchOpen])
+  }, [state.menuOpen, state.drawerOpen, state.wishlistOpen, state.quickViewId, state.contact, state.searchOpen])
 
   return (
     <>

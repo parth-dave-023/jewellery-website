@@ -39,7 +39,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div className="footer-brand">
           <span className="footer-mark">MINIMALIST JEWELLERY</span>
-          <p>Tennis lines, fancy cuts and coloured stones — each piece listed with its metal, stones and weights.</p>
+          <p>Rings, necklaces, earrings and bracelets in white, yellow and rose gold — each listed with its stones.</p>
         </div>
         <div className="footer-col">
           <h3>SHOP</h3>
