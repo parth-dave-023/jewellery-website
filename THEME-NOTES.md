@@ -43,6 +43,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - **Products, prices, stock, photos, videos** — Shopify admin. Nothing is
   hard-coded here; publish a product to the Online Store and it appears. Also add it to
   its category's collection (Rings, Bracelets…), which the menu links go by.
+- **One design in several metals or sizes** — make each a product and give them all the
+  same design name (the product's `spec.design` field): the site shows them as one card
+  with the metals and carat weights to pick from.
 - **Checkout, payments, orders** — Shopify's own hosted checkout.
 - **Design / behaviour** — the app source on `main`.
 

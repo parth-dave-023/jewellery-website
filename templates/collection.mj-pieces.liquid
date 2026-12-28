@@ -9,7 +9,7 @@
   Only products published to the Online Store appear. Price, stock, options
   (e.g. Size), photos and video are the product's own Shopify fields; the
   optional `spec` metafields add type / shape / metal / purity / stone /
-  stone details / carat / metal weight / style / tag / blurb. Anything
+  stone details / carat / metal weight / style / tag / blurb / design. Anything
   left blank is simply not shown by the app, and a piece can only be bought
   once it has a price and stock.
 
@@ -108,6 +108,8 @@
       echo product.metafields.spec.tag.value | json
       echo ',"blurb":'
       echo product.metafields.spec.blurb.value | json
+      echo ',"design":'
+      echo product.metafields.spec.design.value | json
       echo '}'
     -%}
   {%- endfor -%}
