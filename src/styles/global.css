@@ -670,6 +670,22 @@ a.icon-btn {
   margin-bottom: 18px;
 }
 
+/* Phones: this line stays on one line; on the very narrowest it wraps with room between. */
+@media (max-width: 450px) {
+  .hero-photo-copy .eyebrow {
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 374px) {
+  .hero-photo-copy .eyebrow {
+    letter-spacing: 0.06em;
+  }
+}
+
 .hero-photo-lede {
   font: 300 clamp(18px, 2.1vw, 23px) / 1.6 var(--display);
   color: var(--ink);
