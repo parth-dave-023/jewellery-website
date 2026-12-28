@@ -48,6 +48,8 @@ export interface InjectedProduct {
   style?: string | null
   tag?: string | null
   blurb?: string | null
+  /** The design's name, on a piece that is also listed in other sizes or metals. */
+  design?: string | null
 }
 
 /** One part of the catalogue: up to 100 pieces, and how many parts there are in all. */
@@ -173,6 +175,7 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
       images: p.images ?? [],
       video: pickVideo(p),
       blurb: p.blurb || undefined,
+      design: text(p.design)?.replace(/\s+/g, ' '),
       variantId: first?.id,
       optionName: multi ? p.optionName || 'Option' : undefined,
       variants: multi ? variants : undefined,

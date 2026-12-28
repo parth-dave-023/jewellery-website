@@ -67,7 +67,9 @@ export interface Product {
   /** Set only when the piece comes in more than one option (e.g. Size, Metal). */
   optionName?: string
   variants?: Variant[]
-  /** The design it belongs to when the same piece is also sold in other sizes or metals (see curation.ts). */
+  /** The name of its design, when Shopify gives one (spec.design): pieces with the same name share a card. */
+  design?: string
+  /** The design it belongs to when the same piece is also sold in other sizes or metals (see designsIn). */
   group?: string
 }
 
@@ -86,19 +88,37 @@ const withLeadPhoto = (p: Product): Product => {
 }
 
 /**
+ * The design each piece belongs to, for designs with at least two pieces in the store:
+ * the groups listed in curation.ts, plus every piece that names its design in Shopify
+ * (spec.design), so a new size or metal needs no change here. A design is offered by
+ * metal and carat weight, so a piece with the same two as another one of its design
+ * keeps a card of its own: the choices couldn't tell them apart.
+ */
+const designsIn = (list: Product[]): Map<string, string> => {
+  const byId = new Map(list.map((p) => [p.id, p]))
+  const designs = new Map(GROUPS.map((g) => [g.id, g.members.flatMap((h) => byId.get(h) ?? [])]))
+  const listed = new Set([...designs.values()].flat())
+  for (const p of list) {
+    if (!p.design || listed.has(p)) continue
+    const name = p.design.toLowerCase()
+    const id = GROUPS.find((g) => g.name.toLowerCase() === name)?.id ?? `${p.type} ${name}`
+    const others = designs.get(id) ?? []
+    const taken = others.some((o) => o.metals.join() === p.metals.join() && o.carat === p.carat)
+    if (!taken) designs.set(id, [...others, p])
+  }
+  return new Map([...designs].flatMap(([id, pieces]) => (pieces.length > 1 ? pieces.map((p) => [p.id, id] as const) : [])))
+}
+
+/**
  * The shop's arrangement of the catalogue (curation.ts): by category, then in the
  * curated order; each piece leads with its matching photo; duplicate listings are
  * left out; and pieces that are one design in several sizes or metals are marked
- * as such (only when at least two of them are in the store).
+ * as such.
  */
 const arrange = (list: Product[]): Product[] => {
   const present = new Set(list.map((p) => p.id))
   const kept = list.filter((p) => !(DUPLICATES[p.id] && present.has(DUPLICATES[p.id])))
-  const groupOf = new Map<string, string>()
-  for (const g of GROUPS) {
-    const members = g.members.filter((h) => present.has(h))
-    if (members.length > 1) members.forEach((h) => groupOf.set(h, g.id))
-  }
+  const groupOf = designsIn(kept)
   const rank = new Map<string, number>()
   for (const entry of DISPLAY_ORDER) {
     const g = GROUPS.find((x) => x.id === entry)
@@ -148,7 +168,7 @@ export const optionsOf = (p: Product): Product[] =>
   p.group ? PRODUCTS.filter((x) => x.group === p.group).sort(optionOrder) : [p]
 
 /** The design's name for grouped pieces (e.g. "Tennis Necklace"), else the piece's own. */
-export const displayName = (p: Product): string => (p.group && GROUP_BY_ID.get(p.group)?.name) || p.name
+export const displayName = (p: Product): string => (p.group && (GROUP_BY_ID.get(p.group)?.name ?? p.design)) || p.name
 
 /** A product link to a duplicate listing opens the piece it duplicates. */
 export const resolveHandle = (handle: string): string => DUPLICATES[handle] ?? handle
@@ -181,7 +201,7 @@ export const toCards = (list: Product[], keepListOrder = false): Card[] => {
   }
   for (const card of grouped.values()) {
     const pref = GROUP_BY_ID.get(card.key)?.members ?? []
-    const rankOf = (x: Product) => pref.indexOf(x.id)
+    const rankOf = (x: Product) => (pref.includes(x.id) ? pref.indexOf(x.id) : pref.length)
     if (!keepListOrder) card.product = card.options.reduce((best, x) => (rankOf(x) < rankOf(best) ? x : best))
     card.options.sort(optionOrder)
   }

@@ -39,6 +39,8 @@ export const LEAD_PHOTO: Record<string, string> = {
  * One design offered in several sizes or metals. The shop shows it once, with its
  * sizes and metals to pick from on the card and in the piece's window; each option
  * is still its own Shopify product (own photos, price, stock and checkout).
+ * New pieces don't need a line here: give them the same design name in Shopify (the
+ * product's spec.design field), or one of the names below to join that group.
  * `members` is in order of preference: the first one the shopper's filters allow is
  * the one shown first. Pieces that differ in the colour of their stones (the blush,
  * scarlet, rose and azure bracelets) stay separate on purpose.
