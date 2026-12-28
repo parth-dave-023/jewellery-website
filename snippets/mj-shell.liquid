@@ -12,49 +12,36 @@
   Each top-level element carries data-mj-shell; the app removes any it didn't take
   over, so a mismatch can't leave a stray copy behind.
 
-  The banner count and the category links come from the same products as the
-  catalogue (snippets/mj-catalog.liquid), worked out the way the app does it: a
-  piece is new when its spec.tag is "New"; its category is spec.type, or else its
-  product type. The markup is joined with strip_newlines, so there are no spaces
+  A category is linked when its Shopify collection (Rings, Bracelets…) has pieces in
+  it, so add every new piece to its collection. "New" shows when a piece's spec.tag is
+  "New"; looking stops at the first one found. (The app then works both out from the
+  whole catalogue.) The markup is joined with strip_newlines, so there are no spaces
   between tags for the app to clear away.
 {%- endcomment -%}
-{%- liquid
-  assign known_types = 'Bracelets,Necklaces,Earrings,Rings,Pendants' | split: ','
-  assign new_count = 0
-  assign seen = '|'
--%}
-{%- paginate collections.all.products by 250 -%}
+{%- assign known_types = 'Bracelets,Necklaces,Earrings,Rings,Pendants' | split: ',' -%}
+{%- assign has_new = false -%}
+{%- paginate collections.all.products by 50 -%}
   {%- for p in collections.all.products -%}
-    {%- liquid
-      if p.metafields.spec.tag.value == 'New'
-        assign new_count = new_count | plus: 1
-      endif
-      assign t = p.metafields.spec.type.value
-      unless known_types contains t
-        assign t = p.type
-      endunless
-      if known_types contains t
-        assign key = '|' | append: t | append: '|'
-        unless seen contains key
-          assign seen = seen | append: t | append: '|'
-        endunless
-      endif
-    -%}
+    {%- if p.metafields.spec.tag.value == 'New' -%}
+      {%- assign has_new = true -%}
+      {%- break -%}
+    {%- endif -%}
   {%- endfor -%}
 {%- endpaginate -%}
 {%- capture links -%}
   {%- for t in known_types -%}
-    {%- assign key = '|' | append: t | append: '|' -%}
-    {%- if seen contains key -%}<a href="/collections/{{ t | downcase }}">{{ t }}</a>{%- endif -%}
+    {%- assign handle = t | downcase -%}
+    {%- assign pieces = collections[handle].all_products_count | default: 0 -%}
+    {%- if pieces > 0 -%}<a href="/collections/{{ handle }}">{{ t }}</a>{%- endif -%}
   {%- endfor -%}
-  {%- if new_count > 0 -%}<a href="/#new">New</a>{%- endif -%}
+  {%- if has_new -%}<a href="/#new">New</a>{%- endif -%}
 {%- endcapture -%}
 {%- capture svg -%}<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">{%- endcapture -%}
 {%- assign hero = 'mj-hero.png' | asset_url -%}
 {%- capture shell -%}
-{%- if new_count > 0 or shop.email != blank -%}
+{%- if has_new or shop.email != blank -%}
 <div class="announce" data-mj-shell>
-{%- if new_count > 0 -%}<a class="announce-new" href="/#new">{{ new_count }} new pieces this season <span aria-hidden="true">→</span></a>{%- endif -%}
+{%- if has_new -%}<a class="announce-new" href="/#new">New pieces this season <span aria-hidden="true">→</span></a>{%- endif -%}
 {%- if shop.email != blank -%}<a class="announce-mail" href="mailto:{{ shop.email | escape }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/></svg><span class="announce-mail-short">Email us</span><span class="announce-mail-long">{{ shop.email | escape }}</span></a>{%- endif -%}
 </div>
 {%- endif -%}

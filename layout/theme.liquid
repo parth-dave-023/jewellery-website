@@ -27,13 +27,14 @@
     <title>{{ mj_title | escape }}</title>
 
     {%- comment -%}
-      The app's script, fonts and first photo are requested straight away, before
-      Shopify's own scripts, so the page shows up quickly even on slow connections.
-      Module scripts run only after the whole page is read, so the catalogue at the
-      end of the page is in place when the app starts.
+      The catalogue, the app's script, the fonts and the first photo are all requested
+      straight away, before Shopify's own scripts, so the page shows up quickly even on
+      slow connections. The app starts once the catalogue is here; until then visitors
+      see the top of the page (snippets/mj-shell.liquid).
       The script gets a full https:// address (Shopify writes "//…"), so security
       scanners can see it is always loaded over a secure connection.
     {%- endcomment -%}
+    {%- render 'mj-catalog' %}
     <script type="module" src="{{ 'mj-app.js' | asset_url | prepend: 'https:' | replace_first: 'https:https:', 'https:' }}"></script>
     <link rel="preload" href="{{ 'mj-jost.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ 'mj-marcellus.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
@@ -138,10 +139,5 @@
     {%- else -%}
       {{ content_for_layout }}
     {%- endif %}
-    {%- comment -%}
-      The catalogue is the largest part of the page, so it comes last: everything
-      above can be drawn while it is still arriving.
-    {%- endcomment -%}
-    {%- render 'mj-catalog' %}
   </body>
 </html>

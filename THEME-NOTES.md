@@ -10,15 +10,18 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
   Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
-- `snippets/mj-shell.liquid` — the banner (new pieces and the shop's email), header and
+- `snippets/mj-shell.liquid` — the banner (new pieces and the shop's email), header (it
+  links the categories whose Shopify collection has pieces in it) and
   (home page) hero, written
   into the page so they show before the app's script has arrived. The app takes these
   elements over when it starts, so their markup must match `src/components/Header.tsx`
   and `src/components/Hero.tsx` on `main` exactly. Change them together.
-- `snippets/mj-catalog.liquid` — hands the app the live catalogue
-  (`window.MJ_PRODUCTS`): every product published to the Online Store, with its
-  price, stock, options, photos, video and `spec` metafields. It is written at the
-  end of the page, so the page can be drawn while it is still arriving.
+- `templates/collection.mj-pieces.liquid` — the live catalogue as JSON, 100 pieces at a
+  time (`/collections/all?view=mj-pieces&page=1`): every product published to the
+  Online Store, with its price, stock, options, photos, video and `spec` metafields.
+  There is no limit on how many products it can list.
+- `snippets/mj-catalog.liquid` — in the page's head: the shop's details for the app, and
+  the requests for all the parts of the catalogue, started before the app has arrived.
 - `assets/mj-hero.png` — the homepage hero photo; `assets/mj-hero-m.jpg` is its square
   middle crop for phones held upright (same framing, smaller file).
 - `assets/mj-cat.png` — the client's cat mark in the site's ink (its orange eyes kept),
@@ -31,13 +34,15 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - `assets/mj-cuts.webp` — the twelve diamond pictures used by the shape pickers, in one
   4 × 3 grid (a copy of `public/img/cuts.webp` on `main`; computer renders, not photos
   of the shop's stones). `layout/theme.liquid` passes its address to the app.
-- Every template is empty (`{"sections": {}, "order": []}`) — the app renders all
-  views. A product URL opens that piece; a collection URL opens that category.
+- Every other template is empty (`{"sections": {}, "order": []}`) — the app renders all
+  views. A product URL opens that piece; a collection URL opens that category; a
+  search URL (`/search?q=emerald`) opens the matching pieces.
 - `layout/password.liquid` — branded "opening soon" gate.
 
 ## Where things are managed
 - **Products, prices, stock, photos, videos** — Shopify admin. Nothing is
-  hard-coded here; publish a product to the Online Store and it appears.
+  hard-coded here; publish a product to the Online Store and it appears. Also add it to
+  its category's collection (Rings, Bracelets…), which the menu links go by.
 - **Checkout, payments, orders** — Shopify's own hosted checkout.
 - **Design / behaviour** — the app source on `main`.
 

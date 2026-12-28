@@ -1,0 +1,115 @@
+{%- layout none -%}
+{%- comment -%}
+  The live catalogue for the storefront app, as JSON, 100 pieces at a time:
+  /collections/all?view=mj-pieces&page=1, then &page=2 and so on. "pages" says how
+  many parts there are, so the catalogue can grow without a limit (one page of a
+  Shopify theme can only ever list 250). snippets/mj-catalog.liquid asks for the parts;
+  src/shopify.ts on `main` puts them together.
+
+  Only products published to the Online Store appear. Price, stock, options
+  (e.g. Size), photos and video are the product's own Shopify fields; the
+  optional `spec` metafields add type / shape / metal / purity / stone /
+  stone details / carat / metal weight / style / tag / blurb. Anything
+  left blank is simply not shown by the app, and a piece can only be bought
+  once it has a price and stock.
+
+  Each product is written with echo so it comes out as one compact line. Every video
+  source is kept: Shopify gives one adaptive stream (m3u8) and one MP4, and browsers
+  that can't play the stream need the MP4.
+{%- endcomment -%}
+{%- paginate collection.products by 100 -%}
+{"pages":{{ paginate.pages | json }},"products":[
+  {%- for product in collection.products -%}
+    {%- liquid
+      assign video = product.media | where: 'media_type', 'video' | first
+      unless forloop.first
+        echo ','
+      endunless
+      echo '{"id":'
+      echo product.id | json
+      echo ',"handle":'
+      echo product.handle | json
+      echo ',"title":'
+      echo product.title | json
+      echo ',"productType":'
+      echo product.type | json
+      echo ',"optionName":'
+      echo product.options.first | json
+      echo ',"variants":['
+      for v in product.variants
+        unless forloop.first
+          echo ','
+        endunless
+        echo '{"id":'
+        echo v.id | json
+        echo ',"title":'
+        echo v.title | json
+        echo ',"price":'
+        echo v.price | divided_by: 100.0 | json
+        echo ',"available":'
+        echo v.available | json
+        echo ',"max":'
+        if v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+          echo v.inventory_quantity | json
+        else
+          echo 'null'
+        endif
+        echo '}'
+      endfor
+      echo '],"images":['
+      for img in product.images limit: 8
+        unless forloop.first
+          echo ','
+        endunless
+        echo img | image_url: width: 1200 | json
+      endfor
+      echo '],"video":'
+      if video
+        echo '{"poster":'
+        echo video.preview_image | image_url: width: 1200 | json
+        echo ',"sources":['
+        for s in video.sources
+          unless forloop.first
+            echo ','
+          endunless
+          echo '{"url":'
+          echo s.url | json
+          echo ',"format":'
+          echo s.format | json
+          echo ',"height":'
+          echo s.height | json
+          echo '}'
+        endfor
+        echo ']}'
+      else
+        echo 'null'
+      endif
+      echo ',"videoUrl":'
+      echo product.metafields.spec.video_url.value | json
+      echo ',"type":'
+      echo product.metafields.spec.type.value | json
+      echo ',"shape":'
+      echo product.metafields.spec.shape.value | json
+      echo ',"metal":'
+      echo product.metafields.spec.metal.value | json
+      echo ',"purity":'
+      echo product.metafields.spec.purity.value | json
+      echo ',"stone":'
+      echo product.metafields.spec.stone.value | json
+      echo ',"stoneDetail":'
+      echo product.metafields.spec.stone_detail.value | json
+      echo ',"carat":'
+      echo product.metafields.spec.carat.value | json
+      echo ',"metalWeight":'
+      echo product.metafields.spec.gold_weight.value | json
+      echo ',"style":'
+      echo product.metafields.spec.style.value | json
+      echo ',"tag":'
+      echo product.metafields.spec.tag.value | json
+      echo ',"blurb":'
+      echo product.metafields.spec.blurb.value | json
+      echo '}'
+    -%}
+  {%- endfor -%}
+]}
+{%- endpaginate -%}
