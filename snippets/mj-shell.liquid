@@ -8,7 +8,7 @@
   When the app starts it takes these same elements over (src/main.tsx on `main`),
   so the still isn't fetched or drawn twice and nothing flickers. That only works
   while this markup matches src/components/Header.tsx and src/components/Hero.tsx
-  exactly: same elements, classes, text and image addresses. Change them together.
+  exactly: the same elements, classes, text and image addresses. Change them together.
   Each top-level element carries data-mj-shell; the app removes any it didn't take
   over, so a mismatch can't leave a stray copy behind.
 
