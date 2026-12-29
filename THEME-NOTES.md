@@ -32,7 +32,7 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   Google looks for the icon at a steady address, and shows a new one only after its own
   next visit (days to weeks).
 - `assets/mj-share.jpg` — the picture shown when someone shares a link to the shop (a
-  piece's own photo is used on its page).
+  piece's own photo is used on its page): the cat and the name on white, like the pages.
 - The brand films and mood photos are not theme files: they live in Shopify's Files
   (Content → Files, `mj-film-…` and `mj-mood-…`) and their addresses are listed in
   `src/data/brandMedia.ts` on `main`. The hero's two stills are the first frames of two of
@@ -53,7 +53,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - **A piece in gold and silver** — one product with two options, "Metal" (White Gold, Yellow
   Gold, Rose Gold, Silver) and "Purity" (10K, 14K, 18K; 925 for Silver): ten variants, each
   with its own price. The site shows one card with the four metals as dots; the piece's window
-  asks for 10K, 14K, 18K or Silver first (14K is chosen to begin with), then the gold's colour.
+  asks for Silver, 10K, 14K or 18K first (14K is chosen to begin with), then the gold's colour.
+  The site puts silver first everywhere, whatever the order here in Shopify, and shows a piece in
+  white gold until somebody chooses.
   Once a piece has prices, a purity without one can't be picked.
   A photo belongs to a gold when its file name says so (`…-white-gold-…`,
   `…-yellow-gold-…`, `…-rose-gold-…`); any other photo is shown with all of them. The first
@@ -62,8 +64,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   The codes (SKU) end in -WG, -YG, -RG and -SS; the three purities of a colour share one.
 - **Its film** — one film that shows the golds one after another. The `spec.film` field says
   how long each part is, in seconds and in order (`White Gold 20.03, Yellow Gold 20.03, Rose
-  Gold 20.03`); the site plays the part of the gold chosen. Leave the field empty for a
-  film that goes with every gold.
+  Gold 20.03`). With it the piece can be turned by hand on the site ("Turn it yourself", and the
+  360° on its photo), so each part has to be one slow, even turn that begins at the front, on
+  white. Leave the field empty for any other film: it goes with every gold, and just plays.
 - **One design in several sizes** — make each size a product and give them all the same
   design name (`spec.design`): the site shows them as one card with the carat weights to
   pick from.
@@ -100,6 +103,7 @@ Shopify is connected to this branch and pulls every push.
 - The app's script is linked with a full `https://` address
   (`layout/theme.liquid`); keep it that way, and load no scripts from other sites.
 - The bag and wishlist are kept in the shopper's browser (`localStorage`, pieces
-  and quantities only, nothing personal), and so is the country they pick for the currency.
+  and quantities only, nothing personal), and so are the country they pick for the currency,
+  their ring size, and how big their screen is (from the ring sizer).
 - Shopify sets the security headers (HTTPS only, no framing, no MIME sniffing)
   and handles card data (PCI DSS Level 1); a theme can't change either.

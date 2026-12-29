@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#faf6ef">
+    <meta name="theme-color" content="#ffffff">
     {%- comment -%}
       When a visitor follows a link to another site, that site learns only
       "minimalistjewellery.com", never the page or search they came from.
@@ -11,7 +11,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="canonical" href="{{ canonical_url | escape }}">
     {%- liquid
-      assign mj_description = page_description | default: 'Minimalist Jewellery: rings, necklaces, earrings and bracelets in white, yellow and rose gold, each listed with its stones.'
+      assign mj_description = page_description | default: 'Minimalist Jewellery: rings, necklaces, earrings and bracelets in silver and in white, yellow and rose gold, each listed with its stones.'
       assign mj_title = page_title | default: shop.name
       assign mj_share_image = 'mj-share.jpg' | asset_url
       assign mj_share_type = 'website'
