@@ -27,10 +27,10 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   the shop's currency (US dollars); the app shows them in the visitor's (README on `main`).
 - `assets/mj-cat.png` — the client's cat mark (warm-brown lines, terracotta eyes and nose),
   shown beside the logo and on the password page.
-- `assets/mj-icon-48.png`, `mj-icon-192.png`, `mj-icon-180.png` — the same cat drawn solid,
-  ivory on terracotta: the icon in browser tabs, Google's results and on home screens.
-  Keep these file names: Google looks for the icon at a steady address, and shows a new
-  one only after its own next visit (days to weeks).
+- `assets/mj-icon-96.png`, `mj-icon-192.png`, `mj-icon-180.png` — the client's cat on cream:
+  the icon in browser tabs, Google's results and on home screens. Keep these file names:
+  Google looks for the icon at a steady address, and shows a new one only after its own
+  next visit (days to weeks).
 - `assets/mj-share.jpg` — the picture shown when someone shares a link to the shop (a
   piece's own photo is used on its page).
 - The brand films and mood photos are not theme files: they live in Shopify's Files
