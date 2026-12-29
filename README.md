@@ -80,9 +80,10 @@ buttons, terracotta the one strong accent, amber the fine lines.
 The logo is the client's cat mark (thin warm-brown lines, terracotta eyes and nose)
 beside "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size (styles
 under "The logo" in `src/styles/global.css`). On phones narrower than 360px the cat steps
-aside so the words and the four header buttons still fit. The same cat, drawn
-solid in ivory on terracotta so it still reads at 16 pixels, is the icon in browser tabs, in
-Google's results and on home screens (`public/img/icon-48.png`, `icon-192.png`, `icon-180.png`). The top banner links this season's
+aside so the words and the four header buttons still fit. The icon in browser tabs, in
+Google's results and on home screens (`public/img/icon-96.png`, `icon-192.png`, `icon-180.png`)
+is the client's cat on cream, a picture he chose for it (29 Dec 2026), cropped a little closer
+and with stronger lines so it still reads at 16 pixels. The top banner links this season's
 new pieces and the contact form. The hero's main button is "Buy now".
 
 ## Contact form
@@ -165,7 +166,7 @@ contact form (above), under any text that page has in Shopify admin.
    `dist/assets/index-*.js` over `assets/mj-app.js`, and rewrite `snippets/mj-style.liquid`
    as its first comment line followed by `<style>` + `dist/assets/index-*.css` + `</style>`.
    A picture changed in `public/img/` goes over its twin in `assets/` (`cuts.webp` →
-   `mj-cuts.webp`, `cat.png` → `mj-cat.png`, `icon-48.png` → `mj-icon-48.png` and so on).
+   `mj-cuts.webp`, `cat.png` → `mj-cat.png`, `icon-96.png` → `mj-icon-96.png` and so on).
 3. Commit and push `shopify`. Shopify picks it up within a minute.
 
 ## Speed
