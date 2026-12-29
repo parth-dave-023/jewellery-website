@@ -45,6 +45,8 @@ it is in `src/currency.ts`, the button and list in `src/components/CurrencyPicke
 - A converted price is rounded (four figures at most: ₹3,55,300). Beside it, and under the
   bag's total, stands what checkout charges, to the cent. Visitors shown dollars see no such line.
 - Filters, sorting and links to a price range always work in dollars underneath.
+- The shop's own currency is read from Shopify. If it is changed to rupees there, type the prices
+  in rupees; the site needs no change (tested 29 Dec 2026).
 
 Checkout can only charge other currencies with Shopify Payments, which isn't offered to shops
 in India (December 2026). If that changes, switch the currencies on in Shopify admin → Markets

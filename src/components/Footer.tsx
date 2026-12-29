@@ -1,3 +1,4 @@
+import { useMoney } from '../currency'
 import { NEW_ARRIVALS, SHAPES, TYPES, type Filters } from '../data/products'
 import { shopInfo } from '../shopify'
 import { nativeHtml } from '../native'
@@ -7,6 +8,7 @@ import { useContactLink } from './ContactForm'
 export default function Footer() {
   const { shopWithFilters } = useStore()
   const contactLink = useContactLink()
+  const { currency } = useMoney()
 
   /** On the shop page links filter in place; on a Shopify content page they are ordinary links home. */
   const shopLink = (filters: Partial<Filters>, href: string, label: string) => (
@@ -82,7 +84,7 @@ export default function Footer() {
       </div>
       <div className="container footer-base">
         <span>© {new Date().getFullYear()} Minimalist Jewellery</span>
-        <span className="mono">PRICES IN USD</span>
+        <span className="mono">PRICES IN {currency}</span>
       </div>
     </footer>
   )
