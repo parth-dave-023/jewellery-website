@@ -462,6 +462,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => local.set(SIZE_KEY, state.ringSize?.us ?? null), [state.ringSize])
 
+  // The two links to share (see startFromUrl), opened in a tab that shows the shop already:
+  // the page doesn't load again then.
+  useEffect(() => {
+    const follow = () => {
+      if (window.location.hash === '#find-your-ring') dispatch({ type: 'openFinder' })
+      if (window.location.hash === '#ring-size') dispatch({ type: 'setSizer', open: true })
+    }
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+  }, [])
+
+  // Once its window is closed the address lets go of it: reloading the page, or sharing it
+  // later, doesn't open it again.
+  useLayoutEffect(() => {
+    const { hash, pathname, search } = window.location
+    const closed = (hash === '#find-your-ring' && !state.finder) || (hash === '#ring-size' && !state.sizerOpen)
+    if (closed) window.history.replaceState(window.history.state, '', pathname + search)
+  }, [state.finder, state.sizerOpen])
+
   const store = useMemo<Store>(() => {
     const filtered = PRODUCTS.filter((p) => passes(p, state.filters))
     const results = sortProducts(filtered, state.sort)
