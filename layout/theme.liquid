@@ -38,8 +38,17 @@
     <link rel="preload" href="{{ 'mj-jost.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ 'mj-marcellus.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
     {%- if request.page_type == 'product' and product.images.size > 0 -%}
-      {%- comment -%} The gold the link names (?variant=…), or else the first photo. {%- endcomment -%}
-      {%- assign mj_first = product.selected_variant.image | default: product.images.first %}
+      {%- comment -%} The gold the link names (?variant=…; its three purities share its photo), or else the first photo. {%- endcomment -%}
+      {%- assign mj_first = product.selected_variant.image -%}
+      {%- if mj_first == blank and product.selected_variant -%}
+        {%- for v in product.variants -%}
+          {%- if v.option1 == product.selected_variant.option1 and v.image -%}
+            {%- assign mj_first = v.image -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- assign mj_first = mj_first | default: product.images.first %}
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_first | image_url: width: 600 }} 600w, {{ mj_first | image_url: width: 900 }} 900w, {{ mj_first | image_url: width: 1200 }} 1200w, {{ mj_first | image_url: width: 1600 }} 1600w" imagesizes="(max-width: 900px) 100vw, 50vw">
     {%- elsif request.page_type == 'index' -%}
       {%- comment -%} Same stills and media query as the hero in src/components/Hero.tsx (and snippets/mj-shell.liquid). {%- endcomment %}

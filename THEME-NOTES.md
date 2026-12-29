@@ -50,11 +50,16 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - **Products, prices, stock, photos, videos** — Shopify admin. Nothing is
   hard-coded here; publish a product to the Online Store and it appears. Also add it to
   its category's collection (Rings, Bracelets…), which the menu links go by.
-- **A piece in white, yellow and rose gold** — one product with the option "Metal" (White
-  Gold, Yellow Gold, Rose Gold). The site shows one card with the three golds to pick from.
+- **A piece in gold and silver** — one product with two options, "Metal" (White Gold, Yellow
+  Gold, Rose Gold, Silver) and "Purity" (10K, 14K, 18K; 925 for Silver): ten variants, each
+  with its own price. The site shows one card with the four metals as dots; the piece's window
+  asks for 10K, 14K, 18K or Silver first (14K is chosen to begin with), then the gold's colour.
+  Once a piece has prices, a purity without one can't be picked.
   A photo belongs to a gold when its file name says so (`…-white-gold-…`,
   `…-yellow-gold-…`, `…-rose-gold-…`); any other photo is shown with all of them. The first
-  photo is the one on the card: the front, in white gold.
+  photo is the one on the card: the front, in white gold. Silver is shown with white gold's
+  photos and film, and the window says so, until it has photos of its own (`…-silver-…`).
+  The codes (SKU) end in -WG, -YG, -RG and -SS; the three purities of a colour share one.
 - **Its film** — one film that shows the golds one after another. The `spec.film` field says
   how long each part is, in seconds and in order (`White Gold 20.03, Yellow Gold 20.03, Rose
   Gold 20.03`); the site plays the part of the gold chosen. Leave the field empty for a
@@ -65,7 +70,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 - **A piece without a price** shows "Price on request" and an "Ask for the price" button. It must
   not be possible to order it for $0 through Shopify itself, so until it has a price it is
   tracked with no stock and doesn't sell when out of stock. When you set its price, also
-  switch "Track quantity" off (made to order), or nobody can buy it.
+  switch "Track quantity" off (made to order), or nobody can buy it. That goes for each of its
+  variants. Give the yellow and rose ones their own front photo then too: Shopify's checkout
+  shows a variant's photo, or else the piece's first one, which is white gold.
 - **The first collection** (61 pieces photographed on dark blue) is kept in Shopify as drafts
   with the tag `blue-collection`. Publish them again and the site shows them as before: which
   photo leads, which pieces share a card and their order are in `src/data/curation.ts`.
