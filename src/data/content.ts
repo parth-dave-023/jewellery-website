@@ -1,10 +1,14 @@
 import {
+  METALS,
   NEW_ARRIVALS,
   PRODUCTS,
   SHAPES,
   TYPES,
   byHandle,
   countCards,
+  hasPurities,
+  listed,
+  puritiesIn,
   wornPhoto,
   type Filters,
   type Product,
@@ -179,9 +183,15 @@ export const SPEC_EXAMPLE = pickPiece(
   (p) => p.carat !== undefined && p.stoneDetail !== undefined && p.metals.length > 0,
 )
 
+/** The gold purities to choose from, once every piece offers them (10K, 14K, 18K). */
+const PURITIES = PRODUCTS.every((p) => hasPurities(p) || p.metals[0] === 'Silver') ? puritiesIn(PRODUCTS) : []
+
 /** The words in our names and lists that not everyone knows. */
 export const GLOSSARY: { term: string; meaning: string }[] = [
   { term: 'ct', meaning: 'Carat, a unit of weight. 1 ct = 0.2 g, totalled across every stone.' },
+  ...(PURITIES.includes('14K')
+    ? [{ term: '14K', meaning: 'Karat, how pure the gold is, out of 24: 10K is 41.7% gold, 14K is 58.5%, 18K is 75%.' }]
+    : []),
   { term: 'Pavé', meaning: 'Small stones set close together, so the gold between them almost disappears.' },
   { term: 'Halo', meaning: 'A ring of small stones around the centre one.' },
   { term: 'Bezel', meaning: 'A rim of gold that holds a stone all the way round.' },
@@ -201,14 +211,21 @@ export const FAQS: Faq[] = [
     ? [
         {
           q: 'What does “Price on request” mean?',
-          a: 'We are still setting our prices. Choose the gold, the carat weight and your size, press “Ask for the price”, and we will send it to you.',
+          a: 'We are still setting our prices. Choose the metal, the carat weight and your size, press “Ask for the price”, and we will send it to you.',
         },
       ]
     : []),
-  {
-    q: 'Which golds can I choose?',
-    a: 'White, yellow or rose gold. Pick one on the piece and its photos and film change with it. If you have a purity in mind, such as 14K or 18K, tell us when you write.',
-  },
+  PURITIES.length
+    ? {
+        q: 'Which metals can I choose?',
+        a: METALS.includes('Silver')
+          ? `${listed(PURITIES)} gold, in white, yellow or rose, or sterling silver. Pick one on the piece: its photos and film change with the gold’s colour, and silver is shown in white gold.`
+          : `${listed(PURITIES)} gold, in white, yellow or rose. Pick one on the piece: its photos and film change with the colour.`,
+      }
+    : {
+        q: 'Which golds can I choose?',
+        a: 'White, yellow or rose gold. Pick one on the piece and its photos and film change with it. If you have a purity in mind, such as 14K or 18K, tell us when you write.',
+      },
   {
     q: 'What is total carat weight?',
     a: 'The combined weight of every stone in the piece. One carat is 0.2 grams, so a 5 ct tennis bracelet carries one gram of stones spread along its length.',

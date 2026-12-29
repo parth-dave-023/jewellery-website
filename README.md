@@ -27,6 +27,13 @@ Optional metafields in the `spec` namespace: `type`, `shape`, `metal`, `purity`,
 (`Rose Gold & White Gold` shows as "14K Rose & White Gold"). Anything left blank is simply
 not shown.
 
+A piece that comes in several metals has two Shopify options: `Metal` (White Gold, Yellow Gold,
+Rose Gold, Silver) and `Purity` (10K, 14K, 18K; 925 for silver), ten variants in all, each with
+its own price. `src/shopify.ts` makes one app product per metal of it, with that metal's photos
+and part of the film, and the purities as its `variants`; the shop shows them together on one
+card. A piece whose only option is `Metal` works too. Silver has no photos of its own: it is
+shown in white gold, and its window says so (`shownIn`).
+
 A piece shows "Price on request" and cannot be added to the bag until it has both a price
 and stock in Shopify.
 
@@ -121,13 +128,18 @@ not pieces from the shop), kept in Shopify's Files (Content → Files, named `mj
 ## A piece's window
 
 The window that opens on a piece (`src/components/QuickView.tsx`, styles under "Quick
-view") always fits one screen: the name and price, the choices (metal, carat weight, ring
-size or length) and the Add to bag and wishlist buttons show together with no scrolling,
+view") always fits one screen: the name and price, the choices (metal, colour, carat weight,
+ring size or length) and the Add to bag and wishlist buttons show together with no scrolling,
 on every screen from small phones to large monitors. The photos give way first; only on
 the smallest screens does the details list scroll, inside its own box. Phones get the
 whole screen, with the photos at the top to swipe through; laptops get the photos on the
 left. After changing it, open every piece at phone, tablet and laptop sizes and check that
 nothing is cut off.
+
+The metal is asked for in two steps (`src/components/OptionPicker.tsx`): 10K, 14K, 18K or
+Silver, then the gold's colour. A window opens on 14K white gold, or on what its link names
+(`?variant=…`), and a choice stays when another one changes. "Ask for the price" puts all of
+them in the message.
 
 ## Shape pictures
 

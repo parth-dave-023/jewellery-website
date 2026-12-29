@@ -231,7 +231,7 @@ export default function Hero() {
         <div className="hero-photo-scrim" aria-hidden />
         <div className="container hero-photo-inner">
           <div className="hero-photo-copy rise">
-            <span className="eyebrow">WHITE GOLD · YELLOW GOLD · ROSE GOLD</span>
+            <span className="eyebrow">10K · 14K · 18K GOLD · SILVER</span>
             <p className="hero-photo-lede">Open any piece to see it from every side, worn, and in all three golds.</p>
             <div className="hero-ctas">
               <button className="btn-ink" onClick={scrollToShop}>

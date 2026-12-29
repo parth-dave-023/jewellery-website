@@ -12,11 +12,10 @@ import {
   NEW_ARRIVALS,
   PHOTO_WIDTHS,
   TYPES,
+  allMetalsLabel,
   canHover,
   caratLabel,
   displayName,
-  metalLabel,
-  optionsOf,
   shapeLabel,
   sized,
   specLine,
@@ -266,10 +265,9 @@ export function InMotion() {
 export function HowWeList() {
   const { dispatch } = useStore()
   const p = SPEC_EXAMPLE
-  const golds = p ? [...new Set(optionsOf(p).flatMap((o) => o.metals))] : []
   const rows: [string, string | undefined][] = p
     ? [
-        ['Metal', metalLabel({ ...p, metals: golds })],
+        ['Metal', allMetalsLabel(p)],
         ['Stones', p.stoneDetail ?? shapeLabel(p)],
         ['Total carat weight', p.carat !== undefined ? caratLabel(p.carat) : undefined],
         ['Metal weight', p.metalWeight !== undefined ? `${p.metalWeight.toFixed(2)} g` : undefined],
@@ -310,7 +308,7 @@ export function HowWeList() {
           <span className="eyebrow">HOW WE LIST A PIECE</span>
           <h2 id="listing-title">The numbers, written down</h2>
           <p>
-            A listing should tell you what a jeweller would across the counter: the golds a piece comes in, how many
+            A listing should tell you what a jeweller would across the counter: the metals a piece comes in, how many
             stones it has, how each one is cut and how big it is, and what they weigh together. Some of our names use
             words from the workshop, so here is what they mean.
           </p>

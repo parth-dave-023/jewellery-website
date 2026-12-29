@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { cameBackSent, deliver, keepDraft, readDraft, spamCheck, type Draft } from '../contact'
 import { foreignCurrency } from '../currency'
-import { PRODUCTS, canHover, described, displayName, sized, specLine, type Product } from '../data/products'
+import { PRODUCTS, canHover, described, displayName, linkTo, sized, specLine, type Product, type Variant } from '../data/products'
 import { contactPageText } from '../native'
 import { shopInfo } from '../shopify'
 import { scrollToSection, useStore, type ContactWindowState } from '../store'
@@ -33,6 +33,8 @@ const STUCK = 'This is taking longer than usual. Please press Send message again
 interface Props {
   /** The piece they are asking about, if any. */
   piece?: Product
+  /** The option they chose for it (14K), if it comes in several. */
+  variant?: Variant
   /** The ring size or length they chose for it, if they did. */
   fit?: string
   /** The button's look: light on the terracotta panel. */
@@ -47,7 +49,7 @@ interface Props {
   onClose?: () => void
 }
 
-export default function ContactForm({ piece, fit, light, head, alreadySent, note, onClose }: Props) {
+export default function ContactForm({ piece, variant, fit, light, head, alreadySent, note, onClose }: Props) {
   const [sentBy, setSentBy] = useState<Draft | null>(() => (alreadySent ? readDraft() : null))
   const [another, setAnother] = useState(false)
   const thanks = useRef<HTMLDivElement>(null)
@@ -70,7 +72,7 @@ export default function ContactForm({ piece, fit, light, head, alreadySent, note
     return (
       <>
         {head}
-        <Fields piece={piece} fit={fit} light={light} note={note} another={another} onSent={setSentBy} />
+        <Fields piece={piece} variant={variant} fit={fit} light={light} note={note} another={another} onSent={setSentBy} />
       </>
     )
 
@@ -119,13 +121,13 @@ const read = (form: HTMLFormElement): Draft => ({
   body: fieldOf(form, 'body').value,
 })
 
-interface FieldsProps extends Pick<Props, 'piece' | 'fit' | 'light' | 'note'> {
+interface FieldsProps extends Pick<Props, 'piece' | 'variant' | 'fit' | 'light' | 'note'> {
   /** They pressed "Write another message": the cursor goes straight to it. */
   another: boolean
   onSent: (by: Draft) => void
 }
 
-function Fields({ piece, fit, light, note, another, onSent }: FieldsProps) {
+function Fields({ piece, variant, fit, light, note, another, onSent }: FieldsProps) {
   const { dispatch } = useStore()
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
@@ -134,13 +136,15 @@ function Fields({ piece, fit, light, note, another, onSent }: FieldsProps) {
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState<Problems>({})
   const [failed, setFailed] = useState<string | null>(note ?? null)
+  const about = piece && described(piece, fit, variant)
   const [start] = useState(() => {
     const d = readDraft()
-    // What they wrote about one piece doesn't turn up under another.
-    if (d.body && d.piece === piece?.id) return d
+    // What they wrote about one piece doesn't turn up under another. Under the same one it
+    // names the metal and size as they are chosen now.
+    if (d.body && d.piece === piece?.handle) return { ...d, body: d.about && about ? d.body.replace(d.about, () => about) : d.body }
     const currency = foreignCurrency()
     const price = `price${currency ? ` in ${currency}` : ''}`
-    return { ...d, body: piece ? `Please tell me the ${price} of the ${described(piece, fit)}.` : '' }
+    return { ...d, body: about ? `Please tell me the ${price} of the ${about}.` : '' }
   })
 
   const go = (to: Stage, say: string | null = null) => {
@@ -160,7 +164,7 @@ function Fields({ piece, fit, light, note, another, onSent }: FieldsProps) {
     if (outcome === 'check' && el.isConnected) return HTMLFormElement.prototype.submit.call(el)
     const say = outcome === 'sent' ? undefined : outcome === 'refused' ? REFUSED : NO_ANSWER
     // They closed the window or moved on in the meantime: they still hear how it went.
-    if (!el.isConnected) return dispatch({ type: 'openContact', piece: piece?.id, fit, sent: !say, note: say })
+    if (!el.isConnected) return dispatch({ type: 'openContact', piece: piece?.id, variantId: variant?.id, fit, sent: !say, note: say })
     if (say) go('idle', say)
     else onSent(by)
   }
@@ -209,7 +213,7 @@ function Fields({ piece, fit, light, note, another, onSent }: FieldsProps) {
   }
 
   const change = (k: Field) => (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    keepDraft(k === 'body' ? { body: e.currentTarget.value, piece: piece?.id } : { [k]: e.currentTarget.value })
+    keepDraft(k === 'body' ? { body: e.currentTarget.value, piece: piece?.handle, about } : { [k]: e.currentTarget.value })
     if (problems[k]) setProblems({ ...problems, [k]: undefined })
   }
 
@@ -247,9 +251,9 @@ function Fields({ piece, fit, light, note, another, onSent }: FieldsProps) {
         <input type="hidden" name="form_type" value="contact" />
         <input type="hidden" name="utf8" value="✓" />
         {/* For the shop's email: which piece it is, exactly, whatever they change in the message. */}
-        {piece && <input type="hidden" name="contact[piece]" value={described(piece)} />}
+        {piece && <input type="hidden" name="contact[piece]" value={described(piece, undefined, variant)} />}
         {piece && fit && <input type="hidden" name="contact[size]" value={fit} />}
-        {piece && <input type="hidden" name="contact[link]" value={window.location.origin + piece.link} />}
+        {piece && <input type="hidden" name="contact[link]" value={window.location.origin + linkTo(piece, variant)} />}
 
         <div className="cf-fields">
           <div className="cf-field">
@@ -323,11 +327,12 @@ export function ContactWindow() {
   return state.contact ? <OpenWindow key={JSON.stringify(state.contact)} {...state.contact} /> : null
 }
 
-function OpenWindow({ piece: pieceId, fit, sent, note }: ContactWindowState) {
+function OpenWindow({ piece: pieceId, variantId, fit, sent, note }: ContactWindowState) {
   const { dispatch } = useStore()
   const box = useRef<HTMLDivElement>(null)
   const pressedOutside = useRef(false)
   const piece = pieceId ? PRODUCTS.find((p) => p.id === pieceId) : undefined
+  const variant = piece?.variants?.find((v) => v.id === variantId)
   const close = () => dispatch({ type: 'closeContact' })
 
   useEffect(() => {
@@ -369,6 +374,7 @@ function OpenWindow({ piece: pieceId, fit, sent, note }: ContactWindowState) {
         </button>
         <ContactForm
           piece={piece}
+          variant={variant}
           fit={fit}
           alreadySent={sent}
           note={note}
@@ -379,7 +385,7 @@ function OpenWindow({ piece: pieceId, fit, sent, note }: ContactWindowState) {
               <div>
                 <span className="eyebrow">{piece ? 'ASK FOR THE PRICE' : 'CONTACT US'}</span>
                 <h2>{piece ? displayName(piece) : 'Write to us'}</h2>
-                {piece && <p className="cw-spec">{[specLine(piece), fit].filter(Boolean).join(' · ')}</p>}
+                {piece && <p className="cw-spec">{[specLine(piece, variant), fit].filter(Boolean).join(' · ')}</p>}
               </div>
             </div>
           }

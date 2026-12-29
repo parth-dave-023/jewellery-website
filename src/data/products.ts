@@ -1,5 +1,5 @@
 import { formatAmount, formatPrice, rateNow } from '../currency'
-import { fileName, isShopify, loadCatalog, toProducts } from '../shopify'
+import { PURITY, fileName, isShopify, loadCatalog, toProducts } from '../shopify'
 import { DISPLAY_ORDER, DUPLICATES, GROUPS, LEAD_PHOTO, type DesignGroup } from './curation'
 import { previewProducts } from './previewCatalog'
 
@@ -14,7 +14,7 @@ export type Style =
   | 'Cluster' | 'Bangle' | 'Statement' | 'Minimalist'
 export type CaratBucket = 'under1' | '1to2' | '2to5' | '5to10' | '10to20' | '20plus'
 
-/** One purchasable option of a piece (e.g. a hoop diameter or a metal). */
+/** One purchasable option of a piece (e.g. a hoop diameter, or 14K). */
 export interface Variant {
   /** Shopify variant id. */
   id: number
@@ -34,8 +34,9 @@ export interface ProductVideo {
 
 /**
  * One piece in one metal. A Shopify product with a Metal option (White / Yellow / Rose
- * Gold) gives one of these per metal, each with that metal's photos, price and film
- * (see toProducts in shopify.ts); together they make one card.
+ * Gold, Silver) gives one of these per metal, each with that metal's photos, prices and
+ * film (see toProducts in shopify.ts); together they make one card. A gold's purities
+ * (10K, 14K, 18K) are its `variants`, with 'Purity' as their optionName.
  */
 export interface Product {
   /** The Shopify handle; for a second or third metal the handle plus "~yellow-gold". */
@@ -54,8 +55,10 @@ export interface Product {
   metals: Metal[]
   /** The metals are combined in the one piece (e.g. rose and white gold), not alternatives. */
   twoTone?: boolean
-  /** e.g. 14K, 18K, 925. */
+  /** e.g. 14K, 18K, 925. Blank on a gold to choose the purity of (see purityOf). */
   purity?: string
+  /** The metal in the photos and the film, when that isn't the piece's own (silver: white gold). */
+  shownIn?: Metal
   /** e.g. "Lab-grown diamond (CVD)". Only set when confirmed. */
   stone?: string
   /** Count, cut and size of the stones, e.g. "71 round stones, 2.3 mm". */
@@ -78,7 +81,7 @@ export interface Product {
   blurb?: string
   /** Shopify variant id of the default option. */
   variantId?: number
-  /** Set only when the piece comes in more than one option (e.g. Size, Metal). */
+  /** Set only when the piece comes in more than one option (e.g. Size, Purity). */
   optionName?: string
   variants?: Variant[]
   /** The name of its design, when Shopify gives one (spec.design): pieces with the same name share a card. */
@@ -363,18 +366,57 @@ export const SINGULAR: Record<ProductType, string> = {
   Pendants: 'Pendant',
 }
 
-/** "14K White Gold", "Sterling Silver", "14K White or Yellow Gold", "14K Rose & White Gold" — or nothing when unknown. */
-export const metalLabel = (p: Product): string | undefined => {
+/** What a gold is chosen in until the shopper picks another: the one the shop's Etsy prices are for. */
+const USUAL_PURITY = '14K'
+
+/** True for a gold that comes in several purities (10K, 14K, 18K). */
+export const hasPurities = (p: Product): boolean => p.optionName === PURITY && !!p.variants
+
+/**
+ * The purity a gold is chosen in: the one wanted, else the usual one, and never one that
+ * can't be bought while another can. Nothing for a piece without a choice of purity.
+ */
+export const purityOf = (p: Product, wanted?: string | null): Variant | undefined => {
+  if (!hasPurities(p)) return undefined
+  const forSale = p.variants!.filter((v) => canBuy(p, v))
+  const list = forSale.length ? forSale : p.variants!
+  return list.find((v) => v.label === wanted) ?? list.find((v) => v.label === USUAL_PURITY) ?? list[0]
+}
+
+/** The gold purities on offer in these pieces, lowest first: 10K, 14K, 18K. */
+export const puritiesIn = (list: Product[]): string[] =>
+  [...new Set(list.flatMap((p) => (hasPurities(p) ? p.variants!.map((v) => v.label) : [])))]
+    .sort((a, b) => parseInt(a) - parseInt(b))
+
+/** "A, B or C". */
+export const listed = (names: string[], last = 'or'): string => names.join(', ').replace(/, ([^,]+)$/, ` ${last} $1`)
+
+/**
+ * "White Gold", "14K White Gold" (`v` is the purity chosen), "Sterling Silver", "14K White
+ * or Yellow Gold", "14K Rose & White Gold" — or nothing when unknown.
+ */
+export const metalLabel = (p: Product, v?: Variant): string | undefined => {
   if (!p.metals.length) return undefined
   if (p.metals.length === 1 && p.metals[0] === 'Silver') return 'Sterling Silver'
   const golds = p.metals.filter((m) => m.endsWith('Gold'))
-  const list = (names: string[]) =>
-    p.twoTone ? names.join(' & ') : names.join(', ').replace(/, ([^,]+)$/, ' or $1')
+  const list = (names: string[]) => (p.twoTone ? names.join(' & ') : listed(names))
   const named =
     golds.length === p.metals.length && golds.length > 1
       ? `${list(golds.map((m) => m.replace(' Gold', '')))} Gold`
       : list(p.metals)
-  return p.purity ? `${p.purity} ${named}` : named
+  const purity = v && hasPurities(p) ? v.label : p.purity
+  return purity ? `${purity} ${named}` : named
+}
+
+/** Every metal a piece comes in: "10K, 14K or 18K White, Yellow or Rose Gold, or Sterling Silver". */
+export const allMetalsLabel = (p: Product): string | undefined => {
+  const options = optionsOf(p)
+  const metals = ALL_METALS.filter((m) => options.some((o) => o.metals.includes(m)))
+  const golds = metals.filter((m) => m.endsWith('Gold'))
+  const purities = puritiesIn(options)
+  const gold = metalLabel({ ...p, metals: golds, purity: purities.length ? listed(purities) : p.purity })
+  const others = metals.filter((m) => !golds.includes(m)).map((m) => metalLabel({ ...p, metals: [m], purity: undefined })!)
+  return [gold, ...others].filter(Boolean).join(', or ') || undefined
 }
 
 /** "Marquise & Round", for captions and the spec table. */
@@ -384,11 +426,11 @@ export const shapeLabel = (p: Product): string | undefined => (p.shapes.length ?
 export const caratLabel = (c: number): string => `${c.toFixed(2)} ct`
 
 /**
- * The piece in words, with the choices made for it: "Round Tennis Bracelet in white gold,
- * 26.00 ct, 7 in (17.8 cm)". For messages to the shop.
+ * The piece in words, with the choices made for it: "Round Tennis Bracelet in 14K white
+ * gold, 26.00 ct, 7 in (17.8 cm)". For messages to the shop.
  */
-export const described = (p: Product, fit?: string): string => {
-  const metal = metalLabel(p)?.replace(/[A-Z][a-z]+/g, (w) => w.toLowerCase())
+export const described = (p: Product, fit?: string, v?: Variant): string => {
+  const metal = metalLabel(p, v)?.replace(/[A-Z][a-z]+/g, (w) => w.toLowerCase())
   const carats = new Set(optionsOf(p).map((o) => o.carat)).size
   return [
     displayName(p) + (metal ? ` in ${metal}` : ''),
@@ -397,9 +439,13 @@ export const described = (p: Product, fit?: string): string => {
   ].filter(Boolean).join(', ')
 }
 
-/** One-line summary under a piece's name, built only from the facts we have. */
-export const specLine = (p: Product): string => {
-  const known = [metalLabel(p), p.carat !== undefined ? caratLabel(p.carat) : undefined].filter(Boolean)
+/** The address of a piece on the site, in the option chosen. */
+export const linkTo = (p: Product, v?: Variant): string => (v ? `/products/${p.handle}?variant=${v.id}` : p.link)
+
+/** One-line summary under a piece's name, built only from the facts we have (and the option chosen, in the bag). */
+export const specLine = (p: Product, v?: Variant): string => {
+  if (v && !hasPurities(p)) return `${v.label} · ${specLine(p)}`
+  const known = [metalLabel(p, v), p.carat !== undefined ? caratLabel(p.carat) : undefined].filter(Boolean)
   if (known.length) return known.join(' · ')
   return [p.type && SINGULAR[p.type], p.shapes[0] && `${p.shapes[0]} cut`].filter(Boolean).join(' · ')
 }
@@ -409,7 +455,7 @@ export const METAL_DOTS: Record<Metal, string> = {
   'White Gold': '#DDE1E4',
   'Rose Gold': '#D6A093',
   Platinum: '#C7CBCE',
-  Silver: '#BEC3C6',
+  Silver: '#A9AEB3',
 }
 
 /** Backdrop behind a piece's photo while it loads: white, like the photos (--photo in global.css). */
@@ -480,7 +526,7 @@ const searchWords = (p: Product): string[] => {
   let found = SEARCH_WORDS.get(p.id)
   if (!found) {
     // The handle too: it ends with the piece's code, so the shop can look a piece up by it.
-    const facts = [p.name, displayName(p), p.type, p.type && SINGULAR[p.type], p.style, p.stone, p.stoneDetail, metalLabel(p), ...p.metals, ...p.shapes, p.handle]
+    const facts = [p.name, displayName(p), p.type, p.type && SINGULAR[p.type], p.style, p.stone, p.stoneDetail, metalLabel(p), p.purity, ...puritiesIn([p]), ...p.metals, ...p.shapes, p.handle]
     if (p.carat !== undefined) facts.push(caratLabel(p.carat), 'carat')
     found = wordsIn(facts.filter(Boolean).join(' '))
     SEARCH_WORDS.set(p.id, found)

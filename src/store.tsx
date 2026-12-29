@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import {
   EMPTY_FILTERS,
   TAX_RATE,
@@ -117,6 +117,8 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
 export interface ContactWindowState {
   /** The piece being asked about, if any. */
   piece?: string
+  /** The option chosen for it (14K), if it comes in several. */
+  variantId?: number
   /** The ring size or length chosen for it, if one was. */
   fit?: string
   /** Opens it on "Message sent": Shopify took the message on a page of its own, or after the form was closed. */
@@ -137,6 +139,8 @@ interface State {
   wishlistOpen: boolean
   searchOpen: boolean
   quickViewId: string | null
+  /** The option the piece's window starts on, when a link names one (…?variant=…). */
+  quickVariantId?: number
   contact: ContactWindowState | null
   orderNo: string | null
   /** The bag is being handed to Shopify's checkout (the button waits meanwhile). */
@@ -148,8 +152,8 @@ interface State {
 /**
  * Shopify gives every product and collection its own URL (the admin's "View"
  * link, shared links, search engines). The storefront is a single page, so when
- * it is opened on one of those URLs it starts on that piece (in the metal the link
- * names, ?variant=…) or that category, with any filters the link asks for.
+ * it is opened on one of those URLs it starts on that piece (in the metal and purity
+ * the link names, ?variant=…) or that category, with any filters the link asks for.
  */
 const startFromUrl = (): Partial<State> => {
   if (typeof window === 'undefined') return {}
@@ -159,8 +163,9 @@ const startFromUrl = (): Partial<State> => {
     const handle = resolveHandle(linked)
     const variant = Number(new URLSearchParams(window.location.search).get('variant'))
     const of = PRODUCTS.filter((p) => p.handle === handle)
-    const product = of.find((p) => p.variantId === variant) ?? of.find((p) => p.id === handle)
-    if (product) return { quickViewId: product.id }
+    const named = of.find((p) => p.variantId === variant || p.variants?.some((v) => v.id === variant))
+    const product = named ?? of.find((p) => p.id === handle)
+    if (product) return { quickViewId: product.id, quickVariantId: named && variant }
   }
   // Shopify's own search address (/search?q=…): start on the pieces that match.
   const query = /\/search$/.test(path) && new URLSearchParams(window.location.search).get('q')?.trim()
@@ -281,13 +286,13 @@ const reducer = (s: State, a: Action): State => {
     case 'setSearch':
       return { ...s, searchOpen: a.open, menuOpen: false }
     case 'openQuick':
-      return { ...s, quickViewId: a.id, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+      return { ...s, quickViewId: a.id, quickVariantId: undefined, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
     case 'closeQuick':
       return { ...s, quickViewId: null }
     case 'openContact':
       return {
         ...s,
-        contact: { piece: a.piece, fit: a.fit, sent: a.sent, note: a.note },
+        contact: { piece: a.piece, variantId: a.variantId, fit: a.fit, sent: a.sent, note: a.note },
         quickViewId: null,
         menuOpen: false,
         drawerOpen: false,
@@ -407,8 +412,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('pageshow', onShow)
   }, [])
 
-  // Keep the bag and wishlist in this browser whenever they change.
-  useEffect(() => {
+  // Keep the bag and wishlist in this browser whenever they change: as part of the tap itself
+  // (useLayoutEffect), so nothing is lost when the page is left straight after it.
+  useLayoutEffect(() => {
     const cart = [...state.cart, ...heldBack.cart]
     const wishlist = [...state.wishlist, ...heldBack.wishlist]
     local.set(SAVED_KEY, JSON.stringify({ cart, wishlist }))

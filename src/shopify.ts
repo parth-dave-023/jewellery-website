@@ -166,14 +166,24 @@ const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 /** A photo's file name without its folder, extension or CDN settings. */
 export const fileName = (url: string): string => (url.split('?')[0].split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '')
 
+/** The option that gives a gold its purity: 10K, 14K or 18K (see `optionName` in products.ts). */
+export const PURITY = 'Purity'
+
+/** What a variant is made of. Shopify joins its options with " / ": "White Gold / 14K", "Silver / 925". */
+const madeOf = (v: InjectedVariant): { metal?: Metal; purity?: string } => {
+  const [metal, purity] = v.title.split(' / ')
+  return { metal: pick(metal, METALS), purity: text(purity) }
+}
+
 /**
- * True when the product's one Shopify option is its metal (Metal: White Gold / Yellow
- * Gold / Rose Gold). Such a piece becomes one app product per metal, each with its own
- * photos, price and part of the film, and the metals are then offered as swatches
- * (OptionPicker) like any design that comes in several metals.
+ * True when the product's first Shopify option is its metal (Metal: White Gold, Yellow
+ * Gold, Rose Gold, Silver), with or without a purity after it (Purity: 10K, 14K, 18K,
+ * 925). Such a piece becomes one app product per metal, each with its own photos, prices
+ * and part of the film, and the purities are that gold's options. OptionPicker offers
+ * them all together, like any design that comes in several metals.
  */
 const comesInMetals = (p: InjectedProduct): boolean =>
-  /^(metal|gold)\b/i.test(p.optionName ?? '') && !!p.variants?.length && p.variants.every((v) => pick(v.title, METALS))
+  /^(metal|gold)\b/i.test(p.optionName ?? '') && !!p.variants?.length && p.variants.every((v) => madeOf(v).metal)
 
 /** The metal a photo shows, said in its file name ("…-yellow-gold-…"); none: it goes with every metal. */
 const metalInPhoto = (url: string): Metal | undefined => {
@@ -194,46 +204,68 @@ const filmPart = (film: string, metal: Metal): [from: number, to: number] | null
   return null
 }
 
-const inEachMetal = (whole: Product, p: InjectedProduct): Product[] =>
-  (p.variants ?? []).map((v, i): Product => {
-    const metal = v.title as Metal
-    const shown = whole.images.filter((u) => (metalInPhoto(u) ?? metal) === metal)
+const inEachMetal = (whole: Product, p: InjectedProduct): Product[] => {
+  const metals = new Map<Metal, InjectedVariant[]>()
+  for (const v of p.variants ?? []) {
+    const metal = madeOf(v).metal!
+    metals.set(metal, [...(metals.get(metal) ?? []), v])
+  }
+  return [...metals].map(([metal, made], i): Product => {
+    // Silver has no photos of its own: it is shown in white gold, and its window says so.
+    const own = metal !== 'Silver' || whole.images.some((u) => metalInPhoto(u) === metal)
+    const look = own ? metal : 'White Gold'
+    const shown = whole.images.filter((u) => (metalInPhoto(u) ?? look) === look)
     const images = shown.length ? shown : whole.images
-    const part = p.film ? filmPart(p.film, metal) : undefined
-    const price = Number(v.price) || 0
+    const part = p.film ? filmPart(p.film, look) : undefined
+    const purities = made
+      .map((v) => toVariant(v, madeOf(v).purity ?? ''))
+      .sort((a, b) => parseInt(a.label) - parseInt(b.label))
+    const [first] = purities
     return {
       ...whole,
+      ...pricesOf(purities),
       // The first metal keeps the product's own name on the site; "~" never occurs in a Shopify handle.
       id: i === 0 ? whole.id : `${whole.id}~${slug(metal)}`,
-      link: i === 0 ? whole.link : `${whole.link}?variant=${v.id}`,
+      link: i === 0 ? whole.link : `${whole.link}?variant=${first.id}`,
       metals: [metal],
       twoTone: undefined,
-      price,
-      available: !!v.available && price > 0,
-      max: typeof v.max === 'number' ? v.max : undefined,
+      purity: purities.length > 1 ? undefined : first.label || whole.purity,
+      shownIn: own ? undefined : look,
       images,
       // Shopify's still of the film shows only the first metal, and on grey where the film is white: use the photo.
       video: part === null || !whole.video ? undefined : { ...whole.video, part, poster: part ? images[0] : whole.video.poster },
       design: whole.design ?? whole.name,
-      variantId: v.id,
-      optionName: undefined,
-      variants: undefined,
+      optionName: purities.length > 1 ? PURITY : undefined,
+      variants: purities.length > 1 ? purities : undefined,
     }
   })
+}
+
+const toVariant = (v: InjectedVariant, label: string): Variant => ({
+  id: v.id,
+  label,
+  price: Number(v.price) || 0,
+  available: !!v.available,
+  max: typeof v.max === 'number' ? v.max : undefined,
+})
+
+/** What a piece costs and whether it can be bought, from the options it comes in. */
+const pricesOf = (variants: Variant[]): Pick<Product, 'price' | 'available' | 'max' | 'variantId'> => {
+  const sellable = variants.filter((v) => v.available && v.price > 0)
+  const priced = variants.filter((v) => v.price > 0).map((v) => v.price)
+  const first: Variant | undefined = sellable[0] ?? variants[0]
+  return {
+    price: priced.length ? Math.min(...priced) : 0,
+    available: sellable.length > 0,
+    max: first?.max,
+    variantId: first?.id,
+  }
+}
 
 /** Map Shopify's catalogue (as injected by the theme) to the app's Product shape. */
 export function toProducts(raw: InjectedProduct[]): Product[] {
   return raw.flatMap((p): Product[] => {
-    const variants: Variant[] = (p.variants ?? []).map((v) => ({
-      id: v.id,
-      label: v.title,
-      price: Number(v.price) || 0,
-      available: !!v.available,
-      max: typeof v.max === 'number' ? v.max : undefined,
-    }))
-    const sellable = variants.filter((v) => v.available && v.price > 0)
-    const priced = variants.filter((v) => v.price > 0).map((v) => v.price)
-    const first = sellable[0] ?? variants[0]
+    const variants = (p.variants ?? []).map((v) => toVariant(v, v.title))
     const multi = variants.length > 1
     const id = p.handle || String(p.id)
     const whole: Product = {
@@ -251,15 +283,12 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
       carat: num(p.carat),
       metalWeight: num(p.metalWeight),
       style: pick(p.style, STYLES),
-      price: priced.length ? Math.min(...priced) : 0,
-      available: sellable.length > 0,
-      max: first?.max,
+      ...pricesOf(variants),
       tag: p.tag === 'New' || p.tag === 'Bestseller' ? p.tag : undefined,
       images: p.images ?? [],
       video: pickVideo(p),
       blurb: p.blurb || undefined,
       design: text(p.design)?.replace(/\s+/g, ' '),
-      variantId: first?.id,
       optionName: multi ? p.optionName || 'Option' : undefined,
       variants: multi ? variants : undefined,
     }

@@ -115,7 +115,7 @@ export default function CartDrawer() {
                 </div>
                 <div className="line-info">
                   <span className="line-name">{p.name}</span>
-                  <span className="line-spec">{[variant?.label, specLine(p)].filter(Boolean).join(' · ')}</span>
+                  <span className="line-spec">{specLine(p, variant)}</span>
                   {fit && <span className="line-spec line-fit">{fit.name}: {fit.value}</span>}
                   <div className="line-row">
                     <span className="stepper">

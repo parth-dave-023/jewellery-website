@@ -12,8 +12,10 @@ export interface Draft {
   email: string
   phone: string
   body: string
-  /** The piece the message is about, when it was started from one. */
+  /** The piece the message is about (its Shopify handle), when it was started from one. */
   piece?: string
+  /** How the message named that piece and the choices made for it. */
+  about?: string
 }
 
 const DRAFT_KEY = 'mj-message'

@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   PRODUCTS,
   caratLabel,
   canBuy,
   displayName,
+  hasPurities,
   mediaBackground,
   metalLabel,
   optionsOf,
   posterWidth,
   priceLabel,
+  purityOf,
   shapeLabel,
   sized,
   srcSetFor,
@@ -30,7 +32,7 @@ const mediaOf = (p: Product): string[] => [...p.images, ...(p.video ? ['video'] 
 const viewOf = (m: string): string | undefined => (m === 'video' ? m : fileName(m).match(/-mj[a-z]\d+-(\w+)$/)?.[1])
 
 /**
- * A piece's window. The rule for it: the choices (metal, carat weight, size or
+ * A piece's window. The rule for it: the choices (metal, colour, carat weight, size or
  * length) and the Add to bag and wishlist buttons are always on screen together,
  * with no scrolling, on every screen from a small phone up. So the window is sized
  * to the screen, and the photos give way first: on a short phone they shrink, never
@@ -46,22 +48,28 @@ export default function QuickView() {
 
   const media = product ? mediaOf(product) : []
   const [active, setActive] = useState(0)
-  const [variantId, setVariantId] = useState<number | null>(null)
+  /** The option chosen, by its name ("14K", or a hoop's "15 mm"). */
+  const [choice, setChoice] = useState<string | null>(null)
   const [fitValue, setFitValue] = useState<string | null>(null)
   const track = useRef<HTMLDivElement>(null)
   const settle = useRef<number | undefined>(undefined)
   const last = useRef<Product | null>(null)
 
-  useEffect(() => {
+  // While the window is being drawn (useLayoutEffect), not just after: a quick first tap on one
+  // of the choices would be undone.
+  useLayoutEffect(() => {
     // Another metal or carat of the same design stays on the same view, so the two can be
     // compared; a piece opened afresh starts on its first photo.
     const before = last.current
-    const shown = before?.group && before.group === product?.group ? mediaOf(before) : []
+    const sameDesign = !!before?.group && before.group === product?.group
+    const shown = sameDesign ? mediaOf(before) : []
     const view = shown[active] && viewOf(shown[active])
     last.current = product ?? null
     const at = shown.length === media.length ? active : Math.max(0, media.findIndex((m) => !!view && viewOf(m) === view))
     setActive(at)
-    setVariantId(null)
+    // The purity stays too when the gold's colour, the carat weight or silver is picked.
+    const linked = product?.variants?.find((v) => v.id === state.quickVariantId)?.label
+    setChoice((c) => linked ?? (sameDesign ? c : null))
     if (track.current) track.current.scrollLeft = at * track.current.clientWidth
     // Switching to another metal or carat of the same design keeps the ring size or
     // length already chosen; a piece opened afresh starts with none chosen.
@@ -85,10 +93,12 @@ export default function QuickView() {
   const wished = state.wishlist.includes(product.id)
   const poster = product.video?.poster ?? product.images[0]
 
-  // Options (e.g. hoop sizes) become a picker once the piece can be bought;
-  // until it is priced they are simply listed with the other details.
+  // A gold always has a purity chosen: 14K until they pick another. Other options (e.g. hoop
+  // sizes) become a picker once the piece can be bought; until it is priced they are simply
+  // listed with the other details.
   const priced = product.price > 0
-  const variant = product.variants?.find((v) => v.id === variantId)
+  const purity = purityOf(product, choice)
+  const variant = purity ?? product.variants?.find((v) => v.label === choice)
   // Shown in another currency: what checkout charges, once it is clear which option they want.
   const charged = chargedPrice(variant?.price ?? (product.variants ? 0 : product.price))
   const needsChoice = !!product.variants && !variant
@@ -105,14 +115,14 @@ export default function QuickView() {
   // and carat weight show in the picker when there is one to pick from.
   const specs = (
     [
-      ['Metal', shows.metal ? undefined : metalLabel(product)],
+      ['Metal', shows.metal ? undefined : metalLabel(product, purity)],
       ['Stone type', product.stone],
       ['Stones', product.stoneDetail],
       ['Stone shape', product.stoneDetail ? undefined : shapeLabel(product)],
       ['Total carat weight', !shows.carat && product.carat !== undefined ? caratLabel(product.carat) : undefined],
       ['Metal weight', product.metalWeight !== undefined ? `${product.metalWeight.toFixed(2)} g` : undefined],
       ['Style', product.style && styleLabel(product.style)],
-      [optionName, !priced ? product.variants?.map((v) => v.label).join(' · ') : undefined],
+      [optionName, !priced && !purity ? product.variants?.map((v) => v.label).join(' · ') : undefined],
     ] as [string, string | undefined][]
   ).filter((row): row is [string, string] => !!row[1])
 
@@ -245,8 +255,17 @@ export default function QuickView() {
           </div>
 
           <div className="qv-choose">
-            <OptionPicker options={options} current={product} onPick={(p) => dispatch({ type: 'openQuick', id: p.id })} layout="panel" />
-            {priced && product.variants && (
+            <OptionPicker
+              options={options}
+              current={product}
+              purity={purity}
+              onPick={(p, label) => {
+                if (label) setChoice(label)
+                if (p.id !== product.id) dispatch({ type: 'openQuick', id: p.id })
+              }}
+              layout="panel"
+            />
+            {priced && product.variants && !hasPurities(product) && (
               <div className="qv-option">
                 <span className="qv-option-label">
                   {optionName}
@@ -257,10 +276,10 @@ export default function QuickView() {
                     <button
                       key={v.id}
                       role="radio"
-                      aria-checked={v.id === variantId}
-                      className={`chip ${v.id === variantId ? 'active' : ''}`}
+                      aria-checked={v === variant}
+                      className={`chip ${v === variant ? 'active' : ''}`}
                       disabled={!canBuy(product, v)}
-                      onClick={() => setVariantId(v.id)}
+                      onClick={() => setChoice(v.label)}
                     >
                       {v.label}
                     </button>
@@ -323,7 +342,9 @@ export default function QuickView() {
               <>
                 <button
                   className="btn-ink grow"
-                  onClick={() => dispatch({ type: 'openContact', piece: product.id, fit: fitValue ?? undefined })}
+                  onClick={() =>
+                    dispatch({ type: 'openContact', piece: product.id, variantId: variant?.id, fit: fitValue ?? undefined })
+                  }
                 >
                   Ask for the price
                 </button>

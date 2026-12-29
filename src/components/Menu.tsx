@@ -148,7 +148,7 @@ function OpenMenu() {
           )}
 
           {METALS.length > 0 && (
-            <Group area="colour" title="Shop by gold colour">
+            <Group area="colour" title={METALS.every((m) => m.endsWith('Gold')) ? 'Shop by gold colour' : 'Shop by metal'}>
               <div className="menu-links">
                 {METALS.map((m) => (
                   <a key={m} className="menu-link" {...shop({ metals: [m] })}>
