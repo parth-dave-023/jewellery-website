@@ -175,12 +175,13 @@ const metalInPhoto = (url: string): Metal | undefined => {
 }
 
 /** The seconds of the film that show this metal, or null when the film doesn't show it. It starts a frame late, so
- *  that the last picture of the metal before never flashes by. */
+ *  that the last picture of the metal before never flashes by. The first metal does too: going to that frame makes
+ *  the browser show the film's own picture while it waits for a press. */
 const filmPart = (film: string, metal: Metal): [from: number, to: number] | null => {
   let at = 0
   for (const [, name, seconds] of film.matchAll(/([A-Za-z ]+?)\s+(\d+(?:\.\d+)?)/g)) {
     const to = at + Number(seconds)
-    if (name.trim() === metal) return [at && at + 0.04, to]
+    if (name.trim() === metal) return [at + 0.04, to]
     at = to
   }
   return null
@@ -204,8 +205,8 @@ const inEachMetal = (whole: Product, p: InjectedProduct): Product[] =>
       available: !!v.available && price > 0,
       max: typeof v.max === 'number' ? v.max : undefined,
       images,
-      // Shopify's still of the film is its very first frame, so it only suits the metal that comes first.
-      video: part === null || !whole.video ? undefined : { ...whole.video, part, poster: part?.[0] ? images[0] : whole.video.poster },
+      // Shopify's still of the film shows only the first metal, and on grey where the film is white: use the photo.
+      video: part === null || !whole.video ? undefined : { ...whole.video, part, poster: part ? images[0] : whole.video.poster },
       design: whole.design ?? whole.name,
       variantId: v.id,
       optionName: undefined,
