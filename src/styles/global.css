@@ -13,7 +13,7 @@
   --bg: #ffffff;          /* the page */
   --surface: #ffffff;     /* windows, cards, fields */
   --photo: #ffffff;       /* behind a photo until it has loaded: white, like the photos themselves */
-  --tint: #fbf6f0;        /* under the pointer, and behind pictures that are still loading */
+  --tint: #fbf6f0;        /* under the pointer */
   --chosen: rgba(180, 101, 63, 0.08); /* behind what is chosen */
   --breath: radial-gradient(ellipse 58% 50% at 42% 50%, rgba(255, 255, 255, 0.88) 45%, rgba(255, 255, 255, 0));
   --veil: rgba(70, 48, 36, 0.4);      /* over the page while a window is open */
@@ -1195,7 +1195,7 @@ a.icon-btn {
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: var(--tint);
+  background: var(--photo);
 }
 
 .hero-photo-img {
@@ -2612,7 +2612,7 @@ input[type='range'] {
   margin: 0;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--tint);
+  background: var(--photo);
   scroll-snap-align: start;
 }
 
