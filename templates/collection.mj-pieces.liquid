@@ -7,7 +7,7 @@
   src/shopify.ts on `main` puts them together.
 
   Only products published to the Online Store appear. Price, stock, options
-  (e.g. Metal), photos and video are the product's own Shopify fields; the
+  (Metal, Purity), photos and video are the product's own Shopify fields; the
   optional `spec` metafields add type / shape / metal / purity / stone /
   stone details / carat / metal weight / style / tag / blurb / design / film.
   Anything left blank is simply not shown by the app, and a piece can only be
@@ -16,6 +16,7 @@
   A piece in three golds has twelve photos: front, two more sides and worn, for each
   gold. The file name says which gold a photo shows ("…-rose-gold-…"), so the app can
   show the ones that go with the gold chosen; a photo without one goes with them all.
+  Silver has none and is shown in white gold.
 
   Each product is written with echo so it comes out as one compact line. Every video
   source is kept: Shopify gives one adaptive stream (m3u8) and one MP4, and browsers
