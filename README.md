@@ -30,6 +30,26 @@ not shown.
 A piece shows "Price on request" and cannot be added to the bag until it has both a price
 and stock in Shopify.
 
+## Prices in the visitor's currency
+
+Prices are typed into Shopify in US dollars, and Shopify's checkout charges US dollars. The
+pages show them in the currency of the country the visitor is in; the small button beside
+"Menu" opens a list where they can pick another country, which their browser remembers. All of
+it is in `src/currency.ts`, the button and list in `src/components/CurrencyPicker.tsx`:
+
+- The country comes from Shopify, which works it out from the visitor's internet address and
+  sends it with every page; no other service is asked. If it can't tell, prices stay in dollars.
+- The rates are Shopify's own daily file (`https://cdn.shopify.com/s/javascripts/currencies.js`).
+  `snippets/mj-catalog.liquid` asks for it at the top of the page. Without it prices are in
+  dollars, and opening the list tries again.
+- A converted price is rounded (four figures at most: ₹3,55,300). Beside it, and under the
+  bag's total, stands what checkout charges, to the cent. Visitors shown dollars see no such line.
+- Filters, sorting and links to a price range always work in dollars underneath.
+
+Checkout can only charge other currencies with Shopify Payments, which isn't offered to shops
+in India (December 2026). If that changes, switch the currencies on in Shopify admin → Markets
+and send the visitor's country along with the cart; the note about dollars then has to go.
+
 ## How the shop is arranged
 
 `src/data/curation.ts` decides the order pieces appear in, which photo each one leads

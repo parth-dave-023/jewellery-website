@@ -439,11 +439,17 @@ a.icon-btn {
   text-decoration: none;
 }
 
+/* Left of the logo: the menu, and the currency beside it. */
+.header-start {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+}
+
 /* The button that opens the menu, at the left of the logo on every screen; the same
    button, saying Close, sits in the same place in the open menu. Its lines start at the
    page margin, and its tap area reaches a little past them. */
 .menu-btn {
-  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -460,6 +466,146 @@ a.icon-btn {
 
 .menu-btn:hover {
   background: var(--hair-08);
+}
+
+/* The currency prices are shown in, and the list it opens right under it (CurrencyPicker.tsx). */
+.cur {
+  position: relative;
+}
+
+.cur-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 2px;
+  font: 400 13px/1 var(--ui);
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  transition: background 0.15s;
+}
+
+.cur-btn:hover,
+.cur-btn[aria-expanded='true'] {
+  background: var(--hair-08);
+}
+
+/* Its place is kept while the pre-written header waits for the app to fill it in. */
+.cur-code {
+  min-width: 2.5em;
+}
+
+.cur-btn svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+
+.cur-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.cur-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  max-height: min(460px, calc(100vh - 150px));
+  max-height: min(460px, calc(100dvh - 150px));
+  background: var(--surface);
+  border: 1px solid var(--hair-16);
+  border-radius: 2px;
+  box-shadow: 0 24px 48px -20px rgba(74, 46, 31, 0.35);
+  animation: menuIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cur-find {
+  flex: none;
+  height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-bottom: 1px solid var(--hair-12);
+  background: none;
+  color: var(--ink);
+  font: 400 15px/1 var(--ui);
+  appearance: none;
+}
+
+/* Without Chrome's blue cross */
+.cur-find::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cur-find::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+.cur-find:focus-visible {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.cur-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 16px;
+  text-align: left;
+  font: 400 15px/1.3 var(--ui);
+  color: var(--ink);
+  transition: background 0.15s;
+}
+
+.cur-row:hover {
+  background: var(--hair-08);
+}
+
+.cur-row[aria-current] {
+  background: var(--sand);
+}
+
+.cur-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.cur-row-code {
+  margin-left: auto;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.cur-auto {
+  min-height: 46px;
+  border-bottom: 1px solid var(--hair-12);
+}
+
+.cur-auto svg {
+  flex: none;
+  margin-left: -2px;
+}
+
+.cur-here {
+  color: var(--text-3);
+}
+
+.cur-rows {
+  position: relative; /* where a row is, is measured from here */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 0;
+}
+
+.cur-note {
+  padding: 12px 16px 10px;
+  font: 400 13.5px/1.45 var(--ui);
+  color: var(--text-3);
 }
 
 /* ============ Menu ============ */
@@ -3437,6 +3583,13 @@ input[type='range'] {
   font: 400 19px/1 var(--ui);
 }
 
+/* What checkout charges, beside a price in the visitor's own currency. */
+.qv-charged {
+  font: 400 13.5px/1 var(--ui);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
 .qv-price-row .card-tag.static {
   margin: 0;
 }
@@ -4375,6 +4528,26 @@ input[type='range'] {
   }
 }
 
+/* Phones and small tablets: the menu's three lines alone, a full 44px square, so the
+   currency fits beside them and the logo stays in the middle of the row. */
+@media (max-width: 719px) {
+  .header-inner .menu-btn {
+    justify-content: center;
+    width: 44px;
+    margin-left: -12px;
+    padding: 0;
+  }
+
+  .header-inner .menu-btn span {
+    display: none;
+  }
+
+  /* The account and the saved pieces are in the menu. */
+  .wide-only {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
   :root {
     --pad: 18px;
@@ -4515,21 +4688,33 @@ input[type='range'] {
     height: 62px;
   }
 
-  /* The three lines alone, a full 44px square, with the logo in the middle of the row. */
-  .header-inner .menu-btn {
-    justify-content: center;
-    width: 44px;
-    margin-left: -12px;
-    padding: 0;
+  /* The currency stands between the menu and the logo, and its list goes across the screen. */
+  .cur {
+    position: static;
+    margin-left: -5px;
   }
 
-  .header-inner .menu-btn span {
-    display: none;
+  .cur-btn {
+    gap: 3px;
+    padding: 0 3px;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
   }
 
-  /* The account and the saved pieces are in the menu. */
-  .wide-only {
-    display: none;
+  .cur-code {
+    min-width: 2em;
+  }
+
+  .cur-btn svg {
+    width: 9px;
+  }
+
+  .cur-panel {
+    top: calc(100% + 1px);
+    left: var(--pad);
+    right: var(--pad);
+    width: auto;
+    max-width: 360px;
   }
 
   .wordmark .wm-cat {
@@ -4602,7 +4787,15 @@ input[type='range'] {
 
 @media (max-width: 359px) {
   .header-inner > .wordmark {
-    zoom: 0.86;
+    zoom: 0.84;
+  }
+
+  .cur-btn {
+    font-size: 12px;
+  }
+
+  .cur-btn svg {
+    display: none;
   }
 
   .header-icons .icon-btn {
@@ -4764,7 +4957,8 @@ input[type='range'] {
     height: 44px;
   }
 
-  .fit-select {
+  .fit-select,
+  .cur-row {
     min-height: 44px;
   }
 

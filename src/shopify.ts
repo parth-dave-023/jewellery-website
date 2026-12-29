@@ -78,6 +78,8 @@ interface MJWindow {
   MJ_FEED?: { url: string; parts: Promise<FeedPart | null>[] }
   /** The catalogue written into the page itself: how the theme did it before MJ_FEED (250 pieces at most). */
   MJ_PRODUCTS?: InjectedProduct[]
+  /** The day's exchange rates, asked for at the top of the page as well (see currency.ts). */
+  MJ_RATES?: Promise<string>
 }
 const w = (typeof window !== 'undefined' ? window : {}) as unknown as MJWindow
 
@@ -89,6 +91,11 @@ const w = (typeof window !== 'undefined' ? window : {}) as unknown as MJWindow
  * compiled app, so the live site can never show a payment form that isn't Shopify's.
  */
 export const isShopify: boolean = import.meta.env.DEV ? !!w.MJ_SHOPIFY : true
+
+/** The currency Shopify keeps the prices in, and charges at checkout. */
+export const shopCurrency: string = w.MJ_SHOPIFY?.currency || 'USD'
+
+export const ratesAsked = w.MJ_RATES
 
 /** Shop details the theme passes along: the contact and about pages, and the policy pages. The
  *  shop's email address is not among them: customers write through the contact form. */

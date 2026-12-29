@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { render } from 'preact'
 import App from './App'
+import { moneyReady } from './currency'
 import './styles/global.css'
 
 // On Shopify the theme already writes the top of the page (offer banner, header and,
@@ -10,6 +11,12 @@ import './styles/global.css'
 // the hero text doesn't replay its entrance. (React-style createRoot() would empty
 // the page first.)
 const root = document.getElementById('root')!
+
+// The rates were asked for together with the catalogue, so they are normally here by now and
+// every price is drawn in the visitor's currency at once. If they are late, the shop's
+// currency shows until they come.
+await Promise.race([moneyReady, new Promise((done) => setTimeout(done, 600))])
+
 render(
   <StrictMode>
     <App />

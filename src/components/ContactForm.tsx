@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { cameBackSent, deliver, keepDraft, readDraft, spamCheck, type Draft } from '../contact'
+import { foreignCurrency } from '../currency'
 import { PRODUCTS, canHover, described, displayName, sized, specLine, type Product } from '../data/products'
 import { contactPageText } from '../native'
 import { shopInfo } from '../shopify'
@@ -137,7 +138,9 @@ function Fields({ piece, fit, light, note, another, onSent }: FieldsProps) {
     const d = readDraft()
     // What they wrote about one piece doesn't turn up under another.
     if (d.body && d.piece === piece?.id) return d
-    return { ...d, body: piece ? `Please tell me the price of the ${described(piece, fit)}.` : '' }
+    const currency = foreignCurrency()
+    const price = `price${currency ? ` in ${currency}` : ''}`
+    return { ...d, body: piece ? `Please tell me the ${price} of the ${described(piece, fit)}.` : '' }
   })
 
   const go = (to: Stage, say: string | null = null) => {

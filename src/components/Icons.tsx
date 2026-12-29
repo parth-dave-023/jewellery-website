@@ -46,6 +46,20 @@ export const BagIcon = ({ size = 19, strokeWidth = 1.4 }: IconProps) => (
   </svg>
 )
 
+export const ChevronIcon = ({ size = 10, strokeWidth = 2 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth}>
+    <path d="M4 8.5l8 8 8-8" />
+  </svg>
+)
+
+/** Where you are: a map pin. */
+export const PinIcon = ({ size = 16, strokeWidth = 1.4 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth}>
+    <path d="M12 21.5S5 15.8 5 10a7 7 0 0 1 14 0c0 5.8-7 11.5-7 11.5z" />
+    <circle cx="12" cy="10" r="2.5" />
+  </svg>
+)
+
 export const MailIcon = ({ size = 14, strokeWidth = 1.4 }: IconProps) => (
   <svg {...base(size)} strokeWidth={strokeWidth} aria-hidden="true">
     <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />

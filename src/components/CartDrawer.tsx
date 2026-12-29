@@ -2,15 +2,22 @@ import {
   PRODUCTS,
   canBuy,
   cardImageFor,
-  formatPrice,
   mediaBackground,
   priceLabel,
   sized,
   specLine,
 } from '../data/products'
 import { fitFor } from '../data/fit'
+import { chargedPrice, currencyName, formatPrice, formatSum } from '../currency'
+import { shopCurrency } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
+
+/** Under a total in the visitor's currency: what checkout charges, which is always in the shop's own. */
+export function PayNote({ className }: { className: string }) {
+  const charged = chargedPrice(useStore().subtotal)
+  return charged && <p className={className}>You pay in {currencyName(shopCurrency)} at checkout: {charged}</p>
+}
 
 export function WishlistPanel() {
   const { state, dispatch } = useStore()
@@ -78,7 +85,7 @@ export function WishlistPanel() {
 }
 
 export default function CartDrawer() {
-  const { state, dispatch, cartProducts, cartCount, subtotal, total, isShopify, checkout } = useStore()
+  const { state, dispatch, cartProducts, cartCount, total, isShopify, checkout } = useStore()
   if (!state.drawerOpen) return null
 
   return (
@@ -122,7 +129,7 @@ export default function CartDrawer() {
                         +
                       </button>
                     </span>
-                    <span className="line-price">{formatPrice(price * qty)}</span>
+                    <span className="line-price">{formatSum([{ price, qty }])}</span>
                   </div>
                 </div>
                 <button className="line-remove" onClick={() => dispatch({ type: 'removeItem', key })}>
@@ -136,8 +143,9 @@ export default function CartDrawer() {
           <div className="drawer-foot">
             <div className="foot-row total">
               <span>Subtotal</span>
-              <span>{formatPrice(subtotal)}</span>
+              <span>{formatSum(cartProducts)}</span>
             </div>
+            <PayNote className="foot-note pay" />
             {/* On the store this is always the real note; the demo total is for local previews only. */}
             {!import.meta.env.DEV || isShopify ? (
               <p className="foot-note">Taxes &amp; shipping calculated at checkout</p>

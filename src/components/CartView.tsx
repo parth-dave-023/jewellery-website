@@ -1,5 +1,7 @@
-import { cardImageFor, formatPrice, mediaBackground, sized, specLine } from '../data/products'
+import { formatPrice, formatSum } from '../currency'
+import { cardImageFor, mediaBackground, sized, specLine } from '../data/products'
 import { useStore } from '../store'
+import { PayNote } from './CartDrawer'
 import { LockIcon } from './Icons'
 
 export default function CartView() {
@@ -50,7 +52,7 @@ export default function CartView() {
                       </button>
                     </div>
                   </div>
-                  <span className="line-total">{formatPrice(price * qty)}</span>
+                  <span className="line-total">{formatSum([{ price, qty }])}</span>
                 </div>
               )
             })}
@@ -62,8 +64,9 @@ export default function CartView() {
               <>
                 <div className="foot-row grand">
                   <span>SUBTOTAL</span>
-                  <span>{formatPrice(subtotal)}</span>
+                  <span>{formatSum(cartProducts)}</span>
                 </div>
+                <PayNote className="secure-line pay" />
                 <p className="secure-line">Taxes &amp; shipping calculated at checkout</p>
               </>
             ) : (

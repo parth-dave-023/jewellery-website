@@ -1,21 +1,18 @@
 import {
   CARAT_BUCKETS,
-  HAS_PRICE_RANGE,
   METALS,
   METAL_DOTS,
-  PRICE_CAP,
-  PRICE_MIN,
-  PRICE_STEP,
   SHAPES,
   STYLES,
   TYPES,
   countFor,
-  formatPrice,
+  hasPriceRange,
   styleLabel,
 } from '../data/products'
 import { useStore } from '../store'
 import DiamondIcon from './DiamondIcon'
 import { CheckIcon } from './Icons'
+import PriceSlider from './PriceSlider'
 
 function CheckRow({
   label,
@@ -115,19 +112,10 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
         </section>
       )}
 
-      {HAS_PRICE_RANGE && (
+      {hasPriceRange() && (
         <section className="rail-sec">
           <h4 className="rail-title">PRICE</h4>
-          <input
-            type="range"
-            min={PRICE_MIN}
-            max={PRICE_CAP}
-            step={PRICE_STEP}
-            value={f.priceMax}
-            onChange={(e) => dispatch({ type: 'setPrice', value: +e.target.value })}
-            aria-label="Maximum price"
-          />
-          <div className="price-readout">Up to {formatPrice(f.priceMax)}</div>
+          <PriceSlider label="Maximum price" />
         </section>
       )}
 

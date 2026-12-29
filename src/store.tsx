@@ -17,6 +17,7 @@ import {
 } from './data/products'
 import { fitFor, fitOk } from './data/fit'
 import { cameBackSent } from './contact'
+import { useMoney, type Money } from './currency'
 import { contactPageText, nativeHtml } from './native'
 import { catalogState, isShopify, copyBagToShopifyCart, shopifyCartCount } from './shopify'
 
@@ -341,6 +342,8 @@ export interface Store {
   activeChipCount: number
   /** True when running inside the Shopify theme (real catalogue + checkout). */
   isShopify: boolean
+  /** The currency prices are shown in. */
+  money: Money
   /* helpers */
   scrollToShop: () => void
   shopWithFilters: (filters: Partial<Filters>) => void
@@ -373,6 +376,7 @@ export const scrollToSection = (
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
+  const money = useMoney()
   const handingOff = useRef(false)
 
   useEffect(() => {
@@ -485,12 +489,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cartProducts,
       activeChipCount,
       isShopify,
+      money,
       scrollToShop: scrollToShopEl,
       shopWithFilters,
       goToSection,
       checkout,
     }
-  }, [state])
+    // A new currency draws everything that shows a price again (formatPrice reads it).
+  }, [state, money])
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
 }

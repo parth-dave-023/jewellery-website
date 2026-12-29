@@ -1,3 +1,4 @@
+import { formatAmount, formatPrice, rateNow } from '../currency'
 import { fileName, isShopify, loadCatalog, toProducts } from '../shopify'
 import { DISPLAY_ORDER, DUPLICATES, GROUPS, LEAD_PHOTO, type DesignGroup } from './curation'
 import { previewProducts } from './previewCatalog'
@@ -287,31 +288,61 @@ export const CARAT_BUCKETS = ALL_CARAT_BUCKETS.filter((b) =>
 /** Pieces marked New in Shopify, in display order. */
 export const NEW_ARRIVALS = PRODUCTS.filter((p) => p.tag === 'New')
 
-/* The price slider spans the real price range; it is hidden until at least two
-   different prices exist. */
 const PRICES = PRODUCTS.map((p) => p.price).filter((n) => n > 0)
-const TOP_PRICE = Math.max(0, ...PRICES)
-export const PRICE_STEP = TOP_PRICE <= 2000 ? 50 : TOP_PRICE <= 10000 ? 100 : TOP_PRICE <= 50000 ? 500 : 1000
-const stepUp = (n: number) => Math.ceil(n / PRICE_STEP) * PRICE_STEP
-export const PRICE_CAP = stepUp(TOP_PRICE)
-export const PRICE_MIN = PRICES.length ? stepUp(Math.min(...PRICES)) : 0
-export const HAS_PRICE_RANGE = PRICE_CAP > PRICE_MIN
+/** The dearest piece's price: a price limit this high is no limit. */
+export const PRICE_CAP = Math.max(0, ...PRICES)
 export const HAS_PRICES = PRICES.length > 0
 export const HAS_CARATS = CARAT_BUCKETS.length > 0
 export const TAX_RATE = 0.03
 
-export const formatPrice = (n: number) =>
-  '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
+/* Price limits are kept in the shop's currency, like the prices themselves. The slider and the
+   menu's ranges offer them in round numbers of the currency on show (see currency.ts). */
 
-/** A price range as the chips and the menu write it: "Up to $1,000", "$1,000 – $2,500", "$10,000 and up". */
+/** The nearest round number, one that starts with these figures: ₹46,750 is about ₹50,000. */
+const roundNumber = (n: number, figures: number[]): number => {
+  const ten = 10 ** Math.floor(Math.log10(n))
+  const off = (x: number) => Math.abs(Math.log(x / n))
+  return [...figures, 10].map((f) => f * ten).reduce((best, x) => (off(x) < off(best) ? x : best))
+}
+
+/** The price slider in the currency on show: from the first step that has a piece to the one that has them all. */
+export const priceScale = (): { min: number; max: number; step: number } => {
+  if (!HAS_PRICES) return { min: 0, max: 0, step: 1 }
+  const rate = rateNow()
+  const step = Math.max(1, roundNumber((PRICE_CAP * rate) / 100, [1, 2, 5]))
+  const stepUp = (price: number) => Math.ceil((price * rate) / step) * step
+  return { min: stepUp(Math.min(...PRICES)), max: stepUp(PRICE_CAP), step }
+}
+
+/** The slider only makes sense between two different prices. */
+export const hasPriceRange = (): boolean => {
+  const { min, max } = priceScale()
+  return max > min
+}
+
+/** A price range as the chips write it: "Up to $1,000", "$1,000 – $2,500", "$10,000 and up". */
 export const priceRangeLabel = (min: number, max: number): string =>
   min <= 0 ? `Up to ${formatPrice(max)}` : max >= PRICE_CAP ? `${formatPrice(min)} and up` : `${formatPrice(min)} – ${formatPrice(max)}`
 
 /** "Shop by price" in the menu: the ranges that hold at least one piece. Empty until pieces have prices. */
-export const PRICE_BANDS: { min: number; max: number; label: string }[] = [0, 500, 1000, 2500, 5000, 10000]
-  .map((min, i, steps) => ({ min, max: Math.min(steps[i + 1] ?? Infinity, PRICE_CAP) }))
-  .filter(({ min, max }) => PRICES.some((n) => n >= min && n <= max && n > 0))
-  .map((b) => ({ ...b, label: priceRangeLabel(b.min, b.max) }))
+export const priceBands = (): { min: number; max: number; label: string }[] => {
+  const rate = rateNow()
+  const inShops = (amount: number) => Math.round((amount / rate) * 100) / 100
+  return [0, 500, 1000, 2500, 5000, 10000]
+    .map((dollars) => dollars && roundNumber(dollars * rate, [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8]))
+    .map((from, i, steps) => {
+      const to = steps[i + 1] ?? Infinity
+      const min = inShops(from)
+      const max = Math.min(inShops(to), PRICE_CAP)
+      const label = !from
+        ? `Up to ${formatAmount(to)}`
+        : max < PRICE_CAP
+          ? `${formatAmount(from)} – ${formatAmount(to)}`
+          : `${formatAmount(from)} and up`
+      return { min, max, label }
+    })
+    .filter(({ min, max }) => PRICES.some((n) => n >= min && n <= max))
+}
 
 /** What to show where a price goes: the price, "From …" across options, or a note when unpriced. */
 export const priceLabel = (p: Product): string => {

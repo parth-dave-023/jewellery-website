@@ -5,6 +5,7 @@ import { isShopify } from '../shopify'
 import { asset } from '../shopifyAssets'
 import { nativeHtml } from '../native'
 import { useContactLink } from './ContactForm'
+import CurrencyPicker from './CurrencyPicker'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon, MenuIcon } from './Icons'
 import Menu from './Menu'
 
@@ -102,8 +103,8 @@ function SearchOverlay() {
  * together: same elements, classes, text and image addresses (the cat mark is the
  * theme's mj-cat.png). The menu behind the "Menu" button is the app's alone (Menu.tsx).
  *
- * Phones have room for the menu, search and the bag beside the logo; there the account
- * and the saved pieces are in the menu.
+ * Phones have room for the menu, the currency, search and the bag beside the logo; there
+ * the account and the saved pieces are in the menu.
  */
 export default function Header() {
   const { state, dispatch, cartCount, goToSection } = useStore()
@@ -137,16 +138,19 @@ export default function Header() {
       </div>
       <header className="header">
         <div className="header-inner">
-          <button
-            className="menu-btn"
-            aria-label="Menu"
-            aria-haspopup="dialog"
-            aria-expanded={state.menuOpen}
-            onClick={() => dispatch({ type: 'setMenu', open: true })}
-          >
-            <MenuIcon />
-            <span aria-hidden>Menu</span>
-          </button>
+          <div className="header-start">
+            <button
+              className="menu-btn"
+              aria-label="Menu"
+              aria-haspopup="dialog"
+              aria-expanded={state.menuOpen}
+              onClick={() => dispatch({ type: 'setMenu', open: true })}
+            >
+              <MenuIcon />
+              <span aria-hidden>Menu</span>
+            </button>
+            <CurrencyPicker />
+          </div>
           <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery by Dave’s — home">
             <img className="wm-cat" src={asset('/img/cat.png')} alt="" width={90} height={112} />
             <span className="wm-main">MINIMALIST</span>

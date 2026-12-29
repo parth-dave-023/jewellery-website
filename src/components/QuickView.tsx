@@ -4,7 +4,6 @@ import {
   caratLabel,
   canBuy,
   displayName,
-  formatPrice,
   mediaBackground,
   metalLabel,
   optionsOf,
@@ -17,6 +16,7 @@ import {
   type Product,
 } from '../data/products'
 import { fitFor } from '../data/fit'
+import { chargedPrice, formatPrice } from '../currency'
 import { fileName } from '../shopify'
 import { useStore } from '../store'
 import { CloseIcon, HeartIcon } from './Icons'
@@ -89,6 +89,8 @@ export default function QuickView() {
   // until it is priced they are simply listed with the other details.
   const priced = product.price > 0
   const variant = product.variants?.find((v) => v.id === variantId)
+  // Shown in another currency: what checkout charges, once it is clear which option they want.
+  const charged = chargedPrice(variant?.price ?? (product.variants ? 0 : product.price))
   const needsChoice = !!product.variants && !variant
   const optionName = product.optionName ?? 'Option'
   // The ring size or length it is made to. Needed for the bag; while a piece has no price
@@ -237,6 +239,7 @@ export default function QuickView() {
             <h2>{name}</h2>
             <div className="qv-price-row">
               <span className="qv-price">{variant && variant.price > 0 ? formatPrice(variant.price) : priceLabel(product)}</span>
+              {charged && <span className="qv-charged">{charged} at checkout</span>}
               {product.tag && <span className={`card-tag static ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>}
             </div>
           </div>

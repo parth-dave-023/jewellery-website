@@ -5,12 +5,12 @@ import {
   METALS,
   METAL_DOTS,
   NEW_ARRIVALS,
-  PRICE_BANDS,
   PRODUCTS,
   SHAPES,
   STYLES,
   cardImageFor,
   countCards,
+  priceBands,
   shopLink,
   sized,
   styleLabel,
@@ -50,6 +50,7 @@ function OpenMenu() {
   const { state, dispatch, shopWithFilters, goToSection } = useStore()
   const contactLink = useContactLink()
   const box = useRef<HTMLDivElement>(null)
+  const bands = priceBands()
   const close = () => dispatch({ type: 'setMenu', open: false })
   const [headerTop] = useState(() => Math.max(0, document.querySelector('.header')?.getBoundingClientRect().top ?? 0))
 
@@ -173,13 +174,13 @@ function OpenMenu() {
 
           <Group area="price" title="Shop by price">
             <div className="menu-links">
-              {PRICE_BANDS.map((b) => (
+              {bands.map((b) => (
                 <a key={b.min} className="menu-link" {...shop({ priceMin: b.min, priceMax: b.max })}>
                   {b.label}
                 </a>
               ))}
               {/* No piece has its price yet: they are given on request. */}
-              {PRICE_BANDS.length === 0 && (
+              {bands.length === 0 && (
                 <a className="menu-link" {...contactLink}>
                   Ask us for a price
                 </a>

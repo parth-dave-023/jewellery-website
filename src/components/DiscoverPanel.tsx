@@ -1,22 +1,20 @@
 import {
-  HAS_PRICE_RANGE,
   METALS,
   METAL_DOTS,
-  PRICE_CAP,
-  PRICE_MIN,
-  PRICE_STEP,
   SHAPES,
   STYLES,
   countFor,
-  formatPrice,
+  hasPriceRange,
   styleLabel,
 } from '../data/products'
 import { useStore } from '../store'
 import DiamondIcon from './DiamondIcon'
+import PriceSlider from './PriceSlider'
 
 export default function DiscoverPanel() {
   const { state, dispatch } = useStore()
   const f = state.filters
+  const priced = hasPriceRange()
 
   return (
     <div className="discover rise">
@@ -39,7 +37,7 @@ export default function DiscoverPanel() {
           </div>
         </div>
       )}
-      {(METALS.length > 0 || HAS_PRICE_RANGE) && (
+      {(METALS.length > 0 || priced) && (
         <div className="discover-row">
           {METALS.length > 0 && (
             <div className="discover-sec grow">
@@ -60,19 +58,10 @@ export default function DiscoverPanel() {
               </div>
             </div>
           )}
-          {HAS_PRICE_RANGE && (
+          {priced && (
             <div className="discover-sec budget">
               <h4 className="rail-title">BUDGET</h4>
-              <input
-                type="range"
-                min={PRICE_MIN}
-                max={PRICE_CAP}
-                step={PRICE_STEP}
-                value={f.priceMax}
-                onChange={(e) => dispatch({ type: 'setPrice', value: +e.target.value })}
-                aria-label="Maximum budget"
-              />
-              <div className="price-readout">Up to {formatPrice(f.priceMax)}</div>
+              <PriceSlider label="Maximum budget" />
             </div>
           )}
         </div>

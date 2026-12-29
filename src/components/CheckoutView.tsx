@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { formatPrice } from '../data/products'
+import { formatPrice } from '../currency'
 import { useStore } from '../store'
 import { LockIcon } from './Icons'
 
