@@ -92,7 +92,10 @@ export interface Product {
 
 const ALL_TYPES: ProductType[] = ['Bracelets', 'Necklaces', 'Earrings', 'Rings', 'Pendants']
 const ALL_SHAPES: Shape[] = ['Round', 'Oval', 'Emerald', 'Princess', 'Pear', 'Marquise', 'Cushion', 'Asscher', 'Radiant', 'Hexagon', 'Baguette', 'Heart']
-const ALL_METALS: Metal[] = ['White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum', 'Silver']
+/** The order metals are offered in, everywhere: silver first (the client's wish, 30 Dec 2026). */
+const ALL_METALS: Metal[] = ['Silver', 'White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum']
+/** The metal a card and a window open on: white gold, which is also what the photos show. */
+const SHOWN_FIRST: Metal[] = ['White Gold', 'Yellow Gold', 'Rose Gold', 'Platinum', 'Silver']
 
 /** The piece with its lead photo (curation.ts) moved to the front, when it has one. */
 const withLeadPhoto = (p: Product): Product => {
@@ -156,7 +159,7 @@ const arrange = (list: Product[]): Product[] => {
   // The new collection is listed by its code, which its handles end with ("…-mjr2605048").
   const rankOf = (p: Product) => rank.get(p.handle) ?? rank.get(p.handle.split('-').pop()!.toUpperCase()) ?? Infinity
   const byRank = (a: Product, b: Product) => (rankOf(a) === rankOf(b) ? 0 : rankOf(a) - rankOf(b))
-  const metalRank = (p: Product) => (p.metals.length ? ALL_METALS.indexOf(p.metals[0]) : ALL_METALS.length)
+  const metalRank = (p: Product) => (p.metals.length ? SHOWN_FIRST.indexOf(p.metals[0]) : SHOWN_FIRST.length)
 
   const designs = new Map<string, Product[]>()
   for (const p of kept) {
@@ -197,7 +200,7 @@ export const PRODUCTS: Product[] = arrange(
 
 const GROUP_BY_ID = new Map<string, DesignGroup>(GROUPS.map((g) => [g.id, g]))
 
-/** Metal first (white, yellow, rose, platinum, silver), then carat weight, smallest first. */
+/** Metal first (silver, white, yellow, rose), then carat weight, smallest first. */
 const optionOrder = (a: Product, b: Product): number => {
   const metal = (p: Product) => (p.metals.length ? ALL_METALS.indexOf(p.metals[0]) : ALL_METALS.length)
   return metal(a) - metal(b) || (a.carat ?? 0) - (b.carat ?? 0)
@@ -408,7 +411,7 @@ export const metalLabel = (p: Product, v?: Variant): string | undefined => {
   return purity ? `${purity} ${named}` : named
 }
 
-/** Every metal a piece comes in: "10K, 14K or 18K White, Yellow or Rose Gold, or Sterling Silver". */
+/** Every metal a piece comes in: "Sterling Silver, or 10K, 14K or 18K White, Yellow or Rose Gold". */
 export const allMetalsLabel = (p: Product): string | undefined => {
   const options = optionsOf(p)
   const metals = ALL_METALS.filter((m) => options.some((o) => o.metals.includes(m)))
@@ -416,7 +419,7 @@ export const allMetalsLabel = (p: Product): string | undefined => {
   const purities = puritiesIn(options)
   const gold = metalLabel({ ...p, metals: golds, purity: purities.length ? listed(purities) : p.purity })
   const others = metals.filter((m) => !golds.includes(m)).map((m) => metalLabel({ ...p, metals: [m], purity: undefined })!)
-  return [gold, ...others].filter(Boolean).join(', or ') || undefined
+  return [...others, gold].filter(Boolean).join(', or ') || undefined
 }
 
 /** "Marquise & Round", for captions and the spec table. */

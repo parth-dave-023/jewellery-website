@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
-import { CATEGORY_TILES, IN_MOTION } from '../data/content'
+import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { CATEGORY_TILES, TURN_PIECES } from '../data/content'
 import {
   CARAT_BUCKETS,
   METALS,
@@ -16,12 +16,16 @@ import {
   styleLabel,
   type Filters,
 } from '../data/products'
+import { RING_SHAPES } from '../data/finder'
 import { nativeHtml } from '../native'
 import { isShopify, shopInfo } from '../shopify'
 import { useStore } from '../store'
 import { useContactLink } from './ContactForm'
 import DiamondIcon from './DiamondIcon'
+import { useFinderLink } from './Finder'
 import { CloseIcon } from './Icons'
+import { useSizerLink } from './RingSizer'
+import { useWindow } from './useWindow'
 
 /**
  * The shop's menu: what the "Menu" button at the left of the logo opens, on every
@@ -49,6 +53,8 @@ function Group({ area, title, children }: { area: string; title: string; childre
 function OpenMenu() {
   const { state, dispatch, shopWithFilters, goToSection } = useStore()
   const contactLink = useContactLink()
+  const finderLink = useFinderLink()
+  const sizerLink = useSizerLink()
   const box = useRef<HTMLDivElement>(null)
   const bands = priceBands()
   const close = () => dispatch({ type: 'setMenu', open: false })
@@ -72,26 +78,7 @@ function OpenMenu() {
     },
   })
 
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    box.current!.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return close()
-      if (e.key !== 'Tab') return
-      // Tab goes round inside the menu.
-      const stops = [...box.current!.querySelectorAll<HTMLElement>('a[href], button')]
-      const at = stops.indexOf(document.activeElement as HTMLElement)
-      if (e.shiftKey ? at <= 0 : at === stops.length - 1) {
-        e.preventDefault()
-        stops[e.shiftKey ? stops.length - 1 : 0].focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      opener?.focus({ preventScroll: true })
-    }
-  }, [])
+  useWindow(box, close)
 
   return (
     <div className="overlay menu-overlay" style={{ '--menu-top': `${headerTop}px` } as CSSProperties} onClick={close}>
@@ -121,6 +108,11 @@ function OpenMenu() {
               <a className="menu-line" {...section('new')}>
                 <span className="menu-name">New this season</span>
                 <span className="menu-count">{countCards(NEW_ARRIVALS)}</span>
+              </a>
+            )}
+            {RING_SHAPES.length > 0 && (
+              <a className="menu-line" {...finderLink}>
+                <span className="menu-name">Find your ring</span>
               </a>
             )}
             <div className="menu-cats">
@@ -202,9 +194,14 @@ function OpenMenu() {
 
           <Group area="more" title="More">
             <div className="menu-links">
-              {IN_MOTION.length > 1 && (
+              {TURN_PIECES.length > 1 && (
                 <a className="menu-link" {...section('films')}>
-                  See it move
+                  Turn it yourself
+                </a>
+              )}
+              {RING_SHAPES.length > 0 && (
+                <a className="menu-link" {...sizerLink}>
+                  Find your ring size
                 </a>
               )}
               <a className="menu-link" {...section('moodboard')}>

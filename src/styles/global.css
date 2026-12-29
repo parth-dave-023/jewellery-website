@@ -1,36 +1,38 @@
-/* ============ Minimalist Jewellery — the client's brand colours (December 2026) ============
-   Ivory, sand cream, taupe, rusty terracotta, warm brown and amber. "No black, no blue":
-   everything the site draws itself uses these six or a shade of them; only the product
-   photos bring in other colours. Ivory and sand cream are the pages (no big dark areas),
-   warm brown is the thin text and the buttons, terracotta is the one strong accent (the
-   strip at the top, the Ask us panel), amber the fine lines. */
+/* ============ Minimalist Jewellery — the client's brand colours, on white (December 2026) ============
+   The whole page is pure white, like the photos, so every piece sits straight on it (the
+   client's wish, 30 Dec 2026; it was ivory and sand cream before). Each colour has its job:
+   warm brown, thin, for words, icons and lines; terracotta for what you press, what is
+   chosen and the strip at the top; amber for the finest lines. A breath of warm tint shows
+   what is pointed at. No cream or brown areas, "no black, no blue". */
 :root {
-  --ivory: #faf6ef;
-  --sand: #f3e9d7;
   --taupe: #9a8878;
   --terracotta: #b4653f;
   --brown: #6b4632;
   --amber: #c68a2e;
 
-  --bg: var(--ivory);     /* page */
-  --bg-alt: var(--sand);  /* deeper cream band */
-  --surface: #fffdf9;     /* card / surface, a touch lighter than the page */
+  --bg: #ffffff;          /* the page */
+  --surface: #ffffff;     /* windows, cards, fields */
   --photo: #ffffff;       /* behind a photo until it has loaded: white, like the photos themselves */
-  --ink: var(--brown);    /* text, 6.9:1 or better on every cream */
-  --text-2: #7a5a47;      /* secondary text — 5.2:1 or better */
-  --text-3: #76645a;      /* muted labels: taupe, dark enough to read — 4.7:1 or better */
-  --placeholder: #7d6b5e;
-  --mono-cap: #76645a;
-  --rust: #9c5230;        /* terracotta for small text and behind it — 4.8:1 or better */
+  --tint: #fbf6f0;        /* under the pointer, and behind pictures that are still loading */
+  --chosen: rgba(180, 101, 63, 0.08); /* behind what is chosen */
+  --breath: radial-gradient(ellipse 58% 50% at 42% 50%, rgba(255, 255, 255, 0.88) 45%, rgba(255, 255, 255, 0));
+  --veil: rgba(70, 48, 36, 0.4);      /* over the page while a window is open */
+  --ink: #573a2b;         /* words: the brown a little deeper, so thin letters stay clear on white — 10:1 */
+  --text-2: #6d5446;      /* secondary words — 7:1 */
+  --text-3: #7b6a5f;      /* small labels: taupe, dark enough to read — 5.1:1 */
+  --placeholder: #816f63; /* 4.8:1 */
+  --mono-cap: #7b6a5f;
+  --rust: #9c5230;        /* terracotta for small words — 5.7:1 */
   --link-hover: var(--rust);
   --hair-08: rgba(107, 70, 50, 0.13);
   --hair-10: rgba(107, 70, 50, 0.16);
-  --hair-12: rgba(107, 70, 50, 0.19);
-  --hair-16: rgba(107, 70, 50, 0.26);
-  --field-line: #8f7d6d;  /* outline of fields and boxes you type in or tick — 3.3:1 or better on every cream */
-  --accent: var(--brown); /* buttons and chosen options */
-  --on-accent: #fffaf2;
-  --on-deep: #faf6ef;     /* words on terracotta and on the brown play buttons */
+  --hair-12: rgba(107, 70, 50, 0.2);
+  --hair-16: rgba(107, 70, 50, 0.28);
+  --hair-30: rgba(107, 70, 50, 0.42);
+  --field-line: #9d8a7b;  /* outline of fields and boxes you type in or tick — 3.3:1 */
+  --accent: #a5552f;      /* terracotta deep enough for white words on it — 5.3:1 */
+  --accent-deep: #8f4826; /* the same under the pointer */
+  --on-accent: #ffffff;
   --display: 'Marcellus', serif;
   --ui: 'Jost', sans-serif;
   --mono: ui-monospace, Menlo, monospace;
@@ -88,7 +90,7 @@ h1, h2, h3, .page-title {
   font: 500 12.5px/1 var(--ui);
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--text-2);
+  color: var(--rust);
   margin-bottom: 14px;
 }
 
@@ -133,11 +135,11 @@ h1, h2, h3, .page-title {
   border-radius: 2px;
   text-decoration: none;
   text-align: center;
-  transition: opacity 0.2s;
+  transition: background 0.2s;
 }
 
 .btn-ink:hover {
-  opacity: 0.88;
+  background: var(--accent-deep);
 }
 
 .btn-ink.block {
@@ -153,21 +155,22 @@ h1, h2, h3, .page-title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(107, 70, 50, 0.42);
+  border: 1px solid var(--hair-30);
   color: var(--ink);
   font: 400 12.5px/1 var(--ui);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 14px 24px;
   border-radius: 2px;
+  text-decoration: none;
+  text-align: center;
   transition: all 0.2s;
   min-height: 44px;
 }
 
 .btn-outline:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
+  background: var(--tint);
+  border-color: var(--ink);
 }
 
 .btn-outline.small {
@@ -191,10 +194,6 @@ h1, h2, h3, .page-title {
 .btn-outline.square.wished {
   color: var(--accent);
   border-color: var(--accent);
-}
-
-.btn-outline.square.wished:hover {
-  color: var(--on-accent);
 }
 
 .btn-outline.grow {
@@ -227,7 +226,7 @@ h1, h2, h3, .page-title {
 }
 
 .icon-btn:hover {
-  background: var(--hair-08);
+  background: var(--tint);
 }
 
 .icon-btn:disabled {
@@ -246,7 +245,7 @@ h1, h2, h3, .page-title {
   width: 19px;
   height: 19px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--accent);
   color: var(--on-accent);
   font: 500 11.5px/19px var(--ui);
   text-align: center;
@@ -317,8 +316,8 @@ h1, h2, h3, .page-title {
   gap: 18px;
   min-height: 38px;
   padding: 0 var(--pad);
-  background: var(--rust);
-  color: var(--on-deep);
+  background: var(--accent);
+  color: var(--on-accent);
   font: 400 12.5px/1 var(--ui);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -374,7 +373,7 @@ h1, h2, h3, .page-title {
 /* The logo: the client's cat mark (in the site's ink, its orange eyes kept), then
    MINIMALIST over "JEWELLERY — by Dave's", two lines at every screen size.
    "by Dave's", the house the brand belongs to, is in MINIMALIST's typeface and a deep
-   gold dark enough to read on the cream. The gold line sits between the two words, and
+   terracotta dark enough to read on white. The gold line sits between the two words, and
    the second line comes out about as wide as the first, so the logo stays one neat
    block. Outer columns keep the second line centred under the first. */
 .wordmark {
@@ -465,7 +464,7 @@ a.icon-btn {
 }
 
 .menu-btn:hover {
-  background: var(--hair-08);
+  background: var(--tint);
 }
 
 /* The currency prices are shown in, and the list it opens right under it (CurrencyPicker.tsx). */
@@ -488,7 +487,7 @@ a.icon-btn {
 
 .cur-btn:hover,
 .cur-btn[aria-expanded='true'] {
-  background: var(--hair-08);
+  background: var(--tint);
 }
 
 /* Its place is kept while the pre-written header waits for the app to fill it in. */
@@ -563,11 +562,11 @@ a.icon-btn {
 }
 
 .cur-row:hover {
-  background: var(--hair-08);
+  background: var(--tint);
 }
 
 .cur-row[aria-current] {
-  background: var(--sand);
+  background: var(--chosen);
 }
 
 .cur-row:focus-visible {
@@ -779,7 +778,7 @@ a.icon-btn {
   }
 
   .menu-gem:hover {
-    background: var(--hair-08);
+    background: var(--tint);
   }
 }
 
@@ -894,11 +893,16 @@ a.icon-btn {
     margin-bottom: 10px;
   }
 
-  /* Two equal columns: Shop all and New, then the four categories. */
+  /* Two equal columns: Shop all and New, Find your ring, then the four categories. */
   .menu-shop {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  /* One that would stand alone in its row takes the whole row. */
+  .menu-shop > .menu-line:nth-child(even):nth-last-child(2) {
+    grid-column: 1 / -1;
   }
 
   .menu-shop .menu-title {
@@ -1063,7 +1067,7 @@ a.icon-btn {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(74, 46, 31, 0.44);
+  background: var(--veil);
   display: flex;
   justify-content: center;
   padding: 12vh 20px 0;
@@ -1129,7 +1133,7 @@ a.icon-btn {
 }
 
 .search-results li button:hover {
-  background: var(--bg);
+  background: var(--tint);
 }
 
 .search-name {
@@ -1191,7 +1195,7 @@ a.icon-btn {
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: var(--bg-alt);
+  background: var(--tint);
 }
 
 .hero-photo-img {
@@ -1214,20 +1218,20 @@ a.icon-btn {
   }
 }
 
-/* The ivory wash that keeps the words readable over the still and the films: from the
+/* The white wash that keeps the words readable over the still and the films: from the
    left on wide screens, from the bottom on upright ones (same query as the films). */
 .hero-photo-scrim {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(250, 246, 239, 0.94) 0%, rgba(250, 246, 239, 0.84) 27%, rgba(250, 246, 239, 0.34) 45%, rgba(250, 246, 239, 0) 62%),
-    linear-gradient(0deg, rgba(250, 246, 239, 0.55) 0%, rgba(250, 246, 239, 0) 36%);
+    linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.84) 27%, rgba(255, 255, 255, 0.34) 45%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 36%);
 }
 
 @media (max-aspect-ratio: 11 / 10) {
   .hero-photo-scrim {
-    background: linear-gradient(0deg, rgba(250, 246, 239, 0.96) 0%, rgba(250, 246, 239, 0.9) 24%, rgba(250, 246, 239, 0.68) 38%, rgba(250, 246, 239, 0.24) 52%, rgba(250, 246, 239, 0) 64%);
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.9) 24%, rgba(255, 255, 255, 0.68) 38%, rgba(255, 255, 255, 0.24) 52%, rgba(255, 255, 255, 0) 64%);
   }
 }
 
@@ -1321,7 +1325,7 @@ a.icon-btn {
 
 /* The client's brand films behind the hero (src/components/Hero.tsx). The layer fades
    in over the still once a film is playing, and the films take turns, each fading in
-   over the last. The ivory wash sits above them, so the words stay readable. */
+   over the last. The white wash sits above them, so the words stay readable. */
 .hero-film {
   position: absolute;
   z-index: 0; /* keeps the films' own stacking inside this layer, under the wash and words */
@@ -1356,56 +1360,16 @@ a.icon-btn {
   transition: none;
 }
 
-/* The words get a soft ivory glow, for the moments a film turns dark behind them. */
+/* The words get a soft white glow, for the moments a film turns dark behind them. */
 .hero-photo-copy .eyebrow,
 .hero-photo-lede,
 .hero-ctas .text-link,
 .hero-scroll {
-  text-shadow: 0 0 18px rgba(250, 246, 239, 0.95), 0 0 3px rgba(250, 246, 239, 0.8);
-}
-
-/* ============ Shape strip ============ */
-.shape-strip {
-  padding-top: clamp(48px, 6vw, 76px);
-  padding-bottom: clamp(44px, 5vw, 64px);
-  scroll-margin-top: 84px;
-}
-
-.shape-strip .sec-head {
-  margin-bottom: 30px;
-}
-
-/* Every shape in view at once, no sideways scrolling: one row on wide screens
-   (--shapes is the number of shapes), six a row on tablets, four on phones. */
-.shape-cards {
-  display: grid;
-  grid-template-columns: repeat(var(--shapes, 12), minmax(0, 1fr));
-  gap: 10px;
-}
-
-.shape-card {
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--hair-10);
-  border-radius: 2px;
-  padding: 12px 2px 15px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.shape-card-gem {
-  width: 100%;
-  height: 84px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.8);
 }
 
 /* One picture of all twelve cuts; each icon shows its own square of it. The stones are
-   on white, which blending takes away, so the cream behind shows through. */
+   on white, which blending takes away, so a tint behind them shows through. */
 .diamond-icon {
   display: block;
   flex: none;
@@ -1413,24 +1377,6 @@ a.icon-btn {
   height: var(--gem, 46px);
   background-repeat: no-repeat;
   mix-blend-mode: multiply;
-}
-
-.shape-card-name {
-  font: 500 13.5px/1.1 var(--ui);
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  text-align: center;
-}
-
-.shape-card-count {
-  font: 400 12px/1 var(--ui);
-  letter-spacing: 0.03em;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
-.shape-card:hover {
-  border-color: var(--ink);
 }
 
 /* ============ Curated edits ============ */
@@ -1455,7 +1401,7 @@ a.icon-btn {
   aspect-ratio: 1 / 1;
   border-radius: 2px;
   overflow: hidden;
-  background: var(--bg-alt);
+  background: var(--photo);
   margin-bottom: 8px;
 }
 
@@ -1520,25 +1466,27 @@ a.icon-btn {
   font-size: clamp(30px, 3.4vw, 42px);
 }
 
+/* Tabs: thin letters on a fine line, with a terracotta line under the one on show. */
 .seg {
   display: flex;
-  border: 1px solid var(--hair-12);
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--hair-12);
 }
 
 .seg button {
   font: 400 12.5px/1 var(--ui);
   letter-spacing: 0.12em;
-  padding: 12px 20px;
+  padding: 13px 20px 14px;
   color: var(--text-2);
-  transition: all 0.18s;
+  transition: color 0.18s, box-shadow 0.18s;
+}
+
+.seg button:hover {
+  color: var(--ink);
 }
 
 .seg button.on {
-  background: var(--ink);
-  color: var(--on-accent);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .active-chips {
@@ -1567,9 +1515,9 @@ a.icon-btn {
 }
 
 .chip.active {
-  background: var(--accent);
+  background: var(--chosen);
   border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--ink);
 }
 
 .chip:disabled {
@@ -1596,6 +1544,10 @@ a.icon-btn {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 26px;
+}
+
+.toolbar .find-ring {
+  margin: 0 auto 0 26px;
 }
 
 .result-count {
@@ -1653,6 +1605,14 @@ a.icon-btn {
   color: var(--text-3);
 }
 
+/* "Find your ring", at the end of the line that says Rings. */
+.find-ring {
+  margin-left: auto;
+  font: 400 15.5px/1.3 var(--ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
 /* Under a list that has more to show. */
 .grid-more {
   display: flex;
@@ -1698,6 +1658,11 @@ a.icon-btn {
   gap: 5px;
 }
 
+/* The first dot, not its tap area, lines up with the words above it. */
+.opts-card .opt-row.metal {
+  margin-left: -4px;
+}
+
 /* The button is the tap area; the ring is drawn tight around the dot. */
 .opt-swatch {
   width: 24px;
@@ -1712,16 +1677,16 @@ a.icon-btn {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3);
+  box-shadow: inset 0 0 0 1px var(--hair-30);
   transition: box-shadow 0.15s;
 }
 
 .opt-swatch:hover span {
-  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--hair-16);
+  box-shadow: inset 0 0 0 1px var(--hair-30), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--hair-16);
 }
 
 .opt-swatch.on span {
-  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hair-30), 0 0 0 2px var(--swatch-gap, var(--bg)), 0 0 0 3px var(--ink);
 }
 
 /* Each purity and carat weight is a framed button, so they read as choices at a glance. */
@@ -1807,9 +1772,10 @@ a.icon-btn {
 }
 
 .opts-panel .opt-chip.on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
+  background: var(--chosen);
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .opts-panel .opt-chip:disabled {
@@ -1828,7 +1794,7 @@ a.icon-btn {
 }
 
 .empty-panel {
-  border: 1px dashed rgba(107, 70, 50, 0.36);
+  border: 1px dashed var(--hair-30);
   border-radius: 4px;
   padding: 70px 30px;
   text-align: center;
@@ -1956,7 +1922,7 @@ a.icon-btn {
 
 .shape-tile.active {
   border-color: var(--accent);
-  background: rgba(180, 101, 63, 0.09);
+  background: var(--chosen);
   color: var(--ink);
 }
 
@@ -1965,7 +1931,7 @@ a.icon-btn {
   height: 15px;
   flex: none;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(107, 70, 50, 0.3);
+  box-shadow: inset 0 0 0 1px var(--hair-30);
 }
 
 input[type='range'] {
@@ -2062,7 +2028,7 @@ input[type='range'] {
 
 .metal-tile.active {
   border-color: var(--accent);
-  background: rgba(180, 101, 63, 0.09);
+  background: var(--chosen);
   color: var(--ink);
   font-weight: 500;
 }
@@ -2085,7 +2051,7 @@ input[type='range'] {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, transparent 49.6%, rgba(107, 70, 50, 0.08) 50%, transparent 50.4%);
+  background: linear-gradient(135deg, transparent 49.6%, var(--hair-08) 50%, transparent 50.4%);
   pointer-events: none;
 }
 
@@ -2119,32 +2085,40 @@ input[type='range'] {
   opacity: 0;
 }
 
-.card-video-tag {
+/* The photos have no edge on the white page, so what stands on them has no box either and
+   lines up with the words under the photo. A breath of white, thinning out to nothing before
+   its edge, keeps it readable over a piece. */
+.card-turn {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
-  z-index: 2;
+  bottom: 0;
+  left: 0;
+  /* Over the "Quick view" strip, which comes in on hover. */
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 500 12px/1 var(--ui);
-  letter-spacing: 0.1em;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--hair-12);
-  padding: 5px 8px;
-  border-radius: 2px;
+  height: 39px;
+  padding-right: 10px;
+  font: 400 13px/1 var(--ui);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  background: var(--breath);
+  transition: color 0.15s;
+}
+
+.card-turn:hover {
+  color: var(--rust);
 }
 
 .card-tag {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 6px;
+  left: 0;
   font: 500 12px/1 var(--ui);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 6px 9px;
-  border-radius: 2px;
+  background: var(--breath);
+  padding: 6px 8px 6px 0;
   z-index: 2;
 }
 
@@ -2155,35 +2129,35 @@ input[type='range'] {
 }
 
 .tag-new {
-  background: var(--ink);
-  color: var(--on-accent);
+  color: var(--rust);
 }
 
 .tag-best {
-  background: var(--surface);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--hair-12);
 }
 
 .card-heart {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 0;
+  right: 0;
   width: 36px;
   height: 36px;
-  border-radius: 2px;
-  background: var(--surface);
-  border: 1px solid var(--hair-10);
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--ink);
+  justify-content: flex-end;
+  padding: 0 3px 0 0;
+  color: var(--text-2);
   z-index: 3;
-  transition: border-color 0.15s;
+  transition: color 0.15s;
+}
+
+.card-heart svg {
+  /* Its edge stays clear over a dark photo (a piece shown worn). */
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 1px #fff);
 }
 
 .card-heart:hover {
-  border-color: var(--ink);
+  color: var(--accent);
 }
 
 .card-heart.wished {
@@ -2195,8 +2169,9 @@ input[type='range'] {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(107, 70, 50, 0.92);
-  color: var(--on-accent);
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid var(--hair-10);
+  color: var(--ink);
   font: 400 12px/1 var(--ui);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -2387,9 +2362,8 @@ input[type='range'] {
 }
 
 .pager-btn:hover {
-  background: var(--ink);
+  background: var(--tint);
   border-color: var(--ink);
-  color: var(--bg);
 }
 
 .pager-count {
@@ -2399,62 +2373,201 @@ input[type='range'] {
 }
 
 /* ============ In motion ============ */
-.films {
-  background: var(--bg-alt);
-  padding: clamp(64px, 7vw, 96px) 0;
-  scroll-margin-top: 84px;
+/* A piece to turn by hand (src/components/Turntable.tsx). The film's picture and the
+   piece's photo are both on white, so on the page the piece stands free. */
+.turn {
+  position: relative;
 }
 
-.films .sec-head {
-  margin-bottom: 36px;
-}
-
-.films-row {
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 0 var(--pad);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.film {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.film-frame {
-  display: block;
+.turn-piece {
   position: relative;
   aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--photo);
-  padding: 0;
+  cursor: grab;
+  /* A finger moving up or down still scrolls the page. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.film-frame video {
+.turn-piece:active {
+  cursor: grabbing;
+}
+
+.turn-piece:focus-visible {
+  outline-offset: -3px;
+}
+
+.turn-piece > * {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  pointer-events: none;
 }
 
-.film figcaption {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.turn-piece > canvas {
+  opacity: 0;
+  transition: opacity 0.35s;
 }
 
-.film-name {
-  font: 400 17px/1.25 var(--display);
+.turn.is-shown .turn-piece > canvas {
+  opacity: 1;
 }
 
-.film-spec {
-  font: 400 14px/1.45 var(--ui);
+/* Under it: stop or go, how far round it is, and room for a button. */
+.turn-bar {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 240px) minmax(80px, 1fr);
+  align-items: center;
+  height: 44px;
+}
+
+.turn-mid {
+  display: grid;
+  gap: 7px;
+  text-align: center;
+}
+
+.turn-dial {
+  --at: 0px;
+  --loaded: 0;
+  --tick: transparent calc(50% - 0.5px), var(--taupe) 0 calc(50% + 0.5px), transparent 0;
+  position: relative;
+  height: 13px;
+  opacity: calc(0.35 + 0.65 * var(--loaded));
+  background:
+    linear-gradient(90deg, var(--tick)) calc(50% + var(--at)) 100% / 8px 6px repeat-x,
+    linear-gradient(90deg, var(--tick)) calc(50% + var(--at)) 100% / 72px 10px repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+
+.turn-dial::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+  background: var(--terracotta);
+}
+
+.turn-hint {
+  font: 400 12.5px/1 var(--ui);
+  letter-spacing: 0.04em;
   color: var(--text-2);
+}
+
+.turn-side {
+  justify-self: end;
+}
+
+.turn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 400 14px/1 var(--ui);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--rust);
+  transition: color 0.15s, border-color 0.18s, background 0.18s;
+}
+
+.turn-btn:hover {
+  color: var(--accent-deep);
+}
+
+.turn-btn svg {
+  flex: none;
+}
+
+/* The home page's section: the words and the other pieces on the left, the piece on the right. */
+.turnit {
+  padding: clamp(56px, 6vw, 84px) 0;
+  scroll-margin-top: 84px;
+}
+
+.turnit-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    'copy stage'
+    'side stage';
+  align-content: center;
+  gap: clamp(28px, 4vw, 48px) clamp(32px, 5vw, 72px);
+}
+
+.turnit-copy {
+  grid-area: copy;
+  align-self: end;
+}
+
+.turnit-copy h2 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  margin-bottom: 14px;
+}
+
+.turnit-copy p {
+  max-width: 44ch;
+  font: 400 16.5px/1.7 var(--ui);
+  color: var(--text-2);
+}
+
+.turnit-stage {
+  grid-area: stage;
+  justify-self: center;
+  width: min(100%, 600px);
+}
+
+.turnit-side {
+  grid-area: side;
+  display: grid;
+  gap: 26px;
+}
+
+.turnit-piece {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.turnit-piece h3 {
+  font-size: 20px;
+}
+
+.turnit-piece p {
+  font: 400 14.5px/1.45 var(--ui);
+  color: var(--text-2);
+}
+
+.turnit-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 84px));
+  gap: 14px;
+}
+
+.turnit-picks button {
+  padding: 0 0 6px;
+  border-bottom: 2px solid transparent;
+  opacity: 0.72;
+  transition: opacity 0.18s, border-color 0.18s;
+}
+
+.turnit-picks button:hover {
+  opacity: 1;
+}
+
+.turnit-picks button.on {
+  opacity: 1;
+  border-bottom-color: var(--terracotta);
+}
+
+.turnit-picks img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
 }
 
 /* ============ Moodboard: the client's brand films and photos ============ */
@@ -2499,7 +2612,7 @@ input[type='range'] {
   margin: 0;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--bg-alt);
+  background: var(--tint);
   scroll-snap-align: start;
 }
 
@@ -2669,7 +2782,7 @@ input[type='range'] {
 .askus-inner {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  background: var(--rust);
+  border: 1px solid var(--hair-12);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -2680,7 +2793,6 @@ input[type='range'] {
 
 .askus-copy {
   padding: clamp(36px, 5vw, 70px);
-  color: var(--on-deep);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2688,7 +2800,6 @@ input[type='range'] {
 }
 
 .askus-copy .eyebrow {
-  color: var(--on-deep);
   margin-bottom: 0;
 }
 
@@ -2699,25 +2810,8 @@ input[type='range'] {
 
 .askus-copy p {
   font: 400 16.5px/1.75 var(--ui);
-  color: var(--on-deep);
+  color: var(--text-2);
   max-width: 470px;
-}
-
-.btn-light {
-  display: inline-block;
-  background: var(--on-deep);
-  color: var(--ink);
-  font: 400 13px/1 var(--ui);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  padding: 17px 26px;
-  border-radius: 2px;
-  transition: background 0.2s;
-}
-
-.btn-light:hover {
-  background: var(--sand);
 }
 
 .askus-copy .cf,
@@ -2796,16 +2890,6 @@ input[type='range'] {
   --cf-rule: var(--hair-10);    /* the message's lighter lines */
   --cf-paper: var(--surface);
   --cf-wrong: var(--rust);
-}
-
-.askus .cf,
-.askus .cf-sent {
-  --cf-ink: var(--on-deep);
-  --cf-label: var(--on-deep);
-  --cf-line: rgba(250, 246, 239, 0.72);
-  --cf-rule: rgba(250, 246, 239, 0.2);
-  --cf-paper: var(--rust);
-  --cf-wrong: #ffe3b3;
 }
 
 .cf {
@@ -2999,10 +3083,6 @@ input[type='range'] {
   color: var(--amber);
 }
 
-.askus .sent-icon {
-  color: var(--on-deep);
-}
-
 .sent-icon > * {
   stroke-dasharray: 1;
   animation: sentDraw 0.7s 0.15s cubic-bezier(0.4, 0, 0.2, 1) both;
@@ -3194,7 +3274,7 @@ input[type='range'] {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(74, 46, 31, 0.44);
+  background: var(--veil);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3381,7 +3461,7 @@ input[type='range'] {
 }
 
 .drawer-foot {
-  background: var(--bg-alt);
+  border-top: 1px solid var(--hair-12);
   padding: 20px 24px 24px;
 }
 
@@ -3449,7 +3529,7 @@ input[type='range'] {
   top: 12px;
   right: 12px;
   z-index: 3;
-  background: rgba(255, 253, 249, 0.86);
+  background: rgba(255, 255, 255, 0.86);
 }
 
 .qv-gallery {
@@ -3460,7 +3540,6 @@ input[type='range'] {
   justify-content: center;
   gap: 12px;
   padding: 16px;
-  background: var(--bg-alt);
 }
 
 .qv-stage {
@@ -3523,8 +3602,30 @@ input[type='range'] {
 }
 
 /* On phones dots show which photo is on show; laptops have the thumbnails. */
-.qv-dots {
+.qv-dots,
+.qv-turn {
   display: none;
+}
+
+/* The piece to turn by hand takes the photos' place, with its bar over the lower edge. */
+.qv-turning {
+  position: absolute;
+  inset: 0;
+  background: var(--photo);
+}
+
+.qv-turning .turn,
+.qv-turning .turn-piece {
+  height: 100%;
+}
+
+.qv-turning .turn-piece {
+  aspect-ratio: auto;
+}
+
+.qv-turning .turn-bar {
+  position: absolute;
+  inset: auto 0 0;
 }
 
 .qv-thumbs {
@@ -3566,8 +3667,26 @@ input[type='range'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--on-deep);
-  background: rgba(107, 70, 50, 0.72);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* The last of the thumbnails says what it does: it is the one that is more than a picture. */
+.qv-thumb-turn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0 16px;
+  border: 1px solid var(--hair-16);
+  border-radius: 3px;
+}
+
+.qv-thumb-turn:hover {
+  border-color: var(--terracotta);
+}
+
+.qv-thumb-turn.on {
+  border-color: var(--terracotta);
+  background: var(--chosen);
 }
 
 /* The words, in buying order: name and price, the choices, the buttons, the details. */
@@ -3656,6 +3775,13 @@ input[type='range'] {
   min-width: 0;
 }
 
+/* "Find my size": beside the menu on laptops, under its label on phones. */
+.qv-size {
+  position: relative;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 /* Ring size or length (data/fit.ts): one native menu, so the long run of ring sizes
    stays tidy and phones show their own picker. Drawn like the shop's other fields. */
 .fit-select {
@@ -3703,8 +3829,8 @@ input[type='range'] {
      at the box's edge shows there is more to read. The shades only appear when the
      box can scroll that way. */
   background:
-    linear-gradient(var(--surface) 30%, rgba(255, 253, 249, 0)) center top / 100% 26px no-repeat local,
-    linear-gradient(rgba(255, 253, 249, 0), var(--surface) 70%) center bottom / 100% 26px no-repeat local,
+    linear-gradient(var(--surface) 30%, rgba(255, 255, 255, 0)) center top / 100% 26px no-repeat local,
+    linear-gradient(rgba(255, 255, 255, 0), var(--surface) 70%) center bottom / 100% 26px no-repeat local,
     radial-gradient(farthest-side at 50% 0, rgba(107, 70, 50, 0.18), rgba(107, 70, 50, 0)) center top / 100% 10px no-repeat scroll,
     radial-gradient(farthest-side at 50% 100%, rgba(107, 70, 50, 0.18), rgba(107, 70, 50, 0)) center bottom / 100% 10px no-repeat scroll;
 }
@@ -3762,6 +3888,1000 @@ input[type='range'] {
 
   .qv-details {
     padding-top: 14px;
+  }
+}
+
+/* ============ Find your ring ============ */
+/* The ring in the picture; another one fades in over it (src/components/Finder.tsx). */
+.ring-picture {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ring-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.35s;
+}
+
+.ring-picture img.waiting {
+  opacity: 0;
+}
+
+.ring-picture img.leaving {
+  opacity: 0.25;
+  transition-delay: 0.2s;
+}
+
+/* What there is to choose from: the stones in two even rows, the settings as photos, the metals. */
+.pick-stones,
+.pick-settings,
+.pick-metals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pick-stones {
+  grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+}
+
+.pick-stone,
+.pick-setting,
+.pick-metal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 0 12px;
+  border: 1px solid var(--hair-10);
+  border-radius: 2px;
+  font: 400 14px/1.15 var(--ui);
+  color: var(--ink);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.pick-stone:hover,
+.pick-setting:hover,
+.pick-metal:hover {
+  border-color: var(--hair-30);
+}
+
+.pick-stone.lit,
+.pick-stone.on,
+.pick-setting.on,
+.pick-metal.on {
+  border-color: var(--accent);
+}
+
+.pick-stone.on,
+.pick-metal.on {
+  background: var(--chosen);
+}
+
+.pick-setting.on {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.pick-stone {
+  gap: 6px;
+  padding: 10px 0 13px;
+}
+
+.pick-setting img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  margin-bottom: 9px;
+  border-radius: 2px 2px 0 0;
+  mix-blend-mode: multiply; /* its white doesn't cover the frame */
+}
+
+.pick-metal {
+  gap: 11px;
+  padding: 18px 0 15px;
+}
+
+.pick-metal .metal-dot {
+  width: 30px;
+  height: 30px;
+}
+
+.pick-sizes {
+  display: grid;
+  gap: 12px;
+  max-width: 320px;
+}
+
+.pick-sizes .fit-select {
+  max-width: none;
+}
+
+/* On the home page: a ring on the left, the first question beside it. */
+.findband {
+  padding: clamp(56px, 6vw, 84px) 0;
+  scroll-margin-top: 84px;
+}
+
+.findband-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'picture copy'
+    'picture stones';
+  align-content: center;
+  gap: 28px clamp(32px, 5vw, 72px);
+}
+
+.findband-picture {
+  grid-area: picture;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 540px);
+  aspect-ratio: 1 / 1;
+}
+
+.findband-copy {
+  grid-area: copy;
+  align-self: end;
+}
+
+.findband-copy h2 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  margin-bottom: 14px;
+}
+
+.findband-copy p {
+  max-width: 46ch;
+  font: 400 16.5px/1.7 var(--ui);
+  color: var(--text-2);
+}
+
+.findband-stones {
+  grid-area: stones;
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+
+.findband-stones .pick-stones {
+  width: 100%;
+}
+
+.findband-stones .text-link {
+  line-height: 1.4;
+}
+
+/* The window. Like a piece's window it fits the screen: the picture gives way first, and
+   the question, its answers and the buttons are always on the screen together. Laptops: the
+   ring on the left. Phones: the ring at the top. */
+.finder-overlay.behind {
+  visibility: hidden;
+}
+
+.finder {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / 46% minmax(0, 1fr);
+  grid-template-areas:
+    'picture head'
+    'picture step'
+    'picture foot';
+  width: min(1100px, 100%);
+  height: min(660px, calc(100vh - 40px));
+  height: min(660px, calc(100dvh - 40px));
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: 0 40px 90px -30px rgba(74, 46, 31, 0.5);
+}
+
+.finder.found {
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: 'head' 'list' 'foot';
+}
+
+.finder-head {
+  grid-area: head;
+  padding: 26px 34px 0;
+}
+
+.finder-head .eyebrow {
+  margin-bottom: 20px;
+}
+
+.finder-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* The four choices by name, with what was chosen: each one goes back to its question. As
+   wide as their longest words need: "Three-Stone", "Yellow Gold". */
+.finder-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6.4fr) minmax(0, 6.4fr) minmax(0, 4fr);
+  gap: 10px;
+  list-style: none;
+}
+
+.finder-steps button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 0 12px;
+  text-align: left;
+  box-shadow: inset 0 -1px 0 var(--hair-12);
+  transition: box-shadow 0.18s;
+}
+
+.finder-steps button:hover {
+  box-shadow: inset 0 -1px 0 var(--ink);
+}
+
+.finder-steps button.on {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.finder-steps span {
+  font: 400 12.5px/1 var(--ui);
+  color: var(--text-3);
+}
+
+.finder-steps b {
+  overflow: hidden;
+  font: 400 15px/1.2 var(--ui);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finder-picture {
+  grid-area: picture;
+  position: relative;
+  min-height: 0;
+  padding: 20px 0 52px 20px;
+}
+
+.finder-picture p {
+  position: absolute;
+  inset: auto 0 22px 20px;
+  text-align: center;
+  font: 400 14.5px/1.3 var(--ui);
+  color: var(--text-2);
+}
+
+.finder-step {
+  grid-area: step;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 28px 34px 8px;
+}
+
+.finder-step h2,
+.finder-list h2 {
+  font-size: clamp(24px, 2.4vw, 30px);
+}
+
+.finder h2:focus-visible {
+  outline: none; /* the focus goes there so that the question is read out */
+}
+
+.finder-note {
+  min-height: 1.5em;
+  margin: 8px 0 20px;
+  font: 400 15.5px/1.5 var(--ui);
+  color: var(--text-2);
+}
+
+.finder-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 34px 26px;
+}
+
+.finder-foot > :first-child {
+  margin-right: auto;
+}
+
+.finder-foot .btn-ink,
+.finder-foot .btn-outline {
+  min-width: 128px;
+  min-height: 48px;
+}
+
+.finder-count {
+  font: 400 15px/1 var(--ui);
+  color: var(--text-2);
+}
+
+.finder-list {
+  grid-area: list;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 28px 34px 20px;
+}
+
+.finder-list .product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 30px 22px;
+}
+
+.finder-list h3 {
+  margin: 36px 0 20px;
+  font-size: 21px;
+}
+
+.finder.found .finder-foot {
+  border-top: 1px solid var(--hair-08);
+  padding-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+  .findband-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'copy' 'picture' 'stones';
+    gap: 10px;
+  }
+
+  /* Less of the white above and below the ring. */
+  .findband-picture {
+    width: min(100%, 420px);
+    aspect-ratio: 1 / 0.84;
+  }
+
+  .findband-picture img {
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  .finder-overlay {
+    padding: 0;
+  }
+
+  .finder {
+    grid-template: auto minmax(110px, 1fr) auto auto / minmax(0, 1fr);
+    grid-template-areas: 'head' 'picture' 'step' 'foot';
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .finder-head {
+    padding: 22px 20px 0;
+  }
+
+  .finder-picture {
+    padding: 8px 0 30px;
+  }
+
+  .finder-picture p {
+    inset: auto 0 8px;
+  }
+
+  .finder-step {
+    padding: 14px 20px 6px;
+  }
+
+  .finder-note {
+    margin: 6px 0 14px;
+    font-size: 15px;
+  }
+
+  .finder-foot,
+  .finder.found .finder-foot {
+    padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .finder-list {
+    padding: 22px 20px;
+  }
+
+  .finder-list .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 22px 14px;
+  }
+
+  .pick-sizes {
+    max-width: none;
+  }
+}
+
+/* Short laptops: eight settings still fit without scrolling. */
+@media (min-width: 901px) and (max-height: 720px) {
+  .finder-head {
+    padding-top: 18px;
+  }
+
+  .finder-head .eyebrow {
+    margin-bottom: 14px;
+  }
+
+  .finder-close {
+    top: 6px;
+  }
+
+  .finder-step {
+    padding-top: 18px;
+  }
+
+  .finder-note {
+    margin: 4px 0 14px;
+  }
+
+  .pick-setting img {
+    aspect-ratio: 1.4 / 1;
+    object-position: 50% 55%;
+  }
+
+  .finder-foot {
+    padding-block: 8px 18px;
+  }
+}
+
+/* Tablets held upright: a window in the middle, not the whole screen. */
+@media (min-width: 601px) and (max-width: 900px) and (min-height: 700px) {
+  .finder-overlay {
+    padding: 20px;
+  }
+
+  .finder {
+    width: min(640px, 100%);
+    height: min(860px, calc(100dvh - 40px));
+    border-radius: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pick-stones,
+  .pick-settings,
+  .pick-metals {
+    gap: 6px;
+  }
+
+  .pick-stone,
+  .pick-setting,
+  .pick-metal {
+    font-size: 13px;
+  }
+
+  .pick-stone {
+    gap: 4px;
+    padding: 7px 0 10px;
+  }
+
+  .pick-stone .diamond-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .pick-setting img {
+    margin-bottom: 7px;
+  }
+
+  .pick-setting {
+    padding-bottom: 10px;
+  }
+
+  .finder-steps b {
+    font-size: 14px;
+  }
+}
+
+/* The narrowest phones: every gold on two lines, and a little less space around the words. */
+@media (max-width: 345px) {
+  .pick-metal span:last-child {
+    width: min-content;
+  }
+
+  .finder-steps b {
+    font-size: 12.5px;
+  }
+
+  .finder-foot {
+    gap: 14px;
+  }
+
+  .finder-foot .text-link {
+    white-space: nowrap;
+  }
+
+  .finder-foot .btn-outline {
+    padding: 12px;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Short phones: the names of the choices and Close share one line. */
+@media (max-width: 900px) and (max-height: 700px) {
+  .finder-head {
+    padding: 8px 56px 0 20px;
+  }
+
+  .finder-head .eyebrow {
+    display: none;
+  }
+
+  .finder-close {
+    top: 5px;
+    right: 8px;
+  }
+
+  .finder-steps {
+    gap: 8px;
+  }
+
+  .finder-steps button {
+    padding: 4px 0 9px;
+  }
+
+  .finder-picture {
+    padding: 4px 0;
+  }
+
+  .finder-picture p {
+    display: none;
+  }
+
+  .finder-step {
+    padding-top: 8px;
+  }
+
+  .finder-step h2 {
+    font-size: 21px;
+  }
+
+  .finder-note {
+    margin: 4px 0 10px;
+    font-size: 14px;
+  }
+
+  .pick-stone .diamond-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pick-metal {
+    padding: 12px 0 10px;
+  }
+
+  .finder-foot,
+  .finder.found .finder-foot {
+    padding: 8px 20px calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones turned sideways: the ring on the left again. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .finder-overlay {
+    padding: 0;
+  }
+
+  .finder {
+    grid-template: auto minmax(0, 1fr) auto / 34% minmax(0, 1fr);
+    grid-template-areas:
+      'picture head'
+      'picture step'
+      'picture foot';
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .finder-head {
+    padding: 8px 60px 0 16px;
+  }
+
+  .finder-head .eyebrow {
+    display: none;
+  }
+
+  .finder-close {
+    top: 4px;
+    right: 8px;
+  }
+
+  .finder-steps button {
+    padding: 4px 0 8px;
+  }
+
+  .finder-step {
+    padding: 8px 20px 0 16px;
+  }
+
+  .finder-step h2 {
+    font-size: 19px;
+  }
+
+  .finder-note {
+    margin: 2px 0 8px;
+    font-size: 14px;
+  }
+
+  .pick-stone {
+    gap: 2px;
+    padding: 4px 0 8px;
+  }
+
+  .pick-stone .diamond-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pick-setting img {
+    aspect-ratio: 2.2 / 1;
+    object-position: 50% 45%;
+    margin-bottom: 5px;
+  }
+
+  .pick-setting {
+    padding-bottom: 9px;
+  }
+
+  .pick-metal {
+    padding: 12px 0 10px;
+  }
+
+  .pick-sizes {
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+  }
+
+  .finder-foot,
+  .finder.found .finder-foot {
+    padding: 6px 20px calc(8px + env(safe-area-inset-bottom)) 16px;
+  }
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+  .finder-note {
+    display: none;
+  }
+
+  .finder-step h2 {
+    margin-bottom: 6px;
+  }
+}
+
+/* ============ Ring sizer ============ */
+/* A ring that fits, laid on a circle on the screen, or a strip of paper (src/components/RingSizer.tsx). */
+.sizer {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 14px 34px 32px;
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: 0 40px 90px -30px rgba(74, 46, 31, 0.5);
+}
+
+.sizer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -20px;
+}
+
+.sizer-head .eyebrow {
+  margin: 0;
+}
+
+.sizer .seg {
+  margin-top: 6px;
+}
+
+.sizer .seg button {
+  flex: 1;
+}
+
+.sizer-body {
+  display: grid;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.sizer-body.with-stage {
+  margin-top: 0;
+}
+
+.sizer h2 {
+  font-size: clamp(22px, 2.2vw, 26px);
+}
+
+.sizer-body p,
+.sizer-paper li {
+  font: 400 15.5px/1.55 var(--ui);
+  color: var(--text-2);
+}
+
+/* Where the card and the ring go. Touching it with them never scrolls or zooms the page. */
+.sizer-stage {
+  touch-action: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 288px;
+  height: clamp(150px, calc(100dvh - 432px), 288px); /* lower on a short laptop, so that nothing scrolls */
+  margin: 0 -34px;
+  border-bottom: 1px solid var(--hair-30);
+  overflow: hidden;
+}
+
+/* It stands on the line. On a small screen it reaches past the top. */
+.sizer-card {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 76px;
+  border: 1.5px solid var(--accent);
+  border-bottom: 0;
+  border-radius: var(--corner) var(--corner) 0 0;
+  background: var(--chosen);
+  font: 400 14.5px/1 var(--ui);
+  color: var(--text-2);
+}
+
+.sizer-ring {
+  display: grid;
+  place-items: center;
+  width: var(--d);
+  height: var(--d);
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--chosen);
+  font: 400 calc(var(--d) * 0.23) / 1 var(--display);
+  white-space: nowrap;
+}
+
+.sizer-side {
+  display: grid;
+  gap: 12px;
+}
+
+.sizer-slide {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -12px;
+}
+
+.sizer-slide .icon-btn {
+  width: 44px;
+  height: 44px;
+  font: 300 26px/1 var(--ui);
+}
+
+.sizer-slide input {
+  height: 44px;
+  margin: 0;
+}
+
+.sizer-mm .text-link {
+  font: inherit;
+  padding: 0;
+}
+
+.sizer-paper,
+.sizer-kept {
+  display: grid;
+  gap: 16px;
+}
+
+.sizer-paper ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.2em;
+}
+
+.sizer-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 16px/1 var(--ui);
+}
+
+.sizer-strip input {
+  width: 116px;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  font: 400 21px/1 var(--ui);
+  color: var(--ink);
+}
+
+.sizer-strip input::placeholder {
+  color: var(--placeholder);
+  font-size: 16px;
+}
+
+.sizer-result {
+  min-height: 3.1em;
+}
+
+.sizer-result b {
+  display: block;
+  font: 400 24px/1.2 var(--display);
+  color: var(--ink);
+}
+
+.sizer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 8px;
+}
+
+@media (min-width: 601px) and (max-height: 720px) {
+  .sizer {
+    padding-block: 8px 20px;
+  }
+
+  .sizer-side {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sizer-overlay {
+    padding: 0;
+  }
+
+  .sizer {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding: 8px 20px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  .sizer-head {
+    margin-right: -10px;
+  }
+
+  .sizer .seg {
+    margin-top: 0;
+  }
+
+  /* The stage takes what the words and buttons leave. */
+  .sizer-body.with-stage {
+    flex: 1;
+    grid-template-rows: minmax(150px, 1fr) auto;
+    gap: 16px;
+  }
+
+  .sizer-stage {
+    height: auto;
+    margin: 0 -20px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  .sizer h2 {
+    font-size: 20px;
+  }
+
+  .sizer-body.with-stage {
+    gap: 10px;
+  }
+
+  .sizer-side {
+    gap: 6px;
+  }
+
+  .sizer-body p,
+  .sizer-paper li {
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .sizer-overlay {
+    padding: 0;
+  }
+
+  .sizer {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding: 4px 20px 10px;
+    border-radius: 0;
+  }
+
+  /* Close shares a line with the two ways to measure. */
+  .sizer-head {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    margin: 0;
+  }
+
+  .sizer-head .eyebrow {
+    display: none;
+  }
+
+  .sizer .seg {
+    margin-right: 44px;
+  }
+
+  .sizer-body {
+    margin-top: 12px;
+  }
+
+  .sizer-body.with-stage {
+    flex: 1;
+    grid-template-columns: minmax(366px, 1fr) minmax(0, 1fr); /* a card fits on every phone 640px wide */
+    gap: 24px;
+    margin-top: 0;
+  }
+
+  .sizer-stage {
+    height: auto;
+    margin: 0 0 0 -20px;
+    border: 0;
+  }
+
+  .sizer-card {
+    border-bottom: 1.5px solid var(--accent);
+  }
+
+  .sizer-side {
+    align-content: center;
+    gap: 8px;
+  }
+
+  .sizer h2 {
+    font-size: 19px;
+  }
+
+  .sizer-body p,
+  .sizer-paper li {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* What to do on the left, what it measured on the right. */
+  .sizer-paper {
+    grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 24px;
+  }
+
+  .sizer-paper ol {
+    grid-row: 2 / 4;
+  }
+
+  .sizer-paper > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+
+  .sizer-strip {
+    grid-row: 1 / 3;
+  }
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+  .sizer-side {
+    gap: 4px;
   }
 }
 
@@ -4037,7 +5157,7 @@ input[type='range'] {
 
 /* ============ Footer ============ */
 .footer {
-  background: var(--bg-alt);
+  border-top: 1px solid var(--hair-12);
   color: var(--ink);
   padding: 64px 0 0;
 }
@@ -4111,7 +5231,6 @@ input[type='range'] {
 
 /* ============ Responsive ============ */
 @media (max-width: 1159px) {
-  .shape-cards,
   .discover-shapes {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -4137,10 +5256,6 @@ input[type='range'] {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .films-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .newin-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4157,6 +5272,22 @@ input[type='range'] {
 
   .hero-scroll {
     display: none;
+  }
+
+  .turnit-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'copy' 'stage' 'side';
+    gap: 0;
+  }
+
+  .turnit-stage {
+    margin: 0 calc(-1 * var(--pad));
+    width: min(100vw, 600px);
+  }
+
+  .turnit-side {
+    margin-top: 18px;
+    gap: 20px;
   }
 
   .shop-grid {
@@ -4277,12 +5408,25 @@ input[type='range'] {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(107, 70, 50, 0.32);
+    background: var(--hair-30);
     transition: background 0.2s;
   }
 
   .qv-dots span.on {
     background: var(--ink);
+  }
+
+  .qv-turn {
+    display: inline-flex;
+    height: 44px;
+    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  .qv-stage > .qv-turn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
   }
 
   .qv-info {
@@ -4330,6 +5474,26 @@ input[type='range'] {
 
   .qv-fit {
     justify-content: space-between;
+  }
+
+  .qv-fit:has(.qv-size) {
+    display: grid;
+    grid-template: auto auto / auto minmax(0, 230px);
+    gap: 0 14px;
+  }
+
+  .qv-fit .fit-select {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .qv-fit:has(.qv-size) .qv-option-label {
+    align-self: end;
+  }
+
+  .qv-size {
+    align-self: start;
+    justify-self: start;
+    padding: 5px 0 0;
   }
 
   /* Only for a screen the window can't fit on, whatever its layout (or a phone set to very
@@ -4508,11 +5672,24 @@ input[type='range'] {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(107, 70, 50, 0.32);
+    background: var(--hair-30);
   }
 
   .qv-dots span.on {
     background: var(--ink);
+  }
+
+  .qv-turn {
+    display: inline-flex;
+    height: 44px;
+    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  .qv-stage > .qv-turn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
   }
 
   .qv-info {
@@ -4586,6 +5763,14 @@ input[type='range'] {
   .qv-actions .btn-outline {
     padding-top: 16px;
     padding-bottom: 16px;
+  }
+}
+
+/* The smallest of them: the dots keep clear of "Turn it". */
+@media (max-width: 600px) and (max-height: 350px) and (orientation: landscape) {
+  .qv-dots {
+    justify-content: flex-start;
+    padding-left: 14px;
   }
 }
 
@@ -4670,13 +5855,6 @@ input[type='range'] {
     --pad: 18px;
   }
 
-  /* The line under "See it move" goes below the heading instead of squeezing it. */
-  .films .sec-head.row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-  }
-
   .edits-grid,
   .next-grid {
     grid-template-columns: 1fr;
@@ -4714,32 +5892,9 @@ input[type='range'] {
     letter-spacing: 0.08em;
   }
 
-  .shape-cards,
   .discover-shapes {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .shape-card {
-    padding: 8px 2px 12px;
-    gap: 5px;
-  }
-
-  .shape-card-gem {
-    height: 72px;
-  }
-
-  .shape-card-gem .diamond-icon {
-    width: 72px;
-    height: 72px;
-  }
-
-  .shape-card-name {
-    font-size: 12.5px;
-  }
-
-  .shape-card-count {
-    font-size: 11px;
   }
 
   .grid-section + .grid-section {
@@ -4751,22 +5906,25 @@ input[type='range'] {
     margin-bottom: 20px;
   }
 
-  .films-row {
-    display: flex;
-    overflow-x: auto;
-    gap: 14px;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 var(--pad);
-    scrollbar-width: none;
+  /* Under the number of rings, not between it and the order. */
+  .toolbar:has(.find-ring) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 0;
+  }
+
+  .toolbar .find-ring {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin: 0;
+  }
+
+  .toolbar .sort {
+    grid-area: 1 / 2 / 3 / 3;
   }
 
   .edit-media {
     aspect-ratio: 4 / 3;
-  }
-
-  .films-row .film {
-    flex: 0 0 72%;
-    scroll-snap-align: start;
   }
 
   .mood-row {
@@ -4903,6 +6061,18 @@ input[type='range'] {
 }
 
 @media (max-width: 359px) {
+  .toolbar:has(.find-ring) .sort {
+    grid-area: 1 / 2;
+  }
+
+  .toolbar .find-ring {
+    grid-column: 1 / -1;
+  }
+
+  .sort select {
+    max-width: 160px;
+  }
+
   .header-inner > .wordmark {
     zoom: 0.84;
   }
@@ -4953,13 +6123,15 @@ input[type='range'] {
   outline-offset: 3px;
 }
 
-.announce :focus-visible,
-.askus-inner :focus-visible {
-  outline-color: var(--on-deep);
+.announce :focus-visible {
+  outline-color: var(--on-accent);
 }
 
 /* These take the focus only so that a screen reader starts reading there. */
 .contact-window:focus-visible,
+.quickview:focus-visible,
+.finder:focus-visible,
+.sizer:focus-visible,
 .cf-sent:focus-visible {
   outline: none;
 }
@@ -4980,27 +6152,14 @@ input[type='range'] {
   align-items: center;
   justify-content: center;
   border-radius: 2px;
-  border: 1px solid rgba(250, 246, 239, 0.5);
-  background: rgba(107, 70, 50, 0.82);
-  color: var(--on-deep);
+  border: 1px solid var(--hair-12);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
   transition: background 0.2s;
 }
 
 .film-toggle:hover {
-  background: var(--brown);
-}
-
-.film-toggle.top {
-  top: 16px;
-  right: 16px;
-  bottom: auto;
-}
-
-.film-open {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  padding: 0;
+  background: var(--surface);
 }
 
 /* ============ Touch screens: every tap target at least 44 × 44 ============ */
@@ -5014,8 +6173,15 @@ input[type='range'] {
   .card-heart {
     width: 44px;
     height: 44px;
-    top: 6px;
-    right: 6px;
+  }
+
+  /* In line with the heart, which is taller here. */
+  .card-tag {
+    top: 10px;
+  }
+
+  .card-turn {
+    height: 44px;
   }
 
   .opt-swatch,
@@ -5036,6 +6202,11 @@ input[type='range'] {
     gap: 0;
     min-width: 0;
     max-width: 100%;
+  }
+
+  .opts-card .opt-row.metal {
+    margin-left: -12px;
+    max-width: calc(100% + 12px);
   }
 
   .opts-card .opt-swatch {
@@ -5122,11 +6293,8 @@ input[type='range'] {
 /* ============ Lighter first paint on slow phones ============ */
 /* Sections below the collection are laid out and drawn only once the visitor
    scrolls near them; after that the browser remembers their real height.
-   Not the footer: it is small, so there is little to save, and accessibility
-   checkers (Lighthouse) misplace text inside a skipped section and compare the
-   footer's light text with the cream page instead of its dark background. */
+   Not the footer: it is small, so there is little to save. */
 .edits,
-.films,
 .listing,
 .faq,
 .askus,
@@ -5138,7 +6306,6 @@ input[type='range'] {
 /* Before a jump to a section they are drawn in full, so the page's height is real
    and the jump lands where it should (scrollToSection in src/store.tsx). */
 .draw-all .edits,
-.draw-all .films,
 .draw-all .listing,
 .draw-all .faq,
 .draw-all .askus,

@@ -105,3 +105,11 @@ export const PlusIcon = ({ size = 14, strokeWidth = 1.4 }: IconProps) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 )
+
+/** Turn it: a ring lying flat, with the way round marked on it. */
+export const TurnIcon = ({ size = 18, strokeWidth = 1.3 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth}>
+    <path d="M8.2 17.1C4.7 16.4 2.2 14.9 2.2 12.9c0-2.7 4.4-4.9 9.8-4.9s9.8 2.2 9.8 4.9c0 2.3-3.2 4.2-7.5 4.7" />
+    <path d="M17 14.6l-2.9 3 3.3 2.6" />
+  </svg>
+)

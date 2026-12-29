@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
-import { StoreProvider, scrollToSection, startsFiltered, useStore } from './store'
+import { StoreProvider, pageCovered, scrollToSection, startsFiltered, useStore } from './store'
 import Header from './components/Header'
 import Hero from './components/Hero'
-import ShapeStrip from './components/ShapeStrip'
 import Collection from './components/Collection'
 import Moodboard from './components/Moodboard'
 import {
@@ -11,9 +10,9 @@ import {
   EditsBand,
   Faq,
   HowWeList,
-  InMotion,
   NewArrivals,
   Newsletter,
+  TurnStage,
 } from './components/Sections'
 import { contactPageText, nativeHtml } from './native'
 import CartView from './components/CartView'
@@ -21,7 +20,9 @@ import CheckoutView from './components/CheckoutView'
 import Confirmation from './components/Confirmation'
 import CartDrawer, { WishlistPanel } from './components/CartDrawer'
 import { ContactWindow } from './components/ContactForm'
+import Finder, { FinderBand } from './components/Finder'
 import QuickView from './components/QuickView'
+import RingSizer from './components/RingSizer'
 import Footer from './components/Footer'
 
 function ShopView() {
@@ -29,12 +30,12 @@ function ShopView() {
     <main>
       <Hero />
       <CategoryTiles />
-      <ShapeStrip />
+      <FinderBand />
       <NewArrivals />
+      <TurnStage />
       <Moodboard />
       <Collection />
       <EditsBand />
-      <InMotion />
       <HowWeList />
       <Faq />
       <AskUs />
@@ -69,19 +70,13 @@ function Shell() {
     else if (window.location.hash.length > 1) scrollToSection(window.location.hash.slice(1), 'instant')
   }, [])
 
+  const covered = pageCovered(state)
   useEffect(() => {
-    const anyOverlay =
-      state.menuOpen ||
-      state.drawerOpen ||
-      state.wishlistOpen ||
-      state.quickViewId !== null ||
-      state.contact !== null ||
-      state.searchOpen
-    document.body.style.overflow = anyOverlay ? 'hidden' : ''
+    document.body.style.overflow = covered ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [state.menuOpen, state.drawerOpen, state.wishlistOpen, state.quickViewId, state.contact, state.searchOpen])
+  }, [covered])
 
   return (
     <>
@@ -96,8 +91,10 @@ function Shell() {
       {(state.view === 'shop' || state.view === 'cart') && <Footer />}
       <CartDrawer />
       <WishlistPanel />
+      <Finder />
       <QuickView />
       <ContactWindow />
+      <RingSizer />
     </>
   )
 }

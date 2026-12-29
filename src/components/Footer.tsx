@@ -1,13 +1,18 @@
 import { useMoney } from '../currency'
 import { NEW_ARRIVALS, SHAPES, TYPES, type Filters } from '../data/products'
+import { RING_SHAPES } from '../data/finder'
 import { shopInfo } from '../shopify'
 import { nativeHtml } from '../native'
 import { scrollToSection, useStore } from '../store'
 import { useContactLink } from './ContactForm'
+import { useFinderLink } from './Finder'
+import { useSizerLink } from './RingSizer'
 
 export default function Footer() {
   const { shopWithFilters } = useStore()
   const contactLink = useContactLink()
+  const finderLink = useFinderLink()
+  const sizerLink = useSizerLink()
   const { currency } = useMoney()
 
   /** On the shop page links filter in place; on a Shopify content page they are ordinary links home. */
@@ -41,7 +46,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div className="footer-brand">
           <span className="footer-mark">MINIMALIST JEWELLERY</span>
-          <p>Rings, necklaces, earrings and bracelets in gold and silver — each listed with its stones.</p>
+          <p>Rings, necklaces, earrings and bracelets in silver and gold — each listed with its stones.</p>
         </div>
         <div className="footer-col">
           <h3>SHOP</h3>
@@ -55,10 +60,9 @@ export default function Footer() {
         <div className="footer-col">
           <h3>BY SHAPE</h3>
           <ul>
-            {SHAPES.slice(0, 6).map((s) => (
+            {SHAPES.map((s) => (
               <li key={s}>{shopLink({ shapes: [s] }, '/#shop', s)}</li>
             ))}
-            {SHAPES.length > 6 && <li>{anchor('shapes', `All ${SHAPES.length} shapes`)}</li>}
           </ul>
         </div>
         <div className="footer-col">
@@ -73,7 +77,17 @@ export default function Footer() {
               </li>
             )}
             <li>{anchor('faq', 'Questions')}</li>
-            <li>{anchor('films', 'Films')}</li>
+            {RING_SHAPES.length > 0 && (
+              <>
+                <li>
+                  <a {...finderLink}>Find your ring</a>
+                </li>
+                <li>
+                  <a {...sizerLink}>Find your ring size</a>
+                </li>
+              </>
+            )}
+            <li>{anchor('films', 'Turn it yourself')}</li>
             {shopInfo.policies.map(([label, url]) => (
               <li key={label}>
                 <a href={url}>{label}</a>

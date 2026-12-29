@@ -12,10 +12,11 @@ import {
   type Card,
   type Filters,
   type Product,
+  type Shape,
   type SortKey,
   type Variant,
 } from './data/products'
-import { fitFor, fitOk } from './data/fit'
+import { RING_SIZES, fitFor, fitOk } from './data/fit'
 import { cameBackSent } from './contact'
 import { useMoney, type Money } from './currency'
 import { contactPageText, nativeHtml } from './native'
@@ -51,8 +52,11 @@ const findLine = (l: { id: string; variantId?: number }) => {
 const SAVED_KEY = 'mj-bag-v1'
 /** Set when the bag is handed to Shopify's checkout; see StoreProvider. */
 const CHECKOUT_KEY = 'mj-checkout-v1'
+/** The visitor's ring size, once they have picked or measured it. */
+const SIZE_KEY = 'mj-ring-size-v1'
 
-const local = {
+/** This browser's own storage; blocked or full, everything still works on the page. */
+export const local = {
   get: (key: string): string | null => {
     try {
       return localStorage.getItem(key)
@@ -65,7 +69,7 @@ const local = {
       if (value === null) localStorage.removeItem(key)
       else localStorage.setItem(key, value)
     } catch {
-      /* storage blocked or full: the bag still works on this page */
+      /* kept for this page only */
     }
   },
 }
@@ -113,6 +117,11 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
   return { cart, wishlist }
 }
 
+const savedRingSize = (): State['ringSize'] => {
+  const us = local.get(SIZE_KEY)
+  return us && RING_SIZES.includes(us) ? { us } : null
+}
+
 /** The contact window (null in the state when it is closed). */
 export interface ContactWindowState {
   /** The piece being asked about, if any. */
@@ -141,7 +150,15 @@ interface State {
   quickViewId: string | null
   /** The option the piece's window starts on, when a link names one (…?variant=…). */
   quickVariantId?: number
+  /** The piece's window starts with the piece to turn by hand, not with its photos. */
+  quickTurn?: boolean
   contact: ContactWindowState | null
+  /** "Find your ring" (Finder.tsx), with the stone it starts on if one was picked on the page. */
+  finder: { shape?: Shape } | null
+  /** The window that measures a ring on the screen (RingSizer.tsx). */
+  sizerOpen: boolean
+  /** The visitor's ring size, chosen for them on every ring. A new object each time they pick or measure it. */
+  ringSize: { us: string } | null
   orderNo: string | null
   /** The bag is being handed to Shopify's checkout (the button waits meanwhile). */
   checkingOut: boolean
@@ -167,6 +184,9 @@ const startFromUrl = (): Partial<State> => {
     const product = named ?? of.find((p) => p.id === handle)
     if (product) return { quickViewId: product.id, quickVariantId: named && variant }
   }
+  // Links to share: these two open their window over the home page.
+  if (window.location.hash === '#find-your-ring') return { finder: {} }
+  if (window.location.hash === '#ring-size') return { sizerOpen: true }
   // Shopify's own search address (/search?q=…): start on the pieces that match.
   const query = /\/search$/.test(path) && new URLSearchParams(window.location.search).get('q')?.trim()
   if (query) return { filters: { ...EMPTY_FILTERS, query } }
@@ -186,11 +206,18 @@ const initialState: State = {
   quickViewId: null,
   // The contact page says "Message sent" in the page itself.
   contact: cameBackSent && contactPageText === null ? { sent: true } : null,
+  finder: null,
+  sizerOpen: false,
+  ringSize: savedRingSize(),
   orderNo: null,
   checkingOut: false,
   checkoutError: null,
   ...startFromUrl(),
 }
+
+/** True while anything lies over the page: it doesn't scroll then, and nothing on it plays. */
+export const pageCovered = (s: State): boolean =>
+  s.menuOpen || s.drawerOpen || s.wishlistOpen || s.searchOpen || s.quickViewId !== null || s.contact !== null || s.finder !== null || s.sizerOpen
 
 /** True when the page was opened on a collection's address, so it starts on the pieces (filtered or not). */
 export const startsFiltered = initialState.filters !== EMPTY_FILTERS
@@ -214,10 +241,14 @@ type Action =
   | { type: 'setDrawer'; open: boolean }
   | { type: 'setWishlistPanel'; open: boolean }
   | { type: 'setSearch'; open: boolean }
-  | { type: 'openQuick'; id: string }
+  | { type: 'openQuick'; id: string; turn?: boolean }
   | { type: 'closeQuick' }
   | ({ type: 'openContact' } & ContactWindowState)
   | { type: 'closeContact' }
+  | { type: 'openFinder'; shape?: Shape }
+  | { type: 'closeFinder' }
+  | { type: 'setSizer'; open: boolean }
+  | { type: 'setRingSize'; size: string | null }
   | { type: 'go'; view: View }
   | { type: 'placeOrder' }
   | { type: 'checkoutStart' }
@@ -233,7 +264,7 @@ const reducer = (s: State, a: Action): State => {
       return { ...s, filters: { ...s.filters, [a.kind]: next } }
     }
     case 'setFilters':
-      return { ...s, view: 'shop', menuOpen: false, filters: { ...EMPTY_FILTERS, ...a.filters } }
+      return { ...s, view: 'shop', menuOpen: false, finder: null, sizerOpen: false, filters: { ...EMPTY_FILTERS, ...a.filters } }
     case 'setPrice':
       return { ...s, filters: { ...s.filters, priceMin: 0, priceMax: a.value } }
     case 'clearFilters':
@@ -255,7 +286,7 @@ const reducer = (s: State, a: Action): State => {
       const cart = exists
         ? s.cart.map((c) => (lineKey(c) === key ? { ...c, qty: Math.min(c.qty + 1, max) } : c))
         : [...s.cart, { ...line, qty: 1 }]
-      return { ...s, cart, checkoutError: null, drawerOpen: true, quickViewId: null, wishlistOpen: false, searchOpen: false }
+      return { ...s, cart, checkoutError: null, drawerOpen: true, quickViewId: null, finder: null, wishlistOpen: false, searchOpen: false }
     }
     case 'changeQty': {
       const cart = s.cart
@@ -285,8 +316,9 @@ const reducer = (s: State, a: Action): State => {
       return { ...s, wishlistOpen: a.open, drawerOpen: false, menuOpen: false }
     case 'setSearch':
       return { ...s, searchOpen: a.open, menuOpen: false }
+    // Over "Find your ring" too, which is there again when the piece's window closes.
     case 'openQuick':
-      return { ...s, quickViewId: a.id, quickVariantId: undefined, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+      return { ...s, quickViewId: a.id, quickVariantId: undefined, quickTurn: a.turn, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
     case 'closeQuick':
       return { ...s, quickViewId: null }
     case 'openContact':
@@ -301,8 +333,16 @@ const reducer = (s: State, a: Action): State => {
       }
     case 'closeContact':
       return { ...s, contact: null }
+    case 'openFinder':
+      return { ...s, finder: { shape: a.shape }, sizerOpen: false, quickViewId: null, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+    case 'closeFinder':
+      return { ...s, finder: null }
+    case 'setSizer':
+      return { ...s, sizerOpen: a.open, menuOpen: false }
+    case 'setRingSize':
+      return { ...s, ringSize: a.size ? { us: a.size } : null }
     case 'go':
-      return { ...s, view: a.view, menuOpen: false, drawerOpen: false, wishlistOpen: false, quickViewId: null, searchOpen: false }
+      return { ...s, view: a.view, finder: null, sizerOpen: false, menuOpen: false, drawerOpen: false, wishlistOpen: false, quickViewId: null, searchOpen: false }
     case 'placeOrder': {
       // Demo checkout only (local previews); real orders are placed in Shopify's checkout.
       if (!import.meta.env.DEV) return s
@@ -419,6 +459,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const wishlist = [...state.wishlist, ...heldBack.wishlist]
     local.set(SAVED_KEY, JSON.stringify({ cart, wishlist }))
   }, [state.cart, state.wishlist])
+
+  useEffect(() => local.set(SIZE_KEY, state.ringSize?.us ?? null), [state.ringSize])
 
   const store = useMemo<Store>(() => {
     const filtered = PRODUCTS.filter((p) => passes(p, state.filters))

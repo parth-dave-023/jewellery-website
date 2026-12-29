@@ -142,11 +142,15 @@ const pickVideo = (p: InjectedProduct): ProductVideo | undefined => {
   if (mp4.length) {
     // Adaptive stream first (Safari / mobile pick it up), then one right-sized
     // MP4 for everything else: 480p on phones, 720p on larger screens.
-    // A film that shows one gold after another is always the 720p MP4: a browser starts
-    // that from the middle at once, where the stream takes a second or more.
+    // A film that shows one gold after another is for turning the piece by hand: an MP4
+    // only, as a browser goes to any second of that at once. Phones get the 720p too, unless
+    // it is one of the heavy ones (Shopify writes how heavy in the address: "…720p-4.5Mbps…").
     const parts = !!text(p.film)
-    const want = !parts && typeof window !== 'undefined' && window.innerWidth < 700 ? 480 : 720
-    const best = [...mp4].sort((a, b) => Math.abs((a.height ?? 0) - want) - Math.abs((b.height ?? 0) - want))[0]
+    const near = (height: number) =>
+      [...mp4].sort((a, b) => Math.abs((a.height ?? 0) - height) - Math.abs((b.height ?? 0) - height))[0]
+    const heavy = Number(near(720).url.match(/-([\d.]+)Mbps/)?.[1] ?? 0) > 2.5
+    const phone = typeof window !== 'undefined' && window.innerWidth < 700
+    const best = near(phone && (!parts || heavy) ? 480 : 720)
     const hls = parts ? undefined : all.find((s) => s.format === 'm3u8')
     return {
       poster: p.video?.poster || undefined,

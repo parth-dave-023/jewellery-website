@@ -34,7 +34,7 @@ export function pickerShows(options: Product[], current: Product): { metal: bool
  * each row's label also names the current choice ("Metal 14K White Gold").
  *
  * For golds that come in several purities, the window asks in two steps: first the
- * metal, in words (10K, 14K, 18K, Silver), then the gold's colour, as swatches. Silver
+ * metal, in words (Silver, 10K, 14K, 18K), then the gold's colour, as swatches. Silver
  * comes in one colour only: there that row says which metal its photos show, and stays
  * the same height, so nothing under it moves.
  */
@@ -82,6 +82,20 @@ export default function OptionPicker({
             Metal <span className="opt-current">{purity ? `${purity.label} Gold` : metalLabel(current)}</span>
           </span>
           <span className="opt-list">
+            {metals.filter((m) => !hasPurities(m)).map((m) => {
+              const on = metalKey(m) === metalKey(current)
+              return (
+                <button
+                  key={metalKey(m)}
+                  className={`opt-chip ${on ? 'on' : ''}`}
+                  aria-pressed={on}
+                  aria-label={metalLabel(m)}
+                  onClick={() => !on && onPick(inMetalOf(m))}
+                >
+                  {metalKey(m)}
+                </button>
+              )
+            })}
             {puritiesIn([gold]).map((label) => {
               const on = purity?.label === label
               const v = gold.variants!.find((x) => x.label === label)!
@@ -95,20 +109,6 @@ export default function OptionPicker({
                   onClick={() => !on && onPick(gold, label)}
                 >
                   {label}
-                </button>
-              )
-            })}
-            {metals.filter((m) => !hasPurities(m)).map((m) => {
-              const on = metalKey(m) === metalKey(current)
-              return (
-                <button
-                  key={metalKey(m)}
-                  className={`opt-chip ${on ? 'on' : ''}`}
-                  aria-pressed={on}
-                  aria-label={metalLabel(m)}
-                  onClick={() => !on && onPick(inMetalOf(m))}
-                >
-                  {metalKey(m)}
                 </button>
               )
             })}

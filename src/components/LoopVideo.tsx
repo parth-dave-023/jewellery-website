@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { described, lightMode, posterWidth, sized, type Product } from '../data/products'
+import { lightMode } from '../data/products'
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -17,9 +17,6 @@ export function Film({
   label,
   name = label,
   className = '',
-  togglePlacement = 'bottom',
-  part,
-  askedFor = false,
 }: {
   sources: { src: string; type: string }[]
   /** The still frame, already at the size wanted. */
@@ -29,17 +26,12 @@ export function Film({
   /** What the pause / play button names ("Pause the film of …"). */
   name?: string
   className?: string
-  togglePlacement?: 'top' | 'bottom'
-  /** Play only these seconds of the film, over and over (a film that shows several metals in turn). */
-  part?: [from: number, to: number]
-  /** The visitor opened this very film, so a slow connection doesn't hold it back. */
-  askedFor?: boolean
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const visible = useRef(false)
   const [near, setNear] = useState(false)
   // The visitor's choice wins: once they pause a film it stays paused.
-  const [paused, setPaused] = useState(() => reducedMotion() || (lightMode && !askedFor))
+  const [paused, setPaused] = useState(() => reducedMotion() || lightMode)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
 
@@ -75,47 +67,6 @@ export function Film({
     if (visible.current && !pausedRef.current) el.play().catch(() => {})
   }, [near])
 
-  // Keep to its part of the film. Watched frame by frame while it plays: the browser's own
-  // time updates come up to a quarter of a second apart, long enough to see the next metal.
-  const [from, to] = part ?? []
-  useEffect(() => {
-    const el = ref.current
-    if (!el || from === undefined || to === undefined) return
-    let frame = 0
-    const inside = () => {
-      if (el.currentTime >= to - 0.07 || el.currentTime < from - 0.3) el.currentTime = from
-    }
-    const keep = () => {
-      inside()
-      frame = el.paused ? 0 : requestAnimationFrame(keep)
-    }
-    const start = () => {
-      if (!frame) frame = requestAnimationFrame(keep)
-    }
-    const ready = () => {
-      if (el.currentTime < from || el.currentTime >= to) el.currentTime = from
-    }
-    // The last metal's part ends with the film. It doesn't loop by itself (that would show the
-    // first metal for a moment): it stops on its last picture and goes back to its own start.
-    const again = () => {
-      el.currentTime = from
-      el.play().catch(() => {})
-    }
-    el.addEventListener('loadedmetadata', ready)
-    el.addEventListener('play', start)
-    el.addEventListener('timeupdate', inside)
-    el.addEventListener('ended', again)
-    if (el.readyState) ready()
-    if (!el.paused) start()
-    return () => {
-      cancelAnimationFrame(frame)
-      el.removeEventListener('loadedmetadata', ready)
-      el.removeEventListener('play', start)
-      el.removeEventListener('timeupdate', inside)
-      el.removeEventListener('ended', again)
-    }
-  }, [from, to])
-
   const toggle = () => {
     const el = ref.current
     if (!el) return
@@ -136,17 +87,16 @@ export function Film({
         className={className}
         poster={poster}
         muted
-        loop={!part}
+        loop
         playsInline
         preload="none"
         aria-label={label}
       >
-        {/* "#t=" lets the browser fetch the film from that second on, not from its start. */}
-        {near && sources.map((s) => <source key={s.src} src={from ? `${s.src}#t=${from}` : s.src} type={s.type} />)}
+        {near && sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
       </video>
       <button
         type="button"
-        className={`film-toggle ${togglePlacement === 'top' ? 'top' : ''}`}
+        className="film-toggle"
         onClick={(e) => {
           e.stopPropagation()
           toggle()
@@ -168,33 +118,5 @@ export function PlayPauseIcon({ paused }: { paused: boolean }) {
     <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true">
       <path d="M2 1h3v12H2zM7 1h3v12H7z" fill="currentColor" />
     </svg>
-  )
-}
-
-/** A product's own film (the real piece), as on its card and in the films row. */
-export default function LoopVideo({
-  product,
-  className = '',
-  togglePlacement = 'bottom',
-  askedFor,
-}: {
-  product: Product
-  className?: string
-  togglePlacement?: 'top' | 'bottom'
-  askedFor?: boolean
-}) {
-  if (!product.video) return null
-  const poster = product.video.poster ?? product.images[0]
-  return (
-    <Film
-      sources={product.video.sources}
-      poster={poster ? sized(poster, posterWidth(900)) : undefined}
-      label={`${described(product)}, film`}
-      name={described(product)}
-      className={className}
-      togglePlacement={togglePlacement}
-      part={product.video.part}
-      askedFor={askedFor}
-    />
   )
 }

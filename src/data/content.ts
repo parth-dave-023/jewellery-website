@@ -1,6 +1,5 @@
 import {
   METALS,
-  NEW_ARRIVALS,
   PRODUCTS,
   SHAPES,
   TYPES,
@@ -9,6 +8,7 @@ import {
   hasPurities,
   listed,
   puritiesIn,
+  toCards,
   wornPhoto,
   type Filters,
   type Product,
@@ -143,36 +143,16 @@ export const EDITS: Edit[] = EDIT_LIST.flatMap(({ pick, ...edit }) => {
   return photo && count ? [{ ...edit, photo, count }] : []
 }).slice(0, 4)
 
-/* ---------------- In motion ---------------- */
+/* ---------------- Turn it yourself ---------------- */
 
 /**
- * Pieces shown on film, in this order; falls back to any filmed pieces. All the films in
- * the row should turn the same way against the same tone, so that it moves as one while
- * the pieces differ. The new collection's films all do: these are one of each kind, in
- * white, yellow and rose gold. The other four are the first collection's: the bracelets
- * and rings filmed on its light teal turntable (its earring and necklace films swing back
- * and forth instead).
+ * The pieces to turn by hand on the home page: one of each kind, in this order, or else
+ * the first that can be turned. Like the cards, they start in white gold.
  */
-export const IN_MOTION: Product[] = (() => {
-  const wanted = [
-    'MJR2605394',
-    'MJB2606031~yellow-gold',
-    'MJE2605103~rose-gold',
-    'MJN2605063',
-    'yellow-radiant-white-oval-bracelet',
-    'round-claw-set-eternity-band',
-    'pear-cut-tennis-bracelet',
-    'green-stone-eternity-band',
-  ]
-    .map(byHandle)
-    .filter((p): p is Product => !!p?.video)
-  // Filling up: one film per design, whatever gold it comes in.
-  const designs = new Set(wanted.map((p) => p.group ?? p.id))
-  const extra = [...NEW_ARRIVALS, ...PRODUCTS].filter((p) => {
-    const design = p.group ?? p.id
-    return !!p.video && !designs.has(design) && !!designs.add(design)
-  })
-  return [...wanted, ...extra].slice(0, 4)
+export const TURN_PIECES: Product[] = (() => {
+  const picked = ['MJR2605394', 'MJN2605063', 'MJE2605103', 'MJB2606031'].map(byHandle)
+  const rest = toCards(PRODUCTS).map((c) => c.product)
+  return [...new Set([...picked, ...rest])].filter((p): p is Product => !!p?.video?.part).slice(0, 4)
 })()
 
 /* ---------------- How we list a piece ---------------- */
@@ -219,7 +199,7 @@ export const FAQS: Faq[] = [
     ? {
         q: 'Which metals can I choose?',
         a: METALS.includes('Silver')
-          ? `${listed(PURITIES)} gold, in white, yellow or rose, or sterling silver. Pick one on the piece: its photos and film change with the gold’s colour, and silver is shown in white gold.`
+          ? `Sterling silver, or ${listed(PURITIES)} gold in white, yellow or rose. Pick one on the piece: its photos and film change with the gold’s colour, and silver is shown in white gold.`
           : `${listed(PURITIES)} gold, in white, yellow or rose. Pick one on the piece: its photos and film change with the colour.`,
       }
     : {
@@ -234,9 +214,17 @@ export const FAQS: Faq[] = [
     q: 'Are the diamonds lab-grown?',
     a: 'Where a piece’s details name its stones as lab-grown, that is what they are. For any piece without that line, ask us and we will confirm before you order.',
   },
+  ...(TYPES.includes('Rings')
+    ? [
+        {
+          q: 'How do I find my ring size?',
+          a: 'Open any ring and press “Find my size”. Lay a ring that fits you on the screen, or measure a strip of paper, and it tells you your US size.',
+        },
+      ]
+    : []),
   {
     q: 'Can I see a piece in more detail?',
-    a: 'Open any piece to see it from every side, worn, and for most of them on film. If you would like another angle or a measurement, ask us.',
+    a: 'Open any piece for its photos and to see it worn. Wherever you see 360°, you can turn the piece by hand and look at every side. If you would like a measurement, ask us.',
   },
   {
     q: 'Can you make something custom?',

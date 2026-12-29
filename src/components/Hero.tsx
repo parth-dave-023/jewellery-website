@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { lightMode } from '../data/products'
 import { HERO_STILL_TALL, HERO_STILL_WIDE, TALL_FILMS, WIDE_FILMS, type BrandFilm } from '../data/brandMedia'
-import { startsDeepLinked, useStore } from '../store'
+import { pageCovered, startsDeepLinked, useStore } from '../store'
+import { useFinderLink } from './Finder'
 import { PlayPauseIcon, reducedMotion } from './LoopVideo'
 
 /**
@@ -159,6 +160,7 @@ function FilmSlots({ films, run, onShow }: { films: BrandFilm[]; run: boolean; o
 
 export default function Hero() {
   const { scrollToShop, state } = useStore()
+  const finderLink = useFinderLink()
   const films = useHeroFilms()
   const hasFilms = films.length > 0
   const ref = useRef<HTMLElement>(null)
@@ -199,8 +201,7 @@ export default function Hero() {
   }, [])
 
   // Nothing plays behind the menu, a piece's window, the bag or the search panel.
-  const covered =
-    state.menuOpen || state.quickViewId !== null || state.contact !== null || state.drawerOpen || state.wishlistOpen || state.searchOpen
+  const covered = pageCovered(state)
   const run = hasFilms && pageReady && inView && tabShown && !covered && !userPaused
   // Nothing is even downloaded until the hero is first seen: a visitor who arrives on
   // a piece's link, or further down the page, doesn't fetch films they can't see.
@@ -224,28 +225,21 @@ export default function Hero() {
           />
         </picture>
         {/* The brand films (mood pictures, not pieces in the shop) fade in over the
-            still, under the ivory wash that keeps the words readable. */}
+            still, under the white wash that keeps the words readable. */}
         <div className={showing ? 'hero-film on' : 'hero-film'} aria-hidden="true">
           {hasFilms && started && <FilmSlots films={films} run={run} onShow={() => setShowing(true)} />}
         </div>
         <div className="hero-photo-scrim" aria-hidden />
         <div className="container hero-photo-inner">
           <div className="hero-photo-copy rise">
-            <span className="eyebrow">10K · 14K · 18K GOLD · SILVER</span>
-            <p className="hero-photo-lede">Open any piece to see it from every side, worn, and in all three golds.</p>
+            <span className="eyebrow">SILVER · 10K · 14K · 18K GOLD</span>
+            <p className="hero-photo-lede">Open a piece, turn it by hand and see it worn, in all three golds.</p>
             <div className="hero-ctas">
               <button className="btn-ink" onClick={scrollToShop}>
                 Buy now
               </button>
-              <a
-                className="text-link"
-                href="#new"
-                onClick={(e) => {
-                  e.preventDefault()
-                  document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }}
-              >
-                New this season
+              <a className="text-link" {...finderLink}>
+                Find your ring
               </a>
             </div>
           </div>

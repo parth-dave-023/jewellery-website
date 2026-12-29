@@ -5,8 +5,8 @@ import {
   EDITS,
   FAQS,
   GLOSSARY,
-  IN_MOTION,
   SPEC_EXAMPLE,
+  TURN_PIECES,
 } from '../data/content'
 import {
   NEW_ARRIVALS,
@@ -16,6 +16,7 @@ import {
   canHover,
   caratLabel,
   displayName,
+  optionsOf,
   shapeLabel,
   sized,
   specLine,
@@ -25,10 +26,11 @@ import {
 } from '../data/products'
 import { contactPageText } from '../native'
 import { isShopify } from '../shopify'
-import { scrollToSection, useStore } from '../store'
+import { pageCovered, scrollToSection, useStore } from '../store'
 import ContactForm, { sentOnContactPage } from './ContactForm'
-import LoopVideo from './LoopVideo'
+import OptionPicker from './OptionPicker'
 import ProductCard from './ProductCard'
+import Turntable, { canTurn } from './Turntable'
 
 /* ---------- Shop by category ---------- */
 
@@ -109,8 +111,7 @@ const PAGE = 4
 
 /**
  * The new pieces one category at a time, four to a page, so a row never mixes, say,
- * a bracelet with a ring. (No film here any more: blown up to half the page it looked
- * soft. The films are in "See it move" and in each piece's window.)
+ * a bracelet with a ring.
  */
 export function NewArrivals() {
   const tabs = useMemo(
@@ -226,35 +227,56 @@ export function EditsBand() {
   )
 }
 
-/* ---------- In motion ---------- */
+/* ---------- Turn it yourself ---------- */
 
-export function InMotion() {
-  const { dispatch } = useStore()
-  if (IN_MOTION.length < 2) return null
+/** One piece, large, to turn by hand in any of its metals, and three more to put in its place. */
+export function TurnStage() {
+  const { state, dispatch } = useStore()
+  const [first, setFirst] = useState(TURN_PIECES[0])
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  if (TURN_PIECES.length < 2) return null
+  const options = optionsOf(first).filter((o) => o.handle === first.handle && canTurn(o))
+  const product = options.find((o) => o.id === pickedId) ?? first
   return (
-    <section id="films" className="films" aria-labelledby="films-title">
-      <div className="container">
-        <div className="sec-head row">
-          <div>
-            <span className="eyebrow">IN MOTION</span>
-            <h2 id="films-title">See it move</h2>
-          </div>
-          <p className="sec-sub">A still can’t show how a stone throws light. Most pieces have a film like these.</p>
+    <section id="films" className="turnit" aria-labelledby="turnit-title">
+      <div className="container turnit-inner">
+        <div className="turnit-copy">
+          <span className="eyebrow">EVERY SIDE</span>
+          <h2 id="turnit-title">Turn it yourself</h2>
+          <p>
+            Take hold of a piece and turn it, the way you would at a jeweller’s counter. Wherever you see 360° on a
+            photo, you can do the same.
+          </p>
         </div>
-      </div>
-      <div className="films-row">
-        {IN_MOTION.map((p) => (
-          <figure key={p.id} className="film">
-            <div className="film-frame">
-              <LoopVideo product={p} />
-              <button className="film-open" onClick={() => dispatch({ type: 'openQuick', id: p.id })} aria-label={`Open ${displayName(p)}`} />
-            </div>
-            <figcaption>
-              <span className="film-name">{displayName(p)}</span>
-              <span className="film-spec">{specLine(p)}</span>
-            </figcaption>
-          </figure>
-        ))}
+        <div className="turnit-stage">
+          <Turntable key={product.handle} product={product} covered={pageCovered(state)} />
+        </div>
+        <div className="turnit-side">
+          <div className="turnit-piece">
+            <h3>{displayName(product)}</h3>
+            <p>{specLine(product)}</p>
+            <OptionPicker options={options} current={product} onPick={(p) => setPickedId(p.id)} />
+            <button className="text-link" onClick={() => dispatch({ type: 'openQuick', id: product.id })}>
+              See this piece →
+            </button>
+          </div>
+          <div className="turnit-picks" role="group" aria-label="Pieces to turn">
+            {TURN_PIECES.map((p) => (
+              <button
+                key={p.id}
+                className={p === first ? 'on' : ''}
+                aria-pressed={p === first}
+                aria-label={displayName(p)}
+                onClick={() => {
+                  setFirst(p)
+                  setPickedId(null)
+                }}
+              >
+                <img src={sized(p.images[0], 200)} alt="" loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -368,7 +390,7 @@ export function AskUs({ page = false }: { page?: boolean }) {
             with the details.
           </p>
           {page && contactPageText && <div className="askus-text" dangerouslySetInnerHTML={{ __html: contactPageText }} />}
-          <ContactForm light alreadySent={page && sentOnContactPage} />
+          <ContactForm alreadySent={page && sentOnContactPage} />
         </div>
         {photo && feature && (
           <button className="askus-media" onClick={() => dispatch({ type: 'openQuick', id: feature.id })} aria-label={`Open ${displayName(feature)}`}>

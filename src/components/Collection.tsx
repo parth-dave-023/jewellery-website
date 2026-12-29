@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { RING_SHAPES } from '../data/finder'
 import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, priceRangeLabel, styleLabel, type Card, type SortKey } from '../data/products'
 import { catalogState } from '../shopify'
 import { useStore } from '../store'
 import FilterRail from './FilterRail'
 import DiscoverPanel from './DiscoverPanel'
 import ProductCard from './ProductCard'
+import { useFinderLink } from './Finder'
 import { CloseIcon } from './Icons'
 
 function ActiveChips() {
@@ -85,6 +87,13 @@ export default function Collection() {
   const list = JSON.stringify([state.filters, state.sort])
   const [opened, setOpened] = useState({ list, count: STEP })
   const count = !big ? cards.length : opened.list === list ? opened.count : STEP
+  // "Find your ring", wherever the rings are.
+  const finder = useFinderLink()
+  const findRing = RING_SHAPES.length > 0 && (
+    <a className="text-link find-ring" {...finder}>
+      Find your ring&nbsp;→
+    </a>
+  )
 
   const grid = (
     <>
@@ -92,6 +101,7 @@ export default function Collection() {
         <span className="result-count">
           {cards.length} {cards.length === 1 ? 'piece' : 'pieces'}
         </span>
+        {state.filters.types.join() === 'Rings' && findRing}
         {(HAS_PRICES || HAS_CARATS) && (
           <label className="sort">
             <span>SORT</span>
@@ -122,6 +132,7 @@ export default function Collection() {
               <h3 className="grid-section-title">
                 {sec.name}
                 <span className="grid-section-count">{sec.cards.length}</span>
+                {type === 'Rings' && findRing}
               </h3>
               <Grid cards={more ? sec.cards.slice(0, PER_CATEGORY) : sec.cards} />
               {more && (

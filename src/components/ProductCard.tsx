@@ -15,8 +15,9 @@ import {
 } from '../data/products'
 import { fitFor } from '../data/fit'
 import { useStore } from '../store'
-import { HeartIcon } from './Icons'
+import { HeartIcon, TurnIcon } from './Icons'
 import OptionPicker from './OptionPicker'
+import { canTurn } from './Turntable'
 
 /** Fallback width for card photos (browsers without srcset support). */
 const CARD_PHOTO = 600
@@ -66,7 +67,8 @@ export default function ProductCard({
         tabIndex={0}
         aria-label={`Quick view ${name}`}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          // Its own buttons (the heart, 360°) have their own keys.
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault()
             openQuick()
           }
@@ -98,11 +100,18 @@ export default function ProductCard({
             className={`card-hover-img ${hovered ? 'show zoomed' : ''}`}
           />
         )}
-        {product.video && (
-          <span className="card-video-tag" aria-hidden>
-            <svg width="8" height="9" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
-            VIDEO
-          </span>
+        {canTurn(product) && (
+          <button
+            className="card-turn"
+            aria-label={`Turn ${name} yourself`}
+            onClick={(e) => {
+              e.stopPropagation()
+              dispatch({ type: 'openQuick', id: product.id, turn: true })
+            }}
+          >
+            <TurnIcon size={17} />
+            360°
+          </button>
         )}
         {product.tag && (
           <span className={`card-tag ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>

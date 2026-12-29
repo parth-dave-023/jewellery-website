@@ -34,6 +34,10 @@ and part of the film, and the purities as its `variants`; the shop shows them to
 card. A piece whose only option is `Metal` works too. Silver has no photos of its own: it is
 shown in white gold, and its window says so (`shownIn`).
 
+Wherever there is a metal to choose, silver comes first, then white, yellow and rose gold,
+whatever their order in Shopify (`ALL_METALS` in `src/data/products.ts`). What is on show until
+somebody chooses is white gold (`SHOWN_FIRST`). Both are the client's wish (30 Dec 2026).
+
 A piece shows "Price on request" and cannot be added to the bag until it has both a price
 and stock in Shopify.
 
@@ -73,16 +77,17 @@ The arrangement follows the client's rules (December 2026):
   inside the piece's window.
 - Listings that differ only in size or metal share one card; pieces whose stones differ
   in colour stay separate.
-- The "See it move" films (`IN_MOTION` in `src/data/content.ts`) all turn the same way
-  on the same teal background.
+- The pieces in "Turn it yourself" (`TURN_PIECES` in `src/data/content.ts`): one from each
+  category, all with a film that goes all the way round.
 
-When a new piece is added in Shopify, give it a first photo laid flat on the teal
-background, or name the photo it should lead with in `LEAD_PHOTO`.
+When a new piece is added in Shopify, give it a first photo from the front in white gold, on
+white, or name the photo it should lead with in `LEAD_PHOTO`.
 
-The colours are the client's own (December 2026): ivory, sand cream, taupe, rusty terracotta,
-warm brown and amber, with no black and no blue. They are set once, at the top of
-`src/styles/global.css`. Ivory and sand are the pages, brown is only the thin text and the
-buttons, terracotta the one strong accent, amber the fine lines.
+Every page is pure white, like the photos, so a piece sits straight on it (the client's wish,
+30 Dec 2026; the pages were ivory and cream before). On the white stand his own brand colours,
+with no black and no blue: warm brown for the thin words and lines, terracotta for what you
+press and what is chosen, amber for the finest lines. There are no cream or brown areas. They
+are set once, at the top of `src/styles/global.css`, with how well each can be read on white.
 
 The logo is the client's cat mark (thin warm-brown lines, terracotta eyes and nose)
 beside "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size (styles
@@ -123,7 +128,41 @@ not pieces from the shop), kept in Shopify's Files (Content → Files, named `mj
 - The upright films are web copies (`mj-film-…-tall-web.mp4`, 576 × 1024) uploaded as
   plain files: Shopify's own copies of upright videos are only 404 × 720, and its
   originals don't stream on iPhones.
-- These films never go in "See it move": that section shows real pieces, uncut.
+- These films never go in "Turn it yourself": that section shows real pieces.
+
+## Find your ring
+
+Four quick choices (stone, setting, metal, size), each one a picture to tap, and then the
+rings in the shop that match (`src/components/Finder.tsx`, the matching in
+`src/data/finder.ts`). A choice is only offered while there is a ring for it, every picture is
+one of the shop's rings, and the numbers are the ones the shop's own filters give. Its first
+question stands on the home page (`FinderBand`); it also opens from the hero, the menu, the top
+of the list of rings and the foot of the page, and by its own link:
+`https://minimalistjewellery.com/#find-your-ring`.
+
+The ring sizer (`src/components/RingSizer.tsx`) opens from it, from "Find my size" in a ring's
+window, and by `https://minimalistjewellery.com/#ring-size`. A page can't know how big a screen
+really is, so the visitor first lays a bank card on it (they are all 85.60 × 53.98 mm), then a
+ring that fits on a circle. Or they measure a strip of paper; phones too small for a card offer
+only that. The sizes are in `src/data/fit.ts`: US size 0 is 11.63 mm across inside, and every
+size is 0.8128 mm more. The size is remembered on the visitor's device and filled in on every
+ring; so is how big their screen is.
+
+## Turn it yourself
+
+Every piece whose film shows its golds one after another (`spec.film`, see `THEME-NOTES.md` on
+the `shopify` branch) can be turned by hand: in the section on the home page
+(`https://minimalistjewellery.com/#films`), and in its window, which the "360°" on its card
+opens (`src/components/Turntable.tsx`, `src/components/turner.ts`). It is the piece's own film:
+one slow, even turn of 20 seconds for each gold, so every moment of it is an angle. A new film
+has to be made the same way. The pictures are taken out of the film while it loads, and only
+once the piece is on the screen; on a data-saving connection it waits for a tap.
+
+## Windows
+
+The finder, the sizer and a piece's window share `src/components/useWindow.ts`: the focus goes
+into the window and back, Tab stays inside it, and Escape or an Android phone's Back button
+closes only the one on top.
 
 ## A piece's window
 
@@ -134,16 +173,17 @@ on every screen from small phones to large monitors. The photos give way first; 
 the smallest screens does the details list scroll, inside its own box. Phones get the
 whole screen, with the photos at the top to swipe through; laptops get the photos on the
 left. After changing it, open every piece at phone, tablet and laptop sizes and check that
-nothing is cut off.
+nothing is cut off. The finder and the ring sizer follow the same rule: every question fits one
+screen, and only the list of rings found scrolls.
 
-The metal is asked for in two steps (`src/components/OptionPicker.tsx`): 10K, 14K, 18K or
-Silver, then the gold's colour. A window opens on 14K white gold, or on what its link names
+The metal is asked for in two steps (`src/components/OptionPicker.tsx`): Silver, 10K, 14K or
+18K, then the gold's colour. A window opens on 14K white gold, or on what its link names
 (`?variant=…`), and a choice stays when another one changes. "Ask for the price" puts all of
 them in the message.
 
 ## Shape pictures
 
-The diamonds in "Shop by shape", the stone-shape filter and "Choose a cut" all come from
+The diamonds in "Find your ring", the menu, the stone-shape filter and "Discover" all come from
 one image, `public/img/cuts.webp` (on the store: `assets/mj-cuts.webp`): twelve 128px
 squares in a 4 × 3 grid, in the order listed in `src/components/DiamondIcon.tsx`. They are
 computer renders made for this site from each cut's facet layout (not photos of the shop's
@@ -206,8 +246,8 @@ The site is built to stay quick on low-end phones and slow connections:
 
 ## Bag and checkout
 
-- The bag and wishlist are kept in the shopper's browser (`localStorage`: pieces and
-  quantities only, nothing personal), so they survive moving between pages and coming
+- The bag and wishlist are kept in the shopper's browser (`localStorage`: pieces,
+  quantities and the ring size they chose, nothing else about them), so they survive moving between pages and coming
   back from checkout. Pieces no longer for sale (or saved without the ring size or length
   they need) are dropped and quantities are capped at the stock when the page opens.
 - Rings, bracelets, the bangle and necklaces ask for a ring size or length before they go

@@ -17,16 +17,19 @@ import {
   styleLabel,
   type Product,
 } from '../data/products'
-import { fitFor } from '../data/fit'
+import { RING_SIZES, fitFor } from '../data/fit'
 import { chargedPrice, formatPrice } from '../currency'
 import { fileName } from '../shopify'
 import { useStore } from '../store'
-import { CloseIcon, HeartIcon } from './Icons'
+import { CloseIcon, HeartIcon, TurnIcon } from './Icons'
 import OptionPicker, { pickerShows } from './OptionPicker'
-import LoopVideo, { reducedMotion } from './LoopVideo'
+import { reducedMotion } from './LoopVideo'
+import { useSizerLink } from './RingSizer'
+import Turntable, { TurnButton, canTurn } from './Turntable'
+import { useWindow } from './useWindow'
 
-/** What the window shows of a piece: its photos, then its film ('video') if it has one. */
-const mediaOf = (p: Product): string[] => [...p.images, ...(p.video ? ['video'] : [])]
+/** What the window shows of a piece: its photos, then its film ('video') if it has one that only plays (see `turning`). */
+const mediaOf = (p: Product): string[] => [...p.images, ...(p.video && !canTurn(p) ? ['video'] : [])]
 
 /** Which view of its piece a photo shows: the end of its file name, after the piece's code ("…-mjr2605069-2", "…-mjr2605069-worn"). */
 const viewOf = (m: string): string | undefined => (m === 'video' ? m : fileName(m).match(/-mj[a-z]\d+-(\w+)$/)?.[1])
@@ -41,15 +44,34 @@ const viewOf = (m: string): string | undefined => (m === 'video' ? m : fileName(
  *
  * Laptops: photos on the left (thumbnails under them), everything else on the right.
  * Phones and tablets: photos at the top to swipe through, everything else under them.
+ *
+ * "Turn it yourself" puts the piece itself in the photos' place, to turn by hand; its
+ * metals and everything else stay where they are.
  */
 export default function QuickView() {
-  const { state, dispatch } = useStore()
-  const product = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : null
+  const { state } = useStore()
+  const product = state.quickViewId && PRODUCTS.find((p) => p.id === state.quickViewId)
+  return product ? <OpenPiece product={product} /> : null
+}
 
-  const media = product ? mediaOf(product) : []
+function OpenPiece({ product }: { product: Product }) {
+  const { state, dispatch } = useStore()
+  const sizer = useSizerLink()
+  const box = useRef<HTMLDivElement>(null)
+  useWindow(box, () => dispatch({ type: 'closeQuick' }), state.sizerOpen)
+
+  const media = mediaOf(product)
   const [active, setActive] = useState(0)
+  /** The piece is there to turn by hand, in place of its photos. */
+  const [turning, setTurning] = useState(false)
   /** The option chosen, by its name ("14K", or a hoop's "15 mm"). */
   const [choice, setChoice] = useState<string | null>(null)
+  // The ring size or length it is made to. Needed for the bag; while a piece has no price
+  // yet it is up to them, and goes along when they ask for the price.
+  const fit = fitFor(product)
+  const isRing = fit?.values === RING_SIZES
+  // Another metal or carat of the same design keeps the size already chosen. A ring opened
+  // afresh starts with the visitor's own size, once they have picked or measured it.
   const [fitValue, setFitValue] = useState<string | null>(null)
   const track = useRef<HTMLDivElement>(null)
   const settle = useRef<number | undefined>(undefined)
@@ -61,34 +83,27 @@ export default function QuickView() {
     // Another metal or carat of the same design stays on the same view, so the two can be
     // compared; a piece opened afresh starts on its first photo.
     const before = last.current
-    const sameDesign = !!before?.group && before.group === product?.group
+    const sameDesign = !!before?.group && before.group === product.group
     const shown = sameDesign ? mediaOf(before) : []
     const view = shown[active] && viewOf(shown[active])
-    last.current = product ?? null
+    last.current = product
     const at = shown.length === media.length ? active : Math.max(0, media.findIndex((m) => !!view && viewOf(m) === view))
     setActive(at)
+    setTurning((t) => (sameDesign ? t : !!state.quickTurn) && canTurn(product))
     // The purity stays too when the gold's colour, the carat weight or silver is picked.
-    const linked = product?.variants?.find((v) => v.id === state.quickVariantId)?.label
+    const linked = product.variants?.find((v) => v.id === state.quickVariantId)?.label
     setChoice((c) => linked ?? (sameDesign ? c : null))
     if (track.current) track.current.scrollLeft = at * track.current.clientWidth
-    // Switching to another metal or carat of the same design keeps the ring size or
-    // length already chosen; a piece opened afresh starts with none chosen.
-    const next = state.quickViewId ? PRODUCTS.find((p) => p.id === state.quickViewId) : undefined
-    setFitValue((v) => (next && v && fitFor(next)?.values.includes(v) ? v : null))
-  }, [state.quickViewId])
+    setFitValue((v) => (v && fit?.values.includes(v) ? v : null))
+  }, [product])
 
-  useEffect(() => {
-    if (!product) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dispatch({ type: 'closeQuick' })
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [product, dispatch])
+  // Also when they come back from measuring it.
+  useLayoutEffect(() => {
+    if (isRing && state.ringSize) setFitValue(state.ringSize.us)
+  }, [isRing, state.ringSize])
 
   useEffect(() => () => window.clearTimeout(settle.current), [])
 
-  if (!product) return null
   const name = displayName(product)
   const wished = state.wishlist.includes(product.id)
   const poster = product.video?.poster ?? product.images[0]
@@ -103,9 +118,6 @@ export default function QuickView() {
   const charged = chargedPrice(variant?.price ?? (product.variants ? 0 : product.price))
   const needsChoice = !!product.variants && !variant
   const optionName = product.optionName ?? 'Option'
-  // The ring size or length it is made to. Needed for the bag; while a piece has no price
-  // yet it is up to them, and goes along when they ask for the price.
-  const fit = fitFor(product)
   const needsFit = !!fit && !fitValue
 
   const options = optionsOf(product)
@@ -128,6 +140,7 @@ export default function QuickView() {
 
   // Photos: the thumbnails (laptops) and swiping (phones) both move the same strip.
   const goTo = (i: number) => {
+    setTurning(false)
     setActive(i)
     const el = track.current
     if (el) el.scrollTo({ left: i * el.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' })
@@ -139,6 +152,9 @@ export default function QuickView() {
       if (el && el.clientWidth) setActive(Math.round(el.scrollLeft / el.clientWidth))
     }, 70)
   }
+
+  const turnable = canTurn(product)
+  const views = media.length + (turnable ? 1 : 0)
 
   const heart = (
     <button
@@ -154,7 +170,9 @@ export default function QuickView() {
   return (
     <div className="overlay qv-overlay" onClick={() => dispatch({ type: 'closeQuick' })}>
       <div
-        className={`quickview rise ${media.length > 1 ? '' : 'one-media'}`}
+        ref={box}
+        className={`quickview rise ${views > 1 ? '' : 'one-media'}`}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={name}
@@ -167,7 +185,7 @@ export default function QuickView() {
         <div className="qv-gallery">
           <div className="qv-stage">
             {media.length ? (
-              <div className="qv-track" ref={track} onScroll={onTrackScroll}>
+              <div className="qv-track" ref={track} onScroll={onTrackScroll} aria-hidden={turning}>
                 {media.map((m, i) => {
                   const vid = m === 'video'
                   return (
@@ -175,10 +193,7 @@ export default function QuickView() {
                     <div key={i} className="qv-slide" aria-hidden={i !== active}>
                       {vid && product.video ? (
                         // The film is only loaded once its slide is the one on show.
-                        i === active && product.video.part ? (
-                          // One film for all metals: it plays this one's part, over and over.
-                          <LoopVideo key={product.id} product={product} askedFor />
-                        ) : i === active ? (
+                        i === active ? (
                           <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
                             {product.video.sources.map((s) => (
                               <source key={s.src} src={s.src} type={s.type} />
@@ -209,15 +224,26 @@ export default function QuickView() {
             ) : (
               <div className="qv-media" style={{ background: mediaBackground(product) }} />
             )}
-            {media.length > 1 && (
+            {media.length > 1 && !turning && (
               <div className="qv-dots" aria-hidden>
                 {media.map((_, i) => (
                   <span key={i} className={i === active ? 'on' : ''} />
                 ))}
               </div>
             )}
+            {turnable && !turning && <TurnButton className="qv-turn" label="Turn it" onClick={() => setTurning(true)} />}
+            {turning && (
+              <div className="qv-turning">
+                {/* The same one for every metal of a piece, so that it keeps its angle. */}
+                <Turntable key={product.handle} product={product} askedFor>
+                  <button type="button" className="turn-btn qv-turn" onClick={() => setTurning(false)}>
+                    Photos
+                  </button>
+                </Turntable>
+              </div>
+            )}
           </div>
-          {media.length > 1 && (
+          {views > 1 && (
             <div className="qv-thumbs" role="tablist" aria-label="Product media">
               {media.map((m, i) => {
                 const vid = m === 'video'
@@ -226,8 +252,8 @@ export default function QuickView() {
                   <button
                     key={i}
                     role="tab"
-                    aria-selected={active === i}
-                    className={`qv-thumb ${active === i ? 'on' : ''} ${vid ? 'is-video' : ''}`}
+                    aria-selected={active === i && !turning}
+                    className={`qv-thumb ${active === i && !turning ? 'on' : ''} ${vid ? 'is-video' : ''}`}
                     onClick={() => goTo(i)}
                     aria-label={vid ? 'Play product video' : `View angle ${i + 1}`}
                   >
@@ -240,6 +266,17 @@ export default function QuickView() {
                   </button>
                 )
               })}
+              {turnable && (
+                <button
+                  role="tab"
+                  aria-selected={turning}
+                  className={`turn-btn qv-thumb-turn ${turning ? 'on' : ''}`}
+                  onClick={() => setTurning(true)}
+                >
+                  <TurnIcon />
+                  Turn it yourself
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -306,6 +343,11 @@ export default function QuickView() {
                     </option>
                   ))}
                 </select>
+                {isRing && (
+                  <a className="text-link qv-size" {...sizer}>
+                    Find my size
+                  </a>
+                )}
               </div>
             )}
           </div>

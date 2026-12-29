@@ -6,6 +6,7 @@ import { contactPageText } from '../native'
 import { shopInfo } from '../shopify'
 import { scrollToSection, useStore, type ContactWindowState } from '../store'
 import { CloseIcon, SentIcon } from './Icons'
+import { useWindow } from './useWindow'
 
 /**
  * The shop's contact form. One form, in three places: the Ask us panel on the home page,
@@ -37,8 +38,6 @@ interface Props {
   variant?: Variant
   /** The ring size or length they chose for it, if they did. */
   fit?: string
-  /** The button's look: light on the terracotta panel. */
-  light?: boolean
   /** Shown above the form, and gone once the message is sent. */
   head?: ReactNode
   /** Start on "Message sent" (see cameBackSent). */
@@ -49,7 +48,7 @@ interface Props {
   onClose?: () => void
 }
 
-export default function ContactForm({ piece, variant, fit, light, head, alreadySent, note, onClose }: Props) {
+export default function ContactForm({ piece, variant, fit, head, alreadySent, note, onClose }: Props) {
   const [sentBy, setSentBy] = useState<Draft | null>(() => (alreadySent ? readDraft() : null))
   const [another, setAnother] = useState(false)
   const thanks = useRef<HTMLDivElement>(null)
@@ -72,7 +71,7 @@ export default function ContactForm({ piece, variant, fit, light, head, alreadyS
     return (
       <>
         {head}
-        <Fields piece={piece} variant={variant} fit={fit} light={light} note={note} another={another} onSent={setSentBy} />
+        <Fields piece={piece} variant={variant} fit={fit} note={note} another={another} onSent={setSentBy} />
       </>
     )
 
@@ -121,13 +120,13 @@ const read = (form: HTMLFormElement): Draft => ({
   body: fieldOf(form, 'body').value,
 })
 
-interface FieldsProps extends Pick<Props, 'piece' | 'variant' | 'fit' | 'light' | 'note'> {
+interface FieldsProps extends Pick<Props, 'piece' | 'variant' | 'fit' | 'note'> {
   /** They pressed "Write another message": the cursor goes straight to it. */
   another: boolean
   onSent: (by: Draft) => void
 }
 
-function Fields({ piece, variant, fit, light, note, another, onSent }: FieldsProps) {
+function Fields({ piece, variant, fit, note, another, onSent }: FieldsProps) {
   const { dispatch } = useStore()
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
@@ -281,7 +280,7 @@ function Fields({ piece, variant, fit, light, note, another, onSent }: FieldsPro
         )}
 
         <div className="cf-foot">
-          <button type="submit" className={light ? 'btn-light' : 'btn-ink'} aria-disabled={busy}>
+          <button type="submit" className="btn-ink" aria-disabled={busy}>
             {busy ? 'Sending…' : 'Send message'}
           </button>
           {spamCheck() && (
@@ -335,30 +334,12 @@ function OpenWindow({ piece: pieceId, variantId, fit, sent, note }: ContactWindo
   const variant = piece?.variants?.find((v) => v.id === variantId)
   const close = () => dispatch({ type: 'closeContact' })
 
+  useWindow(box, close)
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
     // With a mouse and keyboard they can start typing at once. On a touch screen that would
     // bring the keyboard up over the window before they have seen it.
     const next = [...box.current!.querySelectorAll<HTMLInputElement>('input[required], textarea')].find((f) => !f.value)
-    if (!sent) (canHover && next ? next : box.current!).focus({ preventScroll: true })
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return close()
-      if (e.key !== 'Tab') return
-      // Tab goes round inside the window.
-      const stops = [...box.current!.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"]), textarea')]
-      const at = stops.indexOf(document.activeElement as HTMLElement)
-      const wrap = e.shiftKey ? at <= 0 : at === stops.length - 1
-      if (wrap || !box.current!.contains(document.activeElement)) {
-        e.preventDefault()
-        stops[e.shiftKey ? stops.length - 1 : 0].focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      opener?.focus({ preventScroll: true })
-    }
+    if (!sent && canHover) next?.focus({ preventScroll: true })
   }, [])
 
   return (

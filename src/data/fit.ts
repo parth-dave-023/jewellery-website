@@ -36,7 +36,11 @@ const lengths = (from: number, to: number): string[] => {
   return all
 }
 
-const RING: FitChoice = { name: 'Ring size', values: ringSizes(3, 10) }
+/** The smallest and the largest US ring size the shop makes. */
+const SMALLEST = 3
+const LARGEST = 10
+
+const RING: FitChoice = { name: 'Ring size', values: ringSizes(SMALLEST, LARGEST) }
 const BRACELET: FitChoice = { name: 'Bracelet length', values: lengths(6, 8) }
 const BANGLE: FitChoice = { name: 'Bangle length', values: lengths(5, 8) }
 const NECKLACE: FitChoice = { name: 'Necklace length', values: lengths(15, 19) }
@@ -55,6 +59,21 @@ const byType = (p: Product): FitChoice | undefined => {
  */
 export const fitFor = (p: Product): FitChoice | undefined =>
   p.optionName && /ring size|length/i.test(p.optionName) ? undefined : byType(p)
+
+/** Every ring size the shop makes, smallest first. */
+export const RING_SIZES: string[] = RING.values
+
+/* How wide a ring is inside, in millimetres: 11.63 for US size 0, and 0.8128 more for every
+   size, so US 7 is 17.3 mm across. */
+const FIRST_ACROSS = 11.63 + 0.8128 * SMALLEST
+const QUARTER = 0.8128 / 4
+
+/** How many millimetres a ring size is across, inside. */
+export const acrossOf = (size: string): number => FIRST_ACROSS + QUARTER * RING_SIZES.indexOf(size)
+
+/** The ring size for so many millimetres across: between two sizes, the larger one. Undefined when the shop has none for it. */
+export const sizeFor = (across: number): string | undefined =>
+  RING_SIZES[Math.ceil((across - FIRST_ACROSS) / QUARTER - 0.2)]
 
 /** True when the piece needs no size, or `value` is one of its sizes. */
 export const fitOk = (p: Product, value: string | undefined): boolean => {
