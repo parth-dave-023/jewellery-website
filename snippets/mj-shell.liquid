@@ -12,7 +12,9 @@
   Each top-level element carries data-mj-shell; the app removes any it didn't take
   over, so a mismatch can't leave a stray copy behind.
 
-  The menu behind the "Menu" button is the app's alone (src/components/Menu.tsx).
+  The menu behind the "Menu" button is the app's alone (src/components/Menu.tsx), and so
+  is the currency beside it: the button stands here without its letters until the app has
+  worked out which currency it is (src/currency.ts).
   "New pieces" shows when a piece's spec.tag is "New"; looking stops at the first one
   found. (The app then works it out from the whole catalogue.) The markup is joined with
   strip_newlines, so there are no spaces between tags for the app to clear away.
@@ -34,7 +36,10 @@
 </div>
 <header class="header" data-mj-shell>
 <div class="header-inner">
+<div class="header-start">
 <button class="menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">{{ svg }}<path d="M3 7h18M3 12h18M3 17h18"/></svg><span aria-hidden="true">Menu</span></button>
+<div class="cur"><button class="cur-btn" aria-label="Country and currency" aria-haspopup="dialog" aria-expanded="false"><span class="cur-code"></span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 8.5l8 8 8-8"/></svg></button></div>
+</div>
 <button class="wordmark" aria-label="Minimalist Jewellery by Dave’s — home"><img class="wm-cat" src="{{ 'mj-cat.png' | asset_url }}" alt="" width="90" height="112"><span class="wm-main">MINIMALIST</span><span class="wm-sub">Jewellery</span><span class="wm-by">by Dave’s</span></button>
 <div class="header-icons">
 <button class="icon-btn" aria-label="Search">{{ svg }}<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>

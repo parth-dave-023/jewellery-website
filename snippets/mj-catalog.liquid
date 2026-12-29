@@ -5,6 +5,9 @@
   templates/collection.mj-pieces.liquid. If the number of parts here is ever out of
   date, or a part fails, the app fetches what is missing itself (src/shopify.ts on
   `main`).
+
+  The day's exchange rates (window.MJ_RATES), for prices in the visitor's own currency,
+  are asked for here as well. They are Shopify's own file; src/currency.ts reads it.
 {%- endcomment -%}
 {%- assign mj_parts = collections.all.all_products_count | divided_by: 100.0 | ceil | at_least: 1 -%}
 <script>
@@ -22,6 +25,9 @@
       contact: {{ pages['contact'].url | json }}
     }
   };
+  window.MJ_RATES = fetch('https://cdn.shopify.com/s/javascripts/currencies.js')
+    .then(function (answer) { return answer.ok ? answer.text() : ''; })
+    .catch(function () { return ''; });
   window.MJ_FEED = (function (url, count) {
     var parts = [];
     for (var n = 1; n <= count; n++) {

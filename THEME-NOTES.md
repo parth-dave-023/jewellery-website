@@ -11,7 +11,7 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   Marcellus, SIL Open Font License), served from the store itself.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
 - `snippets/mj-shell.liquid` — the banner (new pieces and "Contact us"), header (the
-  "Menu" button, the logo, search, account, saved pieces, bag) and (home page) hero, written
+  "Menu" and currency buttons, the logo, search, account, saved pieces, bag) and (home page) hero, written
   into the page so they show before the app's script has arrived. The app takes these
   elements over when it starts, so their markup must match `src/components/Header.tsx`
   and `src/components/Hero.tsx` on `main` exactly. Change them together. What the menu
@@ -22,7 +22,9 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   Online Store, with its price, stock, options, photos (the first 16), video and `spec`
   metafields. There is no limit on how many products it can list.
 - `snippets/mj-catalog.liquid` — in the page's head: the shop's details for the app, and
-  the requests for all the parts of the catalogue, started before the app has arrived.
+  the requests for all the parts of the catalogue and for the day's exchange rates (Shopify's
+  own file), started before the app has arrived. Prices are kept, and charged at checkout, in
+  the shop's currency (US dollars); the app shows them in the visitor's (README on `main`).
 - `assets/mj-cat.png` — the client's cat mark (warm-brown lines, terracotta eyes and nose),
   shown beside the logo and on the password page.
 - `assets/mj-icon-48.png`, `mj-icon-192.png`, `mj-icon-180.png` — the same cat drawn solid,
@@ -91,6 +93,6 @@ Shopify is connected to this branch and pulls every push.
 - The app's script is linked with a full `https://` address
   (`layout/theme.liquid`); keep it that way, and load no scripts from other sites.
 - The bag and wishlist are kept in the shopper's browser (`localStorage`, pieces
-  and quantities only, nothing personal).
+  and quantities only, nothing personal), and so is the country they pick for the currency.
 - Shopify sets the security headers (HTTPS only, no framing, no MIME sniffing)
   and handles card data (PCI DSS Level 1); a theme can't change either.
