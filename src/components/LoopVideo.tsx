@@ -19,6 +19,7 @@ export function Film({
   className = '',
   togglePlacement = 'bottom',
   part,
+  askedFor = false,
 }: {
   sources: { src: string; type: string }[]
   /** The still frame, already at the size wanted. */
@@ -31,12 +32,14 @@ export function Film({
   togglePlacement?: 'top' | 'bottom'
   /** Play only these seconds of the film, over and over (a film that shows several metals in turn). */
   part?: [from: number, to: number]
+  /** The visitor opened this very film, so a slow connection doesn't hold it back. */
+  askedFor?: boolean
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const visible = useRef(false)
   const [near, setNear] = useState(false)
   // The visitor's choice wins: once they pause a film it stays paused.
-  const [paused, setPaused] = useState(() => reducedMotion() || lightMode)
+  const [paused, setPaused] = useState(() => reducedMotion() || (lightMode && !askedFor))
   const pausedRef = useRef(paused)
   pausedRef.current = paused
 
@@ -173,10 +176,12 @@ export default function LoopVideo({
   product,
   className = '',
   togglePlacement = 'bottom',
+  askedFor,
 }: {
   product: Product
   className?: string
   togglePlacement?: 'top' | 'bottom'
+  askedFor?: boolean
 }) {
   if (!product.video) return null
   const poster = product.video.poster ?? product.images[0]
@@ -189,6 +194,7 @@ export default function LoopVideo({
       className={className}
       togglePlacement={togglePlacement}
       part={product.video.part}
+      askedFor={askedFor}
     />
   )
 }

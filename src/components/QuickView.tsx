@@ -165,7 +165,7 @@ export default function QuickView() {
                         // The film is only loaded once its slide is the one on show.
                         i === active && product.video.part ? (
                           // One film for all metals: it plays this one's part, over and over.
-                          <LoopVideo key={product.id} product={product} />
+                          <LoopVideo key={product.id} product={product} askedFor />
                         ) : i === active ? (
                           <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
                             {product.video.sources.map((s) => (
