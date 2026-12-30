@@ -137,7 +137,7 @@ export function NewArrivals() {
             <span className="eyebrow">JUST IN</span>
             <h2 id="newin-title">New this season</h2>
             <p className="newin-sub">
-              {tabs.reduce((n, t) => n + t.cards.length, 0)} of our newest pieces. Pick one to see every side.
+              {tabs.reduce((n, t) => n + t.cards.length, 0)} of our newest pieces. Open one to see more photos and choose its metal.
             </p>
           </div>
           {tabs.length > 1 && (
@@ -196,10 +196,10 @@ export function EditsBand() {
     <section className="edits container" aria-labelledby="edits-title">
       <div className="sec-head row">
         <div>
-          <span className="eyebrow">EDITS</span>
-          <h2 id="edits-title">Ways into the collection</h2>
+          <span className="eyebrow">THE COLLECTION</span>
+          <h2 id="edits-title">Shop by style</h2>
         </div>
-        <p className="sec-sub">Each one filters the full collection above.</p>
+        <p className="sec-sub">Choose one to see only those pieces.</p>
       </div>
       <div className="edits-grid">
         {EDITS.map((e) => (
@@ -219,7 +219,7 @@ export function EditsBand() {
               <span className="edit-count mono">{e.count}</span>
             </span>
             <span className="edit-blurb">{e.blurb}</span>
-            <span className="text-link">View the edit →</span>
+            <span className="text-link">See these pieces →</span>
           </button>
         ))}
       </div>
@@ -244,8 +244,8 @@ export function TurnStage() {
           <span className="eyebrow">EVERY SIDE</span>
           <h2 id="turnit-title">Turn it yourself</h2>
           <p>
-            Take hold of a piece and turn it, the way you would at a jeweller’s counter. Wherever you see 360° on a
-            photo, you can do the same.
+            See a piece from every side before you choose it. Drag it left or right, or move the slider under it. Look
+            for 360° on a photo to do the same with that piece.
           </p>
         </div>
         <div className="turnit-stage">
@@ -327,12 +327,11 @@ export function HowWeList() {
           </div>
         )}
         <div className="listing-copy">
-          <span className="eyebrow">HOW WE LIST A PIECE</span>
-          <h2 id="listing-title">The numbers, written down</h2>
+          <span className="eyebrow">GOOD TO KNOW</span>
+          <h2 id="listing-title">How to read the details</h2>
           <p>
-            A listing should tell you what a jeweller would across the counter: the metals a piece comes in, how many
-            stones it has, how each one is cut and how big it is, and what they weigh together. Some of our names use
-            words from the workshop, so here is what they mean.
+            Every piece lists the metals it comes in, how many stones it has, how they are cut and what they weigh
+            together. Here is what the words mean.
           </p>
           <dl className="glossary">
             {GLOSSARY.map((g) => (
@@ -356,7 +355,7 @@ export function Faq() {
       <div className="sec-head row">
         <div>
           <span className="eyebrow">QUESTIONS</span>
-          <h2 id="faq-title">Before you ask</h2>
+          <h2 id="faq-title">Before you order</h2>
         </div>
       </div>
       <dl className="faq-grid">

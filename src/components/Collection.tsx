@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { RING_SHAPES } from '../data/finder'
-import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, priceRangeLabel, styleLabel, type Card, type SortKey } from '../data/products'
+import { KINDS } from '../data/finder'
+import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, SINGULAR, priceRangeLabel, styleLabel, type Card, type ProductType, type SortKey } from '../data/products'
 import { catalogState } from '../shopify'
 import { useStore } from '../store'
 import FilterRail from './FilterRail'
@@ -69,6 +69,17 @@ const STEP = 24
 
 const reload = () => window.location.reload()
 
+/** Beside each kind of piece: a few questions that narrow it down. */
+function HelpChoose({ type }: { type: ProductType }) {
+  const link = useFinderLink(type)
+  if (!KINDS.includes(type)) return null
+  return (
+    <a className="text-link help-choose" {...link}>
+      Help me choose {type === 'Earrings' ? 'earrings' : `a ${SINGULAR[type].toLowerCase()}`}&nbsp;→
+    </a>
+  )
+}
+
 const Grid = ({ cards }: { cards: Card[] }) => (
   <div className="product-grid">
     {cards.map((c) => (
@@ -87,13 +98,7 @@ export default function Collection() {
   const list = JSON.stringify([state.filters, state.sort])
   const [opened, setOpened] = useState({ list, count: STEP })
   const count = !big ? cards.length : opened.list === list ? opened.count : STEP
-  // "Find your ring", wherever the rings are.
-  const finder = useFinderLink()
-  const findRing = RING_SHAPES.length > 0 && (
-    <a className="text-link find-ring" {...finder}>
-      Find your ring&nbsp;→
-    </a>
-  )
+  const { types } = state.filters
 
   const grid = (
     <>
@@ -101,15 +106,15 @@ export default function Collection() {
         <span className="result-count">
           {cards.length} {cards.length === 1 ? 'piece' : 'pieces'}
         </span>
-        {state.filters.types.join() === 'Rings' && findRing}
+        {types.length === 1 && <HelpChoose type={types[0]} />}
         {(HAS_PRICES || HAS_CARATS) && (
           <label className="sort">
-            <span>SORT</span>
-            <select value={state.sort} onChange={(e) => dispatch({ type: 'setSort', sort: e.target.value as SortKey })}>
+            <span>SORT BY</span>
+            <select aria-label="Sort by" value={state.sort} onChange={(e) => dispatch({ type: 'setSort', sort: e.target.value as SortKey })}>
               <option value="featured">Featured</option>
-              {HAS_PRICES && <option value="price-asc">Price: Low → High</option>}
-              {HAS_PRICES && <option value="price-desc">Price: High → Low</option>}
-              {HAS_CARATS && <option value="carat-desc">Carat: High → Low</option>}
+              {HAS_PRICES && <option value="price-asc">Price: low to high</option>}
+              {HAS_PRICES && <option value="price-desc">Price: high to low</option>}
+              {HAS_CARATS && <option value="carat-desc">Carat weight: high to low</option>}
             </select>
           </label>
         )}
@@ -132,7 +137,7 @@ export default function Collection() {
               <h3 className="grid-section-title">
                 {sec.name}
                 <span className="grid-section-count">{sec.cards.length}</span>
-                {type === 'Rings' && findRing}
+                {type && <HelpChoose type={type} />}
               </h3>
               <Grid cards={more ? sec.cards.slice(0, PER_CATEGORY) : sec.cards} />
               {more && (
@@ -178,7 +183,7 @@ export default function Collection() {
         <div className="collection-head">
           <div>
             <span className="eyebrow">THE COLLECTION</span>
-            <h2>Find your piece</h2>
+            <h2>All our pieces</h2>
           </div>
         </div>
         {catalogState === 'none' ? (
@@ -202,16 +207,16 @@ export default function Collection() {
       <div className="collection-head">
         <div>
           <span className="eyebrow">THE COLLECTION</span>
-          <h2>Find your piece</h2>
+          <h2>All our pieces</h2>
         </div>
-        <div className="seg" role="tablist" aria-label="Browse mode">
+        <div className="seg" role="tablist" aria-label="How to narrow them down">
           <button
             role="tab"
             aria-selected={isRail}
             className={isRail ? 'on' : ''}
             onClick={() => dispatch({ type: 'setBrowse', mode: 'rail' })}
           >
-            REFINE
+            ALL FILTERS
           </button>
           <button
             role="tab"
@@ -219,7 +224,7 @@ export default function Collection() {
             className={!isRail ? 'on' : ''}
             onClick={() => dispatch({ type: 'setBrowse', mode: 'discover' })}
           >
-            DISCOVER
+            STONE SHAPES
           </button>
         </div>
       </div>
@@ -228,7 +233,7 @@ export default function Collection() {
         <div className="shop-grid">
           <div className="shop-side">
             <button className="filters-toggle btn-outline" onClick={() => setRailOpen((o) => !o)}>
-              {railOpen ? 'Hide filters' : `Filters${activeChipCount ? ` (${activeChipCount})` : ''}`}
+              {railOpen ? 'Hide filters' : `Show filters${activeChipCount ? ` (${activeChipCount})` : ''}`}
             </button>
             <FilterRail open={railOpen} />
           </div>

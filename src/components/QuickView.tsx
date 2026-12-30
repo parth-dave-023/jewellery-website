@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   PRODUCTS,
   caratLabel,
@@ -8,7 +8,6 @@ import {
   mediaBackground,
   metalLabel,
   optionsOf,
-  posterWidth,
   priceLabel,
   purityOf,
   shapeLabel,
@@ -21,15 +20,16 @@ import { RING_SIZES, fitFor } from '../data/fit'
 import { chargedPrice, formatPrice } from '../currency'
 import { fileName } from '../shopify'
 import { useStore } from '../store'
-import { CloseIcon, HeartIcon, TurnIcon } from './Icons'
+import { ArrowIcon, CloseIcon, HeartIcon, PlayIcon, TurnIcon } from './Icons'
 import OptionPicker, { pickerShows } from './OptionPicker'
 import { reducedMotion } from './LoopVideo'
+import PieceFilm, { FilmStill } from './PieceFilm'
 import { useSizerLink } from './RingSizer'
-import Turntable, { TurnButton, canTurn } from './Turntable'
+import Turntable, { canTurn, startsLoading } from './Turntable'
 import { useWindow } from './useWindow'
 
-/** What the window shows of a piece: its photos, then its film ('video') if it has one that only plays (see `turning`). */
-const mediaOf = (p: Product): string[] => [...p.images, ...(p.video && !canTurn(p) ? ['video'] : [])]
+/** What lies side by side in the window: its photos, and its video after them. (To turn it by hand takes the place of them all.) */
+const mediaOf = (p: Product): string[] => [...p.images, ...(p.video ? ['video'] : [])]
 
 /** Which view of its piece a photo shows: the end of its file name, after the piece's code ("…-mjr2605069-2", "…-mjr2605069-worn"). */
 const viewOf = (m: string): string | undefined => (m === 'video' ? m : fileName(m).match(/-mj[a-z]\d+-(\w+)$/)?.[1])
@@ -45,8 +45,9 @@ const viewOf = (m: string): string | undefined => (m === 'video' ? m : fileName(
  * Laptops: photos on the left (thumbnails under them), everything else on the right.
  * Phones and tablets: photos at the top to swipe through, everything else under them.
  *
- * "Turn it yourself" puts the piece itself in the photos' place, to turn by hand; its
- * metals and everything else stay where they are.
+ * "Video" shows its film where the photos are, and "360°" the piece itself, to turn by hand:
+ * the same two words as on the cards, which open the window right there. Its metals and
+ * everything else stay where they are, and another metal stays on the same view.
  */
 export default function QuickView() {
   const { state } = useStore()
@@ -61,9 +62,17 @@ function OpenPiece({ product }: { product: Product }) {
   useWindow(box, () => dispatch({ type: 'closeQuick' }), state.sizerOpen)
 
   const media = mediaOf(product)
+  /** The video's place among them; -1: it has none. */
+  const film = media.indexOf('video')
   const [active, setActive] = useState(0)
-  /** The piece is there to turn by hand, in place of its photos. */
+  /** The piece is there to turn by hand, in place of its photos and its video. */
   const [turning, setTurning] = useState(false)
+  const view = turning ? 'turn' : active === film ? 'video' : 'photos'
+  /** They pressed "Video", rather than came past it. */
+  const [asked, setAsked] = useState(false)
+  /** The photo on show last: "Photos" leads back to it. */
+  const photo = useRef(0)
+  if (active !== film) photo.current = active
   /** The option chosen, by its name ("14K", or a hoop's "15 mm"). */
   const [choice, setChoice] = useState<string | null>(null)
   // The ring size or length it is made to. Needed for the bag; while a piece has no price
@@ -85,11 +94,14 @@ function OpenPiece({ product }: { product: Product }) {
     const before = last.current
     const sameDesign = !!before?.group && before.group === product.group
     const shown = sameDesign ? mediaOf(before) : []
-    const view = shown[active] && viewOf(shown[active])
+    const was = shown[active] && viewOf(shown[active])
+    const same = was ? media.findIndex((m) => viewOf(m) === was) : -1
+    const start = sameDesign ? undefined : state.quickStart
     last.current = product
-    const at = shown.length === media.length ? active : Math.max(0, media.findIndex((m) => !!view && viewOf(m) === view))
+    const at = start === 'video' && film >= 0 ? film : same >= 0 ? same : shown.length === media.length ? active : 0
     setActive(at)
-    setTurning((t) => (sameDesign ? t : !!state.quickTurn) && canTurn(product))
+    setAsked((a) => (sameDesign ? a : start === 'video'))
+    setTurning((t) => (sameDesign ? t : start === 'turn') && canTurn(product))
     // The purity stays too when the gold's colour, the carat weight or silver is picked.
     const linked = product.variants?.find((v) => v.id === state.quickVariantId)?.label
     setChoice((c) => linked ?? (sameDesign ? c : null))
@@ -106,7 +118,6 @@ function OpenPiece({ product }: { product: Product }) {
 
   const name = displayName(product)
   const wished = state.wishlist.includes(product.id)
-  const poster = product.video?.poster ?? product.images[0]
 
   // A gold always has a purity chosen: 14K until they pick another. Other options (e.g. hoop
   // sizes) become a picker once the piece can be bought; until it is priced they are simply
@@ -120,6 +131,19 @@ function OpenPiece({ product }: { product: Product }) {
   const optionName = product.optionName ?? 'Option'
   const needsFit = !!fit && !fitValue
 
+  /** The main button, as long as something has to be chosen first: it leads there. */
+  const toChoose = () => {
+    if (view !== 'photos') toPhotos() // the choices may have made way for the piece
+    window.setTimeout(() => {
+      const field = box.current?.querySelector<HTMLElement>(needsChoice ? '.qv-option .chip:not(:disabled)' : '.fit-select')
+      field?.focus()
+      try {
+        if (field instanceof HTMLSelectElement) field.showPicker()
+      } catch {
+        // an older browser: the list is one tap away
+      }
+    })
+  }
   const options = optionsOf(product)
   const shows = pickerShows(options, product)
 
@@ -138,12 +162,24 @@ function OpenPiece({ product }: { product: Product }) {
     ] as [string, string | undefined][]
   ).filter((row): row is [string, string] => !!row[1])
 
-  // Photos: the thumbnails (laptops) and swiping (phones) both move the same strip.
+  // On phones the button that was pressed for another view is gone: the keyboard goes on from the window.
+  useEffect(() => {
+    if (document.activeElement === document.body) box.current!.focus({ preventScroll: true })
+  }, [view])
+
+  // Photos and video: the thumbnails (laptops) and swiping (phones) both move the same strip.
   const goTo = (i: number) => {
     setTurning(false)
     setActive(i)
     const el = track.current
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    // To the video and back in one step, not past all the photos between.
+    const atOnce = i === film || active === film || reducedMotion()
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: atOnce ? 'auto' : 'smooth' })
+  }
+  const toPhotos = () => goTo(photo.current)
+  const toVideo = () => {
+    setAsked(true)
+    goTo(film)
   }
   const onTrackScroll = () => {
     window.clearTimeout(settle.current)
@@ -153,8 +189,14 @@ function OpenPiece({ product }: { product: Product }) {
     }, 70)
   }
 
-  const turnable = canTurn(product)
-  const views = media.length + (turnable ? 1 : 0)
+  /** The other ways to look at it: under the photos on laptops, on them on phones. */
+  const ways: { to: 'turn' | 'video'; word: string; says: string; icon: ReactNode; go: () => void }[] = [
+    ...(canTurn(product) ? [{ to: 'turn' as const, word: '360°', says: '360°: turn it yourself', icon: <TurnIcon size={19} />, go: () => setTurning(true) }] : []),
+    ...(film >= 0 ? [{ to: 'video' as const, word: 'Video', says: 'Video', icon: <PlayIcon size={17} />, go: toVideo }] : []),
+  ]
+  const loadsEarly = (to: string) => (to === 'turn' ? startsLoading(product) : {})
+  const photos = media.filter((m) => m !== 'video')
+  const views = photos.length + ways.length
 
   const heart = (
     <button
@@ -171,7 +213,7 @@ function OpenPiece({ product }: { product: Product }) {
     <div className="overlay qv-overlay" onClick={() => dispatch({ type: 'closeQuick' })}>
       <div
         ref={box}
-        className={`quickview rise ${views > 1 ? '' : 'one-media'}`}
+        className={`quickview rise ${views > 1 ? '' : 'one-media'} ${view === 'photos' ? '' : 'moving'}`}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
@@ -186,97 +228,79 @@ function OpenPiece({ product }: { product: Product }) {
           <div className="qv-stage">
             {media.length ? (
               <div className="qv-track" ref={track} onScroll={onTrackScroll} aria-hidden={turning}>
-                {media.map((m, i) => {
-                  const vid = m === 'video'
-                  return (
-                    // Kept by place, not by photo: the photo on show stays until the next metal's has loaded.
-                    <div key={i} className="qv-slide" aria-hidden={i !== active}>
-                      {vid && product.video ? (
-                        // The film is only loaded once its slide is the one on show.
-                        i === active ? (
-                          <video key="video" poster={poster && sized(poster, posterWidth(1200))} controls autoPlay muted loop playsInline>
-                            {product.video.sources.map((s) => (
-                              <source key={s.src} src={s.src} type={s.type} />
-                            ))}
-                          </video>
-                        ) : (
-                          <button type="button" className="qv-slide-film" tabIndex={-1} onClick={() => goTo(i)} aria-label="Play product video">
-                            {poster && <img src={sized(poster, 900)} alt="" loading="lazy" decoding="async" />}
-                            <span className="qv-thumb-play" aria-hidden>
-                              <svg width="16" height="18" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
-                            </span>
-                          </button>
-                        )
-                      ) : (
-                        <img
-                          src={sized(m, 900)}
-                          srcSet={srcSetFor(m, [600, 900, 1200, 1600])}
-                          sizes="(max-width: 900px) 100vw, 50vw"
-                          alt={i === 0 ? name : `${name}, view ${i + 1}`}
-                          loading={i === 0 ? 'eager' : 'lazy'}
-                          decoding="async"
-                        />
-                      )}
-                    </div>
-                  )
-                })}
+                {media.map((m, i) => (
+                  // Kept by place, not by photo: the photo on show stays until the next metal's has loaded.
+                  <div key={i} className="qv-slide" aria-hidden={i !== active}>
+                    {m !== 'video' ? (
+                      <img
+                        src={sized(m, 900)}
+                        srcSet={srcSetFor(m, [600, 900, 1200, 1600])}
+                        sizes="(max-width: 900px) 100vw, 50vw"
+                        alt={i === 0 ? name : `${name}, view ${i + 1}`}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                    ) : view === 'video' ? (
+                      // Only loaded while it is the one on show. The same one for every metal of a piece.
+                      <PieceFilm key={product.handle} product={product} asked={asked} />
+                    ) : (
+                      <FilmStill product={product} />
+                    )}
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="qv-media" style={{ background: mediaBackground(product) }} />
             )}
-            {media.length > 1 && !turning && (
+            {media.length > 1 && view === 'photos' && (
               <div className="qv-dots" aria-hidden>
                 {media.map((_, i) => (
                   <span key={i} className={i === active ? 'on' : ''} />
                 ))}
               </div>
             )}
-            {turnable && !turning && <TurnButton className="qv-turn" label="Turn it" onClick={() => setTurning(true)} />}
             {turning && (
               <div className="qv-turning">
                 {/* The same one for every metal of a piece, so that it keeps its angle. */}
-                <Turntable key={product.handle} product={product} askedFor>
-                  <button type="button" className="turn-btn qv-turn" onClick={() => setTurning(false)}>
+                <Turntable key={product.handle} product={product} askedFor />
+              </div>
+            )}
+            {ways.length > 0 && (
+              <div className={`qv-ways ${view === 'photos' ? '' : 'top'}`}>
+                {view !== 'photos' && photos.length > 0 && (
+                  <button type="button" onClick={toPhotos}>
+                    <ArrowIcon dir="left" size={15} />
                     Photos
                   </button>
-                </Turntable>
+                )}
+                {ways.map(
+                  ({ to, word, says, icon, go }) =>
+                    to !== view && (
+                      <button key={to} type="button" aria-label={says} onClick={go} {...loadsEarly(to)}>
+                        {icon}
+                        {word}
+                      </button>
+                    ),
+                )}
               </div>
             )}
           </div>
           {views > 1 && (
-            <div className="qv-thumbs" role="tablist" aria-label="Product media">
-              {media.map((m, i) => {
-                const vid = m === 'video'
-                const thumb = vid ? poster : m
+            <div className="qv-thumbs" role="tablist" aria-label={`${name}: photos${ways.map((w) => `, ${w.word}`).join('')}`}>
+              {photos.map((m, i) => {
+                const on = view === 'photos' && active === i
                 return (
-                  <button
-                    key={i}
-                    role="tab"
-                    aria-selected={active === i && !turning}
-                    className={`qv-thumb ${active === i && !turning ? 'on' : ''} ${vid ? 'is-video' : ''}`}
-                    onClick={() => goTo(i)}
-                    aria-label={vid ? 'Play product video' : `View angle ${i + 1}`}
-                  >
-                    {thumb && <img src={sized(thumb, 200)} alt="" loading="lazy" decoding="async" />}
-                    {vid && (
-                      <span className="qv-thumb-play" aria-hidden>
-                        <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
-                      </span>
-                    )}
+                  <button key={i} role="tab" aria-selected={on} className={`qv-thumb ${on ? 'on' : ''}`} onClick={() => goTo(i)} aria-label={`Photo ${i + 1}`}>
+                    <img src={sized(m, 200)} alt="" loading="lazy" decoding="async" />
                   </button>
                 )
               })}
-              {turnable && (
-                <button
-                  role="tab"
-                  aria-selected={turning}
-                  className={`turn-btn qv-thumb-turn ${turning ? 'on' : ''}`}
-                  onClick={() => setTurning(true)}
-                >
-                  <TurnIcon />
-                  Turn it yourself
+              {ways.map(({ to, word, says, icon, go }) => (
+                <button key={to} role="tab" aria-selected={view === to} className={`qv-thumb-way ${view === to ? 'on' : ''}`} aria-label={says} onClick={go} {...loadsEarly(to)}>
+                  {icon}
+                  {word}
                 </button>
-              )}
+              ))}
             </div>
           )}
         </div>
@@ -359,13 +383,9 @@ function OpenPiece({ product }: { product: Product }) {
                   <button className="btn-ink grow" disabled>
                     Sold out
                   </button>
-                ) : needsChoice ? (
-                  <button className="btn-ink grow" disabled>
-                    Select {optionName.toLowerCase()}
-                  </button>
-                ) : needsFit && fit ? (
-                  <button className="btn-ink grow" disabled>
-                    Select {fit.name.toLowerCase()}
+                ) : needsChoice || needsFit ? (
+                  <button className="btn-ink grow" onClick={toChoose}>
+                    Choose {(needsChoice ? optionName : fit!.name).toLowerCase()}
                   </button>
                 ) : (
                   <button

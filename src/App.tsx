@@ -30,8 +30,8 @@ function ShopView() {
     <main>
       <Hero />
       <CategoryTiles />
-      <FinderBand />
       <NewArrivals />
+      <FinderBand />
       <TurnStage />
       <Moodboard />
       <Collection />

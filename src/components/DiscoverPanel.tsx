@@ -20,7 +20,7 @@ export default function DiscoverPanel() {
     <div className="discover rise">
       {SHAPES.length > 0 && (
         <div className="discover-sec">
-          <h4 className="rail-title">CHOOSE A CUT</h4>
+          <h4 className="rail-title">STONE SHAPE</h4>
           <div className="discover-shapes" style={{ '--shapes': SHAPES.length } as React.CSSProperties}>
             {SHAPES.map((sh) => (
               <button

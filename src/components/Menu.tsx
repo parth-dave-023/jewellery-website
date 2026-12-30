@@ -16,7 +16,7 @@ import {
   styleLabel,
   type Filters,
 } from '../data/products'
-import { RING_SHAPES } from '../data/finder'
+import { KINDS } from '../data/finder'
 import { nativeHtml } from '../native'
 import { isShopify, shopInfo } from '../shopify'
 import { useStore } from '../store'
@@ -110,9 +110,9 @@ function OpenMenu() {
                 <span className="menu-count">{countCards(NEW_ARRIVALS)}</span>
               </a>
             )}
-            {RING_SHAPES.length > 0 && (
+            {KINDS.length > 1 && (
               <a className="menu-line" {...finderLink}>
-                <span className="menu-name">Find your ring</span>
+                <span className="menu-name">Find your piece</span>
               </a>
             )}
             <div className="menu-cats">
@@ -199,13 +199,13 @@ function OpenMenu() {
                   Turn it yourself
                 </a>
               )}
-              {RING_SHAPES.length > 0 && (
+              {KINDS.includes('Rings') && (
                 <a className="menu-link" {...sizerLink}>
                   Find your ring size
                 </a>
               )}
               <a className="menu-link" {...section('moodboard')}>
-                Moodboard
+                Films and photos
               </a>
               <a className="menu-link" {...section('faq')}>
                 Questions

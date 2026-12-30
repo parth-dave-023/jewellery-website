@@ -55,6 +55,11 @@ export interface InjectedProduct {
    * "White Gold 20, Yellow Gold 20, Rose Gold 20" (seconds each). Blank: one film for all.
    */
   film?: string | null
+  /**
+   * The file with its pictures from every side, and which of its bytes show which gold:
+   * "White Gold 0-1612249, Yellow Gold 3314968-5122457". Blank: it can't be turned by hand.
+   */
+  turn?: { src: string; parts: string } | null
 }
 
 /** One part of the catalogue: up to 100 pieces, and how many parts there are in all. */
@@ -136,31 +141,17 @@ const num = (v: unknown): number | undefined => {
 
 const text = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
 
+/** Its film: Shopify makes several copies of one. The 720p, and the 480p for a slow connection. Phones get the 720p
+ *  too, unless it is a heavy one (Shopify writes how heavy in the address: "…720p-4.5Mbps…"). */
 const pickVideo = (p: InjectedProduct): ProductVideo | undefined => {
-  const all = (p.video?.sources ?? []).filter((s) => s.url)
-  const mp4 = all.filter((s) => s.format === 'mp4')
-  if (mp4.length) {
-    // Adaptive stream first (Safari / mobile pick it up), then one right-sized
-    // MP4 for everything else: 480p on phones, 720p on larger screens.
-    // A film that shows one gold after another is for turning the piece by hand: an MP4
-    // only, as a browser goes to any second of that at once. Phones get the 720p too, unless
-    // it is one of the heavy ones (Shopify writes how heavy in the address: "…720p-4.5Mbps…").
-    const parts = !!text(p.film)
-    const near = (height: number) =>
-      [...mp4].sort((a, b) => Math.abs((a.height ?? 0) - height) - Math.abs((b.height ?? 0) - height))[0]
-    const heavy = Number(near(720).url.match(/-([\d.]+)Mbps/)?.[1] ?? 0) > 2.5
-    const phone = typeof window !== 'undefined' && window.innerWidth < 700
-    const best = near(phone && (!parts || heavy) ? 480 : 720)
-    const hls = parts ? undefined : all.find((s) => s.format === 'm3u8')
-    return {
-      poster: p.video?.poster || undefined,
-      sources: [
-        ...(hls ? [{ src: hls.url, type: 'application/x-mpegURL' }] : []),
-        { src: best.url, type: 'video/mp4' },
-      ],
-    }
-  }
-  return p.videoUrl ? { sources: [{ src: p.videoUrl, type: 'video/mp4' }] } : undefined
+  const mp4 = (p.video?.sources ?? []).filter((s) => s.url && s.format === 'mp4')
+  if (!mp4.length) return p.videoUrl ? { src: p.videoUrl } : undefined
+  const near = (height: number) =>
+    [...mp4].sort((a, b) => Math.abs((a.height ?? 0) - height) - Math.abs((b.height ?? 0) - height))[0].url
+  const heavy = Number(near(720).match(/-([\d.]+)Mbps/)?.[1] ?? 0) > 2.5
+  const phone = typeof window !== 'undefined' && window.innerWidth < 700
+  const [src, light] = [near(phone && heavy ? 480 : 720), near(480)]
+  return { src, light: light === src ? undefined : light }
 }
 
 /* ---------------- One product in several golds ---------------- */
@@ -195,17 +186,28 @@ const metalInPhoto = (url: string): Metal | undefined => {
   return METALS.find((m) => name.includes(slug(m)))
 }
 
-/** The seconds of the film that show this metal, or null when the film doesn't show it. It starts a frame late, so
- *  that the last picture of the metal before never flashes by. The first metal does too: going to that frame makes
- *  the browser show the film's own picture while it waits for a press. */
-const filmPart = (film: string, metal: Metal): [from: number, to: number] | null => {
+/** The seconds of the film that show this metal or, when it doesn't show it, the first metal it does show. A part starts
+ *  a frame late, so that the last picture of the metal before never flashes by. */
+const filmPart = (film: string, metal: Metal): Pick<ProductVideo, 'part' | 'shows'> => {
   let at = 0
-  for (const [, name, seconds] of film.matchAll(/([A-Za-z ]+?)\s+(\d+(?:\.\d+)?)/g)) {
-    const to = at + Number(seconds)
-    if (name.trim() === metal) return [at + 0.04, to]
-    at = to
-  }
-  return null
+  const all = [...film.matchAll(/([A-Za-z ]+?)\s+(\d+(?:\.\d+)?)/g)].flatMap(([, name, seconds]) => {
+    const from = at
+    at += Number(seconds)
+    const shows = pick(name.trim(), METALS)
+    return shows ? [{ shows, part: [from + 0.04, at] as [number, number] }] : []
+  })
+  const own = all.find((f) => f.shows === metal)
+  return own ? { part: own.part } : (all[0] ?? {})
+}
+
+/** Its pictures from every side in this metal or, when there are none in it, in the first metal that has them. */
+const turnIn = (p: InjectedProduct, metal?: Metal): Product['turn'] => {
+  const all = [...(p.turn?.parts ?? '').matchAll(/([A-Za-z ]+?)\s+(\d+)-(\d+)/g)].flatMap(([, name, from, to]) => {
+    const shows = pick(name.trim(), METALS)
+    return shows ? [{ src: p.turn!.src, from: Number(from), to: Number(to), shows }] : []
+  })
+  const own = all.find((t) => t.shows === metal)
+  return own ? { ...own, shows: undefined } : all[0]
 }
 
 const inEachMetal = (whole: Product, p: InjectedProduct): Product[] => {
@@ -220,7 +222,6 @@ const inEachMetal = (whole: Product, p: InjectedProduct): Product[] => {
     const look = own ? metal : 'White Gold'
     const shown = whole.images.filter((u) => (metalInPhoto(u) ?? look) === look)
     const images = shown.length ? shown : whole.images
-    const part = p.film ? filmPart(p.film, look) : undefined
     const purities = made
       .map((v) => toVariant(v, madeOf(v).purity ?? ''))
       .sort((a, b) => parseInt(a.label) - parseInt(b.label))
@@ -236,8 +237,8 @@ const inEachMetal = (whole: Product, p: InjectedProduct): Product[] => {
       purity: purities.length > 1 ? undefined : first.label || whole.purity,
       shownIn: own ? undefined : look,
       images,
-      // Shopify's still of the film shows only the first metal, and on grey where the film is white: use the photo.
-      video: part === null || !whole.video ? undefined : { ...whole.video, part, poster: part ? images[0] : whole.video.poster },
+      video: whole.video && { ...whole.video, ...(p.film ? filmPart(p.film, look) : {}) },
+      turn: turnIn(p, look),
       design: whole.design ?? whole.name,
       optionName: purities.length > 1 ? PURITY : undefined,
       variants: purities.length > 1 ? purities : undefined,
@@ -291,6 +292,7 @@ export function toProducts(raw: InjectedProduct[]): Product[] {
       tag: p.tag === 'New' || p.tag === 'Bestseller' ? p.tag : undefined,
       images: p.images ?? [],
       video: pickVideo(p),
+      turn: turnIn(p, pickAll(p.metal, METALS)[0]),
       blurb: p.blurb || undefined,
       design: text(p.design)?.replace(/\s+/g, ' '),
       optionName: multi ? p.optionName || 'Option' : undefined,

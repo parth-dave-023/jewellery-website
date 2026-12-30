@@ -1,6 +1,6 @@
 import { useMoney } from '../currency'
 import { NEW_ARRIVALS, SHAPES, TYPES, type Filters } from '../data/products'
-import { RING_SHAPES } from '../data/finder'
+import { KINDS } from '../data/finder'
 import { shopInfo } from '../shopify'
 import { nativeHtml } from '../native'
 import { scrollToSection, useStore } from '../store'
@@ -77,15 +77,15 @@ export default function Footer() {
               </li>
             )}
             <li>{anchor('faq', 'Questions')}</li>
-            {RING_SHAPES.length > 0 && (
-              <>
-                <li>
-                  <a {...finderLink}>Find your ring</a>
-                </li>
-                <li>
-                  <a {...sizerLink}>Find your ring size</a>
-                </li>
-              </>
+            {KINDS.length > 1 && (
+              <li>
+                <a {...finderLink}>Find your piece</a>
+              </li>
+            )}
+            {KINDS.includes('Rings') && (
+              <li>
+                <a {...sizerLink}>Find your ring size</a>
+              </li>
             )}
             <li>{anchor('films', 'Turn it yourself')}</li>
             {shopInfo.policies.map(([label, url]) => (

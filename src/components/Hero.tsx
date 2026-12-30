@@ -233,13 +233,13 @@ export default function Hero() {
         <div className="container hero-photo-inner">
           <div className="hero-photo-copy rise">
             <span className="eyebrow">SILVER · 10K · 14K · 18K GOLD</span>
-            <p className="hero-photo-lede">Open a piece, turn it by hand and see it worn, in all three golds.</p>
+            <p className="hero-photo-lede">Rings, necklaces, earrings and bracelets. Turn a piece by hand and see every side before you choose.</p>
             <div className="hero-ctas">
               <button className="btn-ink" onClick={scrollToShop}>
                 Buy now
               </button>
               <a className="text-link" {...finderLink}>
-                Find your ring
+                Find your piece
               </a>
             </div>
           </div>

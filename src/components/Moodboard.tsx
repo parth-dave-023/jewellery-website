@@ -66,16 +66,16 @@ export default function Moodboard() {
       <div className="container">
         <div className="sec-head row">
           <div>
-            <span className="eyebrow">MOODBOARD</span>
+            <span className="eyebrow">FILMS AND PHOTOS</span>
             <h2 id="mood-title">Light, colour and a little cat</h2>
           </div>
           <div className="mood-arrows">
-            <button type="button" className="icon-btn" aria-label="Scroll the moodboard back" disabled={edge.start} onClick={() => page(-1)}>
+            <button type="button" className="icon-btn" aria-label="Films and photos: back" disabled={edge.start} onClick={() => page(-1)}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M15 5l-7 7 7 7" />
               </svg>
             </button>
-            <button type="button" className="icon-btn" aria-label="Scroll the moodboard on" disabled={edge.end} onClick={() => page(1)}>
+            <button type="button" className="icon-btn" aria-label="Films and photos: more" disabled={edge.end} onClick={() => page(1)}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M9 5l7 7-7 7" />
               </svg>
@@ -83,7 +83,7 @@ export default function Moodboard() {
           </div>
         </div>
       </div>
-      <div className="mood-row" ref={row} onScroll={onScroll} tabIndex={0} aria-label="Moodboard: films and photos">
+      <div className="mood-row" ref={row} onScroll={onScroll} tabIndex={0} aria-label="Films and photos">
         {MOODBOARD.map((m) => (
           <Item key={m.id} media={m} />
         ))}

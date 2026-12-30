@@ -1,3 +1,5 @@
+import type { ProductType } from '../data/products'
+
 interface IconProps {
   size?: number
   strokeWidth?: number
@@ -103,6 +105,39 @@ export const SentIcon = ({ size = 54, strokeWidth = 0.7 }: IconProps) => (
 export const PlusIcon = ({ size = 14, strokeWidth = 1.4 }: IconProps) => (
   <svg {...base(size)} strokeWidth={strokeWidth}>
     <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+
+/** The kinds of piece, drawn in a fine line: what "Find your piece" asks first. */
+export const KindIcon = ({ kind, size = 60, strokeWidth = 1.2 }: IconProps & { kind: ProductType }) => (
+  <svg {...base(size)} viewBox="0 0 64 64" strokeWidth={strokeWidth} aria-hidden>
+    {kind === 'Rings' ? (
+      <path d="M24.5 9h15l6 6.5L32 29.5 18.5 15.5zM18.5 15.5h27M24.5 9l3 6.5 4.5 14 4.5-14 3-6.5M25 29.2a15.5 15.5 0 1 0 14 0M27.5 31.8a12.3 12.3 0 1 0 9 0" />
+    ) : kind === 'Earrings' ? (
+      <path d="M20 27v-9.5a4 4 0 1 0-4-4M20 27c5 6.5 8 10.7 8 15.5a8 8 0 0 1-16 0c0-4.8 3-9 8-15.5zM44 27v-9.5a4 4 0 1 0-4-4M44 27c5 6.5 8 10.7 8 15.5a8 8 0 0 1-16 0c0-4.8 3-9 8-15.5z" />
+    ) : kind === 'Bracelets' ? (
+      Array.from({ length: 18 }, (_, i) => {
+        const a = (i / 18) * 2 * Math.PI
+        return <circle key={i} cx={(32 + 22 * Math.cos(a)).toFixed(1)} cy={(32 + 16.5 * Math.sin(a)).toFixed(1)} r="3.1" />
+      })
+    ) : (
+      <path d="M9 9c0 20 9.5 32 23 34.5C45.5 41 55 29 55 9M32 43.5v2M32 45.5l5.5 6L32 58.5 26.5 51.5z" />
+    )}
+  </svg>
+)
+
+/** A hand with one finger out: this can be dragged. */
+export const HandIcon = ({ size = 40, strokeWidth = 1.1 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth} fill="#fff">
+    <path d="M9 13.4V5.2a1.6 1.6 0 0 1 3.2 0v5.6-.7a1.5 1.5 0 0 1 3 0v1.2-.4a1.5 1.5 0 0 1 3 0v1.5a1.35 1.35 0 0 1 2.7 0v2.9c0 3.9-2.6 6.2-6.2 6.2-2.9 0-4.7-1.2-6.1-3.6l-3-4.6a1.45 1.45 0 0 1 2.3-1.7z" />
+    <path d="M6.2 5.2H2.4M4 3.4L2.2 5.2 4 7M15 5.2h3.8M17.2 3.4L19 5.2 17.2 7" fill="none" />
+  </svg>
+)
+
+/** Play a video. */
+export const PlayIcon = ({ size = 18, strokeWidth = 1.3 }: IconProps) => (
+  <svg {...base(size)} strokeWidth={strokeWidth}>
+    <path d="M7 4.6v14.8L19.4 12z" />
   </svg>
 )
 

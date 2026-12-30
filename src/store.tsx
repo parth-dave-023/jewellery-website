@@ -12,7 +12,7 @@ import {
   type Card,
   type Filters,
   type Product,
-  type Shape,
+  type ProductType,
   type SortKey,
   type Variant,
 } from './data/products'
@@ -150,11 +150,11 @@ interface State {
   quickViewId: string | null
   /** The option the piece's window starts on, when a link names one (…?variant=…). */
   quickVariantId?: number
-  /** The piece's window starts with the piece to turn by hand, not with its photos. */
-  quickTurn?: boolean
+  /** The piece's window starts with its video, or with the piece to turn by hand, not with its photos. */
+  quickStart?: 'video' | 'turn'
   contact: ContactWindowState | null
-  /** "Find your ring" (Finder.tsx), with the stone it starts on if one was picked on the page. */
-  finder: { shape?: Shape } | null
+  /** "Find your piece" (Finder.tsx), with the kind of piece if that was picked on the page. */
+  finder: { type?: ProductType } | null
   /** The window that measures a ring on the screen (RingSizer.tsx). */
   sizerOpen: boolean
   /** The visitor's ring size, chosen for them on every ring. A new object each time they pick or measure it. */
@@ -164,6 +164,13 @@ interface State {
   checkingOut: boolean
   /** Why the last hand-off to checkout didn't work, shown under the checkout button. */
   checkoutError: string | null
+}
+
+/** Links to share: each one opens its window over the home page. ("Find your piece" was once only for rings.) */
+const LINKED: Record<string, Pick<Partial<State>, 'finder' | 'sizerOpen'>> = {
+  '#find-your-piece': { finder: {} },
+  '#find-your-ring': { finder: { type: 'Rings' } },
+  '#ring-size': { sizerOpen: true },
 }
 
 /**
@@ -184,9 +191,7 @@ const startFromUrl = (): Partial<State> => {
     const product = named ?? of.find((p) => p.id === handle)
     if (product) return { quickViewId: product.id, quickVariantId: named && variant }
   }
-  // Links to share: these two open their window over the home page.
-  if (window.location.hash === '#find-your-ring') return { finder: {} }
-  if (window.location.hash === '#ring-size') return { sizerOpen: true }
+  if (LINKED[window.location.hash]) return LINKED[window.location.hash]
   // Shopify's own search address (/search?q=…): start on the pieces that match.
   const query = /\/search$/.test(path) && new URLSearchParams(window.location.search).get('q')?.trim()
   if (query) return { filters: { ...EMPTY_FILTERS, query } }
@@ -241,11 +246,11 @@ type Action =
   | { type: 'setDrawer'; open: boolean }
   | { type: 'setWishlistPanel'; open: boolean }
   | { type: 'setSearch'; open: boolean }
-  | { type: 'openQuick'; id: string; turn?: boolean }
+  | { type: 'openQuick'; id: string; at?: 'video' | 'turn' }
   | { type: 'closeQuick' }
   | ({ type: 'openContact' } & ContactWindowState)
   | { type: 'closeContact' }
-  | { type: 'openFinder'; shape?: Shape }
+  | { type: 'openFinder'; kind?: ProductType }
   | { type: 'closeFinder' }
   | { type: 'setSizer'; open: boolean }
   | { type: 'setRingSize'; size: string | null }
@@ -316,9 +321,9 @@ const reducer = (s: State, a: Action): State => {
       return { ...s, wishlistOpen: a.open, drawerOpen: false, menuOpen: false }
     case 'setSearch':
       return { ...s, searchOpen: a.open, menuOpen: false }
-    // Over "Find your ring" too, which is there again when the piece's window closes.
+    // Over "Find your piece" too, which is there again when the piece's window closes.
     case 'openQuick':
-      return { ...s, quickViewId: a.id, quickVariantId: undefined, quickTurn: a.turn, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+      return { ...s, quickViewId: a.id, quickVariantId: undefined, quickStart: a.at, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
     case 'closeQuick':
       return { ...s, quickViewId: null }
     case 'openContact':
@@ -334,7 +339,7 @@ const reducer = (s: State, a: Action): State => {
     case 'closeContact':
       return { ...s, contact: null }
     case 'openFinder':
-      return { ...s, finder: { shape: a.shape }, sizerOpen: false, quickViewId: null, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
+      return { ...s, finder: { type: a.kind }, sizerOpen: false, quickViewId: null, contact: null, menuOpen: false, drawerOpen: false, wishlistOpen: false, searchOpen: false }
     case 'closeFinder':
       return { ...s, finder: null }
     case 'setSizer':
@@ -462,12 +467,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => local.set(SIZE_KEY, state.ringSize?.us ?? null), [state.ringSize])
 
-  // The two links to share (see startFromUrl), opened in a tab that shows the shop already:
-  // the page doesn't load again then.
+  // The links to share, opened in a tab that shows the shop already: the page doesn't load again then.
   useEffect(() => {
     const follow = () => {
-      if (window.location.hash === '#find-your-ring') dispatch({ type: 'openFinder' })
-      if (window.location.hash === '#ring-size') dispatch({ type: 'setSizer', open: true })
+      const opens = LINKED[window.location.hash]
+      if (opens?.finder) dispatch({ type: 'openFinder', kind: opens.finder.type })
+      if (opens?.sizerOpen) dispatch({ type: 'setSizer', open: true })
     }
     window.addEventListener('hashchange', follow)
     return () => window.removeEventListener('hashchange', follow)
@@ -477,8 +482,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // later, doesn't open it again.
   useLayoutEffect(() => {
     const { hash, pathname, search } = window.location
-    const closed = (hash === '#find-your-ring' && !state.finder) || (hash === '#ring-size' && !state.sizerOpen)
-    if (closed) window.history.replaceState(window.history.state, '', pathname + search)
+    const opens = LINKED[hash]
+    if (opens && !(opens.finder ? state.finder : state.sizerOpen)) window.history.replaceState(window.history.state, '', pathname + search)
   }, [state.finder, state.sizerOpen])
 
   const store = useMemo<Store>(() => {

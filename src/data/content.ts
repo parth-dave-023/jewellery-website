@@ -152,7 +152,7 @@ export const EDITS: Edit[] = EDIT_LIST.flatMap(({ pick, ...edit }) => {
 export const TURN_PIECES: Product[] = (() => {
   const picked = ['MJR2605394', 'MJN2605063', 'MJE2605103', 'MJB2606031'].map(byHandle)
   const rest = toCards(PRODUCTS).map((c) => c.product)
-  return [...new Set([...picked, ...rest])].filter((p): p is Product => !!p?.video?.part).slice(0, 4)
+  return [...new Set([...picked, ...rest])].filter((p): p is Product => !!p?.turn).slice(0, 4)
 })()
 
 /* ---------------- How we list a piece ---------------- */
@@ -168,9 +168,9 @@ const PURITIES = PRODUCTS.every((p) => hasPurities(p) || p.metals[0] === 'Silver
 
 /** The words in our names and lists that not everyone knows. */
 export const GLOSSARY: { term: string; meaning: string }[] = [
-  { term: 'ct', meaning: 'Carat, a unit of weight. 1 ct = 0.2 g, totalled across every stone.' },
+  { term: 'ct', meaning: 'Carat: what all the stones weigh together. 1 ct is 0.2 g.' },
   ...(PURITIES.includes('14K')
-    ? [{ term: '14K', meaning: 'Karat, how pure the gold is, out of 24: 10K is 41.7% gold, 14K is 58.5%, 18K is 75%.' }]
+    ? [{ term: '14K', meaning: 'Karat: how much of the metal is pure gold. 41.7% in 10K, 58.5% in 14K, 75% in 18K.' }]
     : []),
   { term: 'Pavé', meaning: 'Small stones set close together, so the gold between them almost disappears.' },
   { term: 'Halo', meaning: 'A ring of small stones around the centre one.' },
@@ -191,7 +191,7 @@ export const FAQS: Faq[] = [
     ? [
         {
           q: 'What does “Price on request” mean?',
-          a: 'We are still setting our prices. Choose the metal, the carat weight and your size, press “Ask for the price”, and we will send it to you.',
+          a: 'We are still setting our prices. Open the piece, choose your metal and size, and press “Ask for the price”. We will email it to you.',
         },
       ]
     : []),
@@ -199,16 +199,16 @@ export const FAQS: Faq[] = [
     ? {
         q: 'Which metals can I choose?',
         a: METALS.includes('Silver')
-          ? `Sterling silver, or ${listed(PURITIES)} gold in white, yellow or rose. Pick one on the piece: its photos and film change with the gold’s colour, and silver is shown in white gold.`
-          : `${listed(PURITIES)} gold, in white, yellow or rose. Pick one on the piece: its photos and film change with the colour.`,
+          ? `Sterling silver, or ${listed(PURITIES)} gold in white, yellow or rose. Choose one on the piece and its photos change to that gold. For silver, the photos show the piece in white gold.`
+          : `${listed(PURITIES)} gold, in white, yellow or rose. Choose one on the piece and its photos change to that gold.`,
       }
     : {
         q: 'Which golds can I choose?',
-        a: 'White, yellow or rose gold. Pick one on the piece and its photos and film change with it. If you have a purity in mind, such as 14K or 18K, tell us when you write.',
+        a: 'White, yellow or rose gold. Choose one on the piece and its photos change to that gold. If you have a purity in mind, such as 14K or 18K, tell us when you write.',
       },
   {
     q: 'What is total carat weight?',
-    a: 'The combined weight of every stone in the piece. One carat is 0.2 grams, so a 5 ct tennis bracelet carries one gram of stones spread along its length.',
+    a: 'The weight of all the stones in the piece together. One carat is 0.2 grams, so 5 ct of stones weigh one gram.',
   },
   {
     q: 'Are the diamonds lab-grown?',
@@ -224,7 +224,7 @@ export const FAQS: Faq[] = [
     : []),
   {
     q: 'Can I see a piece in more detail?',
-    a: 'Open any piece for its photos and to see it worn. Wherever you see 360°, you can turn the piece by hand and look at every side. If you would like a measurement, ask us.',
+    a: 'Open it for more photos and its video. With 360° you can turn the piece by hand and look at every side. If you would like a measurement, ask us.',
   },
   {
     q: 'Can you make something custom?',

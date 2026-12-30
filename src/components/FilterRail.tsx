@@ -99,7 +99,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
 
       {CARAT_BUCKETS.length > 0 && (
         <section className="rail-sec">
-          <h4 className="rail-title">CARAT</h4>
+          <h4 className="rail-title">CARAT WEIGHT</h4>
           {CARAT_BUCKETS.map((b) => (
             <CheckRow
               key={b.value}

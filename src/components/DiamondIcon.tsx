@@ -20,6 +20,11 @@ const ORDER: Shape[] = [
 const COLS = 4
 const ROWS = 3
 
+/** Fetches that image ahead of a question about the stones, so that they are there with it. */
+export const fetchStones = () => {
+  new Image().src = asset('/img/cuts.webp')
+}
+
 export default function DiamondIcon({ shape, size = 46 }: { shape: Shape; size?: number }) {
   const i = Math.max(0, ORDER.indexOf(shape))
   const col = i % COLS

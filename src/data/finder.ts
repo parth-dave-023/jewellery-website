@@ -4,74 +4,118 @@ import {
   PRODUCTS,
   SHAPES,
   STYLES,
+  TYPES,
   listed,
   passes,
   puritiesIn,
+  styleLabel,
   toCards,
   type Card,
   type Filters,
   type Metal,
   type Product,
+  type ProductType,
   type Shape,
   type Style,
 } from './products'
 
 /**
- * "Find your ring" (components/Finder.tsx): the shop's own rings, narrowed down one choice
- * at a time. A choice is only offered while there is a ring for it, and every picture shown
- * along the way is one of those rings.
+ * "Find your piece" (components/Finder.tsx): the whole shop, narrowed down one answer at a
+ * time. An answer is only offered while there is a piece for it, and every picture along the
+ * way is one of those pieces.
  */
-export interface RingPicks {
+export interface Picks {
+  type?: ProductType
+  look?: Look
   shape?: Shape
-  style?: Style
   metal?: Metal
 }
 
-const RINGS = PRODUCTS.filter((p) => p.type === 'Rings' && p.images.length > 0)
+/** One answer to "Which style?": what it is called, what that looks like, and the shop's styles it stands for. */
+export interface Look {
+  name: string
+  note: string
+  styles: Style[]
+}
 
-/** The same choices as the shop's filters. */
-export const ringFilters = ({ shape, style, metal }: RingPicks): Partial<Filters> => ({
-  types: ['Rings'],
+/* Each style in plain words. Styles with only a few necklaces share an answer. */
+const LOOKS: Partial<Record<ProductType, Look[]>> = {
+  Rings: [
+    { styles: ['Solitaire'], name: 'Solitaire', note: 'One stone on its own' },
+    { styles: ['Pave'], name: 'Pavé', note: 'Small stones along the band' },
+    { styles: ['Three-Stone'], name: 'Three-stone', note: 'A stone on either side' },
+    { styles: ['Halo'], name: 'Halo', note: 'A frame of small stones' },
+    { styles: ['Eternity'], name: 'Eternity', note: 'Stones all the way round' },
+    { styles: ['Band'], name: 'Band', note: 'A row across the front' },
+    { styles: ['Cluster'], name: 'Cluster', note: 'Stones grouped together' },
+    { styles: ['Statement'], name: 'Statement', note: 'Big, bold stones' },
+  ],
+  Necklaces: [
+    { styles: ['Solitaire'], name: 'Solitaire', note: 'One stone on a chain' },
+    { styles: ['Tennis'], name: 'Tennis', note: 'A row of stones' },
+    { styles: ['Cross'], name: 'Cross', note: 'Plain or full of stones' },
+    { styles: ['Pendant', 'Cluster', 'Drop', 'Minimalist'], name: 'Pendants and drops', note: 'Hearts, circles, groups' },
+    { styles: ['Station'], name: 'Station', note: 'Stones along the chain' },
+    { styles: ['Motif'], name: 'Little figures', note: 'A puppy, a key' },
+  ],
+  Earrings: [
+    { styles: ['Stud'], name: 'Studs', note: 'Sit close on the ear' },
+    { styles: ['Halo'], name: 'Halo', note: 'A frame of small stones' },
+    { styles: ['Hoop'], name: 'Hoops', note: 'Small and large rings' },
+    { styles: ['Motif'], name: 'Little figures', note: 'A paw print, a dragonfly' },
+    { styles: ['Drop'], name: 'Drops', note: 'Hang below the ear' },
+    { styles: ['Cluster'], name: 'Clusters', note: 'Stones grouped together' },
+    { styles: ['Climber'], name: 'Climbers', note: 'Follow the ear upwards' },
+  ],
+  Bracelets: [
+    { styles: ['Tennis'], name: 'Tennis', note: 'A row of stones' },
+    { styles: ['Bangle'], name: 'Bangle', note: 'Firm, not a chain' },
+    { styles: ['Statement'], name: 'Statement', note: 'Leaves and mixed shapes' },
+  ],
+}
+
+const PIECES = PRODUCTS.filter((p) => p.images.length > 0)
+
+/** The same answers as the shop's filters. */
+export const filtersOf = ({ type, look, shape, metal }: Picks): Partial<Filters> => ({
+  ...(type && { types: [type] }),
+  ...(look && { styles: look.styles }),
   ...(shape && { shapes: [shape] }),
-  ...(style && { styles: [style] }),
   ...(metal && { metals: [metal] }),
 })
 
-const find = (picks: RingPicks): Product[] => {
-  const filters = { ...EMPTY_FILTERS, ...ringFilters(picks) }
-  return RINGS.filter((p) => passes(p, filters))
+const find = (picks: Picks): Product[] => {
+  const filters = { ...EMPTY_FILTERS, ...filtersOf(picks) }
+  return PIECES.filter((p) => passes(p, filters))
 }
 
-export const ringsFor = (picks: RingPicks): Card[] => toCards(find(picks))
+export const piecesFor = (picks: Picks): Card[] => toCards(find(picks))
 
-/** The ring in the picture for these choices. With only a stone chosen: a plain one, which shows the stone best. */
-export const ringFor = (picks: RingPicks): Product | undefined => {
-  const cards = ringsFor(picks)
-  return (cards.find((c) => !picks.style && c.product.style === 'Solitaire') ?? cards[0])?.product
+/** The piece in the picture for these answers. For a stone alone: a plain one, which shows the stone best. */
+export const pieceFor = (picks: Picks): Product | undefined => {
+  const cards = piecesFor(picks)
+  return (cards.find((c) => picks.shape && !picks.look && c.product.style === 'Solitaire' && c.product.shapes[0] === picks.shape) ??
+    cards.find((c) => picks.shape && c.product.shapes[0] === picks.shape) ??
+    cards[0])?.product
 }
 
-/* What there is to choose from, given the other choices. */
-export const RING_SHAPES: Shape[] = SHAPES.filter((shape) => find({ shape }).length > 0)
-export const settingsFor = ({ shape }: RingPicks): Style[] => STYLES.filter((style) => find({ shape, style }).length > 0)
-export const metalsFor = ({ shape, style }: RingPicks): Metal[] => METALS.filter((metal) => find({ shape, style, metal }).length > 0)
+/* What there is to answer, given the answers before. */
+export const KINDS: ProductType[] = (['Rings', 'Necklaces', 'Earrings', 'Bracelets', 'Pendants'] as ProductType[]).filter((t) => TYPES.includes(t) && find({ type: t }).length > 0)
 
-/** The choices without the later ones that no ring has any more, after an earlier one changed. */
-export const possible = ({ shape, style, metal }: RingPicks): RingPicks =>
-  [{ shape, style, metal }, { shape, style }, { shape, metal }, { shape }].find((p) => find(p).length > 0) ?? {}
-
-/** Each setting in plain words. */
-export const SETTING_NOTES: Partial<Record<Style, string>> = {
-  Solitaire: 'One stone, with nothing beside it.',
-  Halo: 'A frame of small stones around the main one.',
-  Pave: 'A main stone on a band lined with small ones.',
-  'Three-Stone': 'A main stone with one on each side.',
-  Eternity: 'Stones all the way round the finger.',
-  Band: 'A row of stones across the front.',
-  Cluster: 'A main stone with others gathered beside it or down the band.',
-  Statement: 'Bold ones: two main stones, or a very large one.',
+/** The styles of a kind of piece. One that isn't described above (new in the shop) goes by its own name. */
+export const looksFor = ({ type }: Picks): Look[] => {
+  const described = (type && LOOKS[type]) ?? []
+  const others = STYLES.filter((s) => !described.some((l) => l.styles.includes(s))).map((s) => ({ styles: [s], name: styleLabel(s), note: '' }))
+  return [...described, ...others].filter((look) => find({ type, look }).length > 0)
 }
+export const shapesFor = ({ type, look }: Picks): Shape[] => SHAPES.filter((shape) => find({ type, look, shape }).length > 0)
+export const metalsFor = ({ type, look, shape }: Picks): Metal[] => METALS.filter((metal) => find({ type, look, shape, metal }).length > 0)
 
-const PURITIES = puritiesIn(RINGS)
+/** The answers without the later ones that no piece has any more, after an earlier one changed. */
+export const possible = ({ type, look, shape, metal }: Picks): Picks =>
+  [{ type, look, shape, metal }, { type, look, shape }, { type, look, metal }, { type, look }].find((p) => find(p).length > 0) ?? { type }
 
-/** The purities a gold ring comes in, for the metal step. */
-export const PURITY_NOTE = PURITIES.length > 1 ? `In ${listed(PURITIES)}: you choose that on the ring.` : ''
+const PURITIES = puritiesIn(PIECES)
+
+/** The purities gold comes in, for the question about the metal. */
+export const PURITY_NOTE = PURITIES.length > 1 ? `Gold comes in ${listed(PURITIES)}. You choose that on the piece.` : ''

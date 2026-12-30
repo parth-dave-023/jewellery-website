@@ -15,9 +15,9 @@ import {
 } from '../data/products'
 import { fitFor } from '../data/fit'
 import { useStore } from '../store'
-import { HeartIcon, TurnIcon } from './Icons'
+import { HeartIcon, PlayIcon, TurnIcon } from './Icons'
 import OptionPicker from './OptionPicker'
-import { canTurn } from './Turntable'
+import { canTurn, startsLoading } from './Turntable'
 
 /** Fallback width for card photos (browsers without srcset support). */
 const CARD_PHOTO = 600
@@ -33,6 +33,9 @@ export const GRID_SIZES = '(max-width: 345px) 92vw, (max-width: 560px) 47vw, (ma
  * One piece, or one design with its other sizes and metals (`options`, from a Card)
  * to pick from under its name. Picking one swaps the card to that piece: its photos,
  * details, wishlist heart and quick view.
+ *
+ * A press on the photo opens the piece's window on its photos; "360°" and "Video" open it on
+ * the piece to turn by hand and on its video.
  */
 export default function ProductCard({
   product: first,
@@ -53,7 +56,8 @@ export default function ProductCard({
   // The second photo only swaps in on mouse hover, so touch screens never download it.
   const alt = canHover ? hoverImageFor(product) : undefined
   const spec = specLine(product)
-  const openQuick = () => dispatch({ type: 'openQuick', id: product.id })
+  const openAt = (at?: 'video' | 'turn') => dispatch({ type: 'openQuick', id: product.id, at })
+  const openQuick = () => openAt()
 
   return (
     <article className="card">
@@ -67,7 +71,7 @@ export default function ProductCard({
         tabIndex={0}
         aria-label={`Quick view ${name}`}
         onKeyDown={(e) => {
-          // Its own buttons (the heart, 360°) have their own keys.
+          // Its own button (the heart) has its own keys.
           if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault()
             openQuick()
@@ -100,19 +104,6 @@ export default function ProductCard({
             className={`card-hover-img ${hovered ? 'show zoomed' : ''}`}
           />
         )}
-        {canTurn(product) && (
-          <button
-            className="card-turn"
-            aria-label={`Turn ${name} yourself`}
-            onClick={(e) => {
-              e.stopPropagation()
-              dispatch({ type: 'openQuick', id: product.id, turn: true })
-            }}
-          >
-            <TurnIcon size={17} />
-            360°
-          </button>
-        )}
         {product.tag && (
           <span className={`card-tag ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>
         )}
@@ -129,6 +120,21 @@ export default function ProductCard({
         <span className={`card-quick ${hovered ? 'show' : ''}`}>Quick view</span>
       </div>
       <div className="card-info">
+        {/* Under the photo, never over the piece. There without its buttons too: the names in a row stay level. */}
+        <div className="card-ways">
+          {canTurn(product) && (
+            <button className="card-way" aria-label={`360°: turn ${name} yourself`} {...startsLoading(product)} onClick={() => openAt('turn')}>
+              <TurnIcon size={17} />
+              360°
+            </button>
+          )}
+          {product.video && (
+            <button className="card-way" aria-label={`Video of ${name}`} onClick={() => openAt('video')}>
+              <PlayIcon size={15} />
+              Video
+            </button>
+          )}
+        </div>
         <h3>{name}</h3>
         {spec && <p className="card-spec">{spec}</p>}
         <OptionPicker options={options} current={product} onPick={(p) => setPickedId(p.id)} />

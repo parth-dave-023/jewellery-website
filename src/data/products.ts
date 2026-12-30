@@ -2,6 +2,7 @@ import { formatAmount, formatPrice, rateNow } from '../currency'
 import { PURITY, fileName, isShopify, loadCatalog, toProducts } from '../shopify'
 import { DISPLAY_ORDER, DUPLICATES, GROUPS, LEAD_PHOTO, type DesignGroup } from './curation'
 import { previewProducts } from './previewCatalog'
+import type { TurnFile } from '../components/turner'
 
 export type ProductType = 'Rings' | 'Necklaces' | 'Earrings' | 'Bracelets' | 'Pendants'
 export type Shape =
@@ -26,10 +27,14 @@ export interface Variant {
 }
 
 export interface ProductVideo {
-  sources: { src: string; type: string }[]
-  poster?: string
+  /** An MP4: a browser goes to any second of that at once. */
+  src: string
+  /** A lighter copy of it, for a slow connection. */
+  light?: string
   /** The seconds that show this piece's metal, when one film shows the metals one after another. */
   part?: [from: number, to: number]
+  /** The metal it shows, when it doesn't show the piece's own. */
+  shows?: Metal
 }
 
 /**
@@ -78,6 +83,8 @@ export interface Product {
   /** Studio photography (square). The first image is the card/hero shot. */
   images: string[]
   video?: ProductVideo
+  /** Its pictures from every side, to turn it by hand (components/Turntable.tsx); and the metal they show, when they don't have its own. */
+  turn?: TurnFile & { shows?: Metal }
   blurb?: string
   /** Shopify variant id of the default option. */
   variantId?: number
@@ -262,7 +269,8 @@ const ALL_STYLES: Style[] = [
   'Pendant', 'Station', 'Cross', 'Motif', 'Cluster', 'Bangle', 'Statement', 'Minimalist',
 ]
 /** The style as written on the page (Shopify keeps "Pave" without its accent). */
-export const styleLabel = (s: Style): string => (s === 'Pave' ? 'Pavé' : s)
+/** A style in the shop's words: a paw print or a key is a "motif" to a jeweller only. */
+export const styleLabel = (s: Style): string => (s === 'Pave' ? 'Pavé' : s === 'Motif' ? 'Little figures' : s)
 const ALL_CARAT_BUCKETS: { value: CaratBucket; label: string }[] = [
   { value: 'under1', label: 'Under 1 ct' },
   { value: '1to2', label: '1 – 2 ct' },
