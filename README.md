@@ -128,35 +128,65 @@ not pieces from the shop), kept in Shopify's Files (Content → Files, named `mj
 - The upright films are web copies (`mj-film-…-tall-web.mp4`, 576 × 1024) uploaded as
   plain files: Shopify's own copies of upright videos are only 404 × 720, and its
   originals don't stream on iPhones.
-- These films never go in "Turn it yourself": that section shows real pieces.
+- These films never go in "Turn it yourself" or under "Video": those show real pieces.
 
-## Find your ring
+## Find your piece
 
-Four quick choices (stone, setting, metal, size), each one a picture to tap, and then the
-rings in the shop that match (`src/components/Finder.tsx`, the matching in
-`src/data/finder.ts`). A choice is only offered while there is a ring for it, every picture is
-one of the shop's rings, and the numbers are the ones the shop's own filters give. Its first
+"What are you looking for?" with four pictures (a ring, a necklace, earrings, a bracelet) and
+then two or three more questions, one at a time: the style, for some the stone's shape, and the
+metal (`src/components/Finder.tsx`; the questions and the matching in `src/data/finder.ts`).
+Nothing is chosen beforehand: a press on a picture is the answer and brings the next question.
+Every question can be skipped, "Back" and the answers at the top go back, and "Show all" goes to
+the pieces at any time. An answer is only offered while there is a piece for it, so nobody ends
+with nothing; every picture is one of the shop's pieces, and the numbers are the ones the shop's
+own filters give. A piece opens in the metal and, for a ring, the size they chose. The first
 question stands on the home page (`FinderBand`); it also opens from the hero, the menu, the top
-of the list of rings and the foot of the page, and by its own link:
-`https://minimalistjewellery.com/#find-your-ring`.
+of a list and the foot of the page, and by its own link:
+`https://minimalistjewellery.com/#find-your-piece` (the old `#find-your-ring` still works and
+begins with the rings).
 
-The ring sizer (`src/components/RingSizer.tsx`) opens from it, from "Find my size" in a ring's
-window, and by `https://minimalistjewellery.com/#ring-size`. A page can't know how big a screen
-really is, so the visitor first lays a bank card on it (they are all 85.60 × 53.98 mm), then a
-ring that fits on a circle. Or they measure a strip of paper; phones too small for a card offer
-only that. The sizes are in `src/data/fit.ts`: US size 0 is 11.63 mm across inside, and every
-size is 0.8128 mm more. The size is remembered on the visitor's device and filled in on every
-ring; so is how big their screen is.
+## The ring sizer
 
-## Turn it yourself
+`src/components/RingSizer.tsx` opens from a ring's window ("Find my size"), from the finder, the
+menu, and by `https://minimalistjewellery.com/#ring-size`. Two ways, a few short steps each:
 
-Every piece whose film shows its golds one after another (`spec.film`, see `THEME-NOTES.md` on
-the `shopify` branch) can be turned by hand: in the section on the home page
-(`https://minimalistjewellery.com/#films`), and in its window, which the "360°" on its card
-opens (`src/components/Turntable.tsx`, `src/components/turner.ts`). It is the piece's own film:
-one slow, even turn of 20 seconds for each gold, so every moment of it is an angle. A new film
-has to be made the same way. The pictures are taken out of the film while it loads, and only
-once the piece is on the screen; on a data-saving connection it waits for a tap.
+- *With a ring that fits you.* A page can't know how big a screen really is, so the visitor
+  first lays a bank card on a frame and makes the frame as big as the card (they are all 85.60 ×
+  53.98 mm), then lays the ring on a circle. The frame is always whole and in the middle: upright
+  on a phone, lying on a laptop. Where a screen is too low for all of it, only its two sides are
+  matched, and the text says so. It is made bigger or smaller on both sides at once, with
+  the line or the two buttons (held down, they keep going).
+- *With a strip of paper.* Phones too small for a card offer only this one.
+
+The sizes are in `src/data/fit.ts`: US size 0 is 11.63 mm across inside, and every size is
+0.8128 mm more. The size is remembered on the visitor's device and filled in on every ring; so is
+how big their screen is.
+
+## 360° and Video
+
+Under the photo on every card are "360°" and "Video". They open the piece's window straight at
+turning it, or at its video; a press anywhere else on the card opens the photos. In the window one
+goes from the photos to the video and to 360° and back.
+
+**360°, or "Turn it yourself"** (`src/components/Turntable.tsx`, `src/components/turner.ts`; also in
+its own section of the home page, `https://minimalistjewellery.com/#films`). The piece follows the
+finger or the mouse at once, because all its pictures are already on the device: it is not a film.
+Each piece has one file in Shopify's Files, `turn-<code>.bin` (326 of them; **they must stay
+there**), with small pictures of a whole turn in each gold and sharp ones for when it stands still. The browser
+fetches only the part of the file with the chosen gold; `snippets/mj-turns.liquid` on the
+`shopify` branch says which part that is. The files are made from the pieces' own films, which
+show one slow, even turn of 20 seconds for each gold, beginning at the front, on white.
+
+For new pieces, with the tools on the backup repository's `test-shop` branch
+(`_work/turns/README.md` there): make the pictures from the films, join them to one file a piece,
+upload those to Shopify's Files under the same names, and run `list.mjs`, which writes the new
+pieces into `snippets/mj-turns.liquid`. A piece that isn't in that list has "Video" and no "360°".
+
+**Video** (`src/components/PieceFilm.tsx`). A piece's film shows its golds one after another
+(`spec.film`, see `THEME-NOTES.md` on `shopify`), so only the chosen gold's part plays, round and
+round. Until the film shows that gold, the photo does, so the wrong gold is never seen. A slow
+line gets Shopify's smaller copy. Silver shows white gold and says so. A gold that isn't in the film shows another one's part and
+says that too.
 
 ## Windows
 
@@ -173,8 +203,8 @@ on every screen from small phones to large monitors. The photos give way first; 
 the smallest screens does the details list scroll, inside its own box. Phones get the
 whole screen, with the photos at the top to swipe through; laptops get the photos on the
 left. After changing it, open every piece at phone, tablet and laptop sizes and check that
-nothing is cut off. The finder and the ring sizer follow the same rule: every question fits one
-screen, and only the list of rings found scrolls.
+nothing is cut off, with the photos, with 360° and with the video. The finder and the ring sizer
+follow the same rule: every question fits one screen, and only the list of pieces found scrolls.
 
 The metal is asked for in two steps (`src/components/OptionPicker.tsx`): Silver, 10K, 14K or
 18K, then the gold's colour. A window opens on 14K white gold, or on what its link names
@@ -183,7 +213,7 @@ them in the message.
 
 ## Shape pictures
 
-The diamonds in "Find your ring", the menu, the stone-shape filter and "Discover" all come from
+The diamonds in "Find your piece", the menu, the stone-shape filter and "Discover" all come from
 one image, `public/img/cuts.webp` (on the store: `assets/mj-cuts.webp`): twelve 128px
 squares in a 4 × 3 grid, in the order listed in `src/components/DiamondIcon.tsx`. They are
 computer renders made for this site from each cut's facet layout (not photos of the shop's
