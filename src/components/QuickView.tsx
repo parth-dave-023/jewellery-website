@@ -130,6 +130,8 @@ function OpenPiece({ product }: { product: Product }) {
   const needsChoice = !!product.variants && !variant
   const optionName = product.optionName ?? 'Option'
   const needsFit = !!fit && !fitValue
+  /** "size" or "length": short, so that it fits in its menu and on the button of the smallest phones. */
+  const fitWord = fit?.name.split(' ').pop()?.toLowerCase()
 
   /** The main button, as long as something has to be chosen first: it leads there. */
   const toChoose = () => {
@@ -189,7 +191,7 @@ function OpenPiece({ product }: { product: Product }) {
     }, 70)
   }
 
-  /** The other ways to look at it: under the photos on laptops, on them on phones. */
+  /** The other ways to look at it: under the photos on laptops, under or beside them on phones. */
   const ways: { to: 'turn' | 'video'; word: string; says: string; icon: ReactNode; go: () => void }[] = [
     ...(canTurn(product) ? [{ to: 'turn' as const, word: '360°', says: '360°: turn it yourself', icon: <TurnIcon size={19} />, go: () => setTurning(true) }] : []),
     ...(film >= 0 ? [{ to: 'video' as const, word: 'Video', says: 'Video', icon: <PlayIcon size={17} />, go: toVideo }] : []),
@@ -359,8 +361,7 @@ function OpenPiece({ product }: { product: Product }) {
                   value={fitValue ?? ''}
                   onChange={(e) => setFitValue(e.currentTarget.value || null)}
                 >
-                  {/* Short, as it sits beside its label: "Choose size", "Choose length". */}
-                  <option value="">Choose {fit.name.split(' ').pop()?.toLowerCase()}</option>
+                  <option value="">Choose {fitWord}</option>
                   {fit.values.map((v) => (
                     <option key={v} value={v}>
                       {v}
@@ -385,7 +386,7 @@ function OpenPiece({ product }: { product: Product }) {
                   </button>
                 ) : needsChoice || needsFit ? (
                   <button className="btn-ink grow" onClick={toChoose}>
-                    Choose {(needsChoice ? optionName : fit!.name).toLowerCase()}
+                    Choose {needsChoice ? optionName.toLowerCase() : fitWord}
                   </button>
                 ) : (
                   <button

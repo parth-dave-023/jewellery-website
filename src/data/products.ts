@@ -645,10 +645,13 @@ export const shopLink = (f: Partial<Filters>, metal?: Metal | null): string => {
   return `/collections/${page}${String(q) ? `?${q}` : ''}`
 }
 
+/** An address may be typed by hand: "rose-gold" is Rose Gold too. */
+const plain = (words: string): string => words.toLowerCase().replace(/[-_\s]+/g, ' ').trim()
+
 /** The filters an address asks for (see shopLink), keeping only the ones the catalogue has. */
 export const filtersFromLink = (path: string, search: string): Partial<Filters> => {
   const q = new URLSearchParams(search)
-  const pick = <T extends string>(name: string, known: T[]): T[] => known.filter((v) => q.getAll(name).includes(v))
+  const pick = <T extends string>(name: string, known: T[]): T[] => known.filter((v) => q.getAll(name).some((asked) => plain(asked) === plain(v)))
   const page = path.match(/\/collections\/([^/?#]+)/)?.[1]?.toLowerCase()
   const amount = (name: string): number => Math.max(0, Number(q.get(name)) || 0)
   return {
@@ -662,7 +665,7 @@ export const filtersFromLink = (path: string, search: string): Partial<Filters> 
 }
 
 /** The metal an address asks for, or a remembered one, if there are pieces in it. */
-export const knownMetal = (name: string | null): Metal | null => METALS.find((m) => m === name) ?? null
+export const knownMetal = (name: string | null): Metal | null => METALS.find((m) => plain(m) === plain(name ?? '')) ?? null
 export const metalFromLink = (search: string): Metal | null => knownMetal(new URLSearchParams(search).get('metal'))
 
 export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'carat-desc'

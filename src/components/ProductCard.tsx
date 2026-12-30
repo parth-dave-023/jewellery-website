@@ -37,7 +37,8 @@ export const GRID_SIZES = '(max-width: 345px) 92vw, (max-width: 560px) 47vw, (ma
  * shop, the card says how many it comes in, not the one that happens to be on show.
  *
  * A press on the photo opens the piece's window on its photos; "360°" and "Video" open it on
- * the piece to turn by hand and on its video.
+ * the piece to turn by hand and on its video. "New" and the heart have a line of their own above the
+ * photo, "360°" and "Video" one below it: nothing ever lies on a piece.
  */
 export default function ProductCard({
   product: first,
@@ -66,8 +67,7 @@ export default function ProductCard({
   return (
     <article className="card">
       <div
-        className={`card-media ${base ? 'has-photo' : ''}`}
-        style={{ background: mediaBackground(product) }}
+        className="card-media"
         // Only a mouse: after a tap the photo would stay as it is under the pointer.
         onPointerEnter={(e) => setHovered(e.pointerType === 'mouse')}
         onPointerLeave={() => setHovered(false)}
@@ -83,32 +83,35 @@ export default function ProductCard({
           }
         }}
       >
-        {base && (
-          <img
-            src={sized(base, CARD_PHOTO)}
-            srcSet={srcSetFor(base, PHOTO_WIDTHS)}
-            sizes={sizes}
-            alt={name}
-            loading="lazy"
-            decoding="async"
-            className={`${hovered ? 'zoomed' : ''} ${alt && hovered ? 'fade-out' : ''}`}
-            onError={(e) => {
-              e.currentTarget.style.opacity = '0'
-            }}
-          />
-        )}
-        {alt && (
-          <img
-            src={sized(alt, CARD_PHOTO)}
-            srcSet={srcSetFor(alt, PHOTO_WIDTHS)}
-            sizes={sizes}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            decoding="async"
-            className={`card-hover-img ${hovered ? 'show zoomed' : ''}`}
-          />
-        )}
+        <span className={`card-photo ${base ? 'has-photo' : ''}`} style={{ background: mediaBackground(product) }}>
+          {base && (
+            <img
+              src={sized(base, CARD_PHOTO)}
+              srcSet={srcSetFor(base, PHOTO_WIDTHS)}
+              sizes={sizes}
+              alt={name}
+              loading="lazy"
+              decoding="async"
+              className={`${hovered ? 'zoomed' : ''} ${alt && hovered ? 'fade-out' : ''}`}
+              onError={(e) => {
+                e.currentTarget.style.opacity = '0'
+              }}
+            />
+          )}
+          {alt && (
+            <img
+              src={sized(alt, CARD_PHOTO)}
+              srcSet={srcSetFor(alt, PHOTO_WIDTHS)}
+              sizes={sizes}
+              alt=""
+              aria-hidden
+              loading="lazy"
+              decoding="async"
+              className={`card-hover-img ${hovered ? 'show zoomed' : ''}`}
+            />
+          )}
+          <span className={`card-quick ${hovered ? 'show' : ''}`}>Quick view</span>
+        </span>
         {product.tag && (
           <span className={`card-tag ${product.tag === 'New' ? 'tag-new' : 'tag-best'}`}>{product.tag}</span>
         )}
@@ -122,7 +125,6 @@ export default function ProductCard({
         >
           <HeartIcon size={15} filled={wished} />
         </button>
-        <span className={`card-quick ${hovered ? 'show' : ''}`}>Quick view</span>
       </div>
       <div className="card-info">
         {/* Under the photo, never over the piece. There without its buttons too: the names in a row stay level. */}

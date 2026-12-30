@@ -215,15 +215,21 @@ a piece's window, the menu, the search, the bag and the saved pieces (the last t
 in `CartDrawer.tsx`). The focus goes into the window and back, Tab stays inside it, and Escape or an
 Android phone's Back button closes only the one on top.
 
+## Nothing lies on a photo
+
+A necklace's chain runs right to the edge of its photo, so whatever lies on a photo cuts it. On a
+card "New" and the heart have a line of their own above the photo; in a piece's window on a phone
+the dots, "360°" and "Video" are under the photo (beside it on a short screen) and the cross is next
+to it. Only "Quick view" slides over a photo, under the mouse.
+
 ## A piece's window
 
 The window that opens on a piece (`src/components/QuickView.tsx`, styles under "Quick
 view") always fits one screen: the name and price, the choices (metal, colour, carat weight,
 ring size or length) and the Add to bag and wishlist buttons show together with no scrolling,
-on every screen from small phones to large monitors. The photos give way first; only on
-the smallest screens does the details list scroll, inside its own box. Phones get the
-whole screen, with the photos at the top to swipe through; laptops get the photos on the
-left. After changing it, open every piece at phone, tablet and laptop sizes and check that
+on every screen from small phones to large monitors. Phones get the whole screen: the photo at
+the top to swipe through, with up to 44% of the height, then the choices, then the details in what
+is left, where they scroll. Laptops get the photos on the left. After changing it, open every piece at phone, tablet and laptop sizes and check that
 nothing is cut off, with the photos, with 360° and with the video. The finder and the ring sizer
 follow the same rule: every question fits one screen, and only the list of pieces found scrolls.
 
