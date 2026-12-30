@@ -4049,6 +4049,34 @@ input[type='range'].turn-slider {
   color: var(--ink);
 }
 
+/* The shop's menus have its own thin arrow: browsers draw theirs right at the edge. */
+.sort select,
+.fit-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d5446' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l8 8 8-8'/%3E%3C/svg%3E")
+    right 13px center / 11px no-repeat;
+}
+
+/* The smallest phones: room for "Choose length" beside "Necklace length". */
+@media (max-width: 344px) {
+  .qv-fit {
+    gap: 10px;
+  }
+
+  .qv-fit .qv-option-label {
+    letter-spacing: 0.06em;
+  }
+
+  .qv-fit .fit-select {
+    padding-left: 10px;
+    padding-right: 28px;
+    background-position: right 10px center;
+  }
+}
+
 .line-fit {
   color: var(--text-2);
 }
