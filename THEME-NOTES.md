@@ -7,8 +7,8 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
 ## What's here
 - `assets/mj-app.js` — the compiled storefront app (source is on the `main` branch of
   this repo). Its styles are inlined from `snippets/mj-style.liquid`.
-- `assets/mj-jost.woff2`, `assets/mj-marcellus.woff2` — the two fonts (Jost and
-  Marcellus, SIL Open Font License), served from the store itself.
+- `assets/mj-montserrat.woff2` — the site's one font, Montserrat (SIL Open Font License),
+  served from the store itself. How it is made is in the README on `main`.
 - `layout/theme.liquid` — loads the app into `<div id="root">`.
 - `snippets/mj-shell.liquid` — the banner (new pieces and "Contact us"), header (the
   "Menu" and currency buttons, the logo, search, account, saved pieces, bag) and (home page) hero, written
@@ -54,12 +54,12 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   Gold, Rose Gold, Silver) and "Purity" (10K, 14K, 18K; 925 for Silver): ten variants, each
   with its own price. The site shows one card with the four metals as dots; the piece's window
   asks for Silver, 10K, 14K or 18K first (14K is chosen to begin with), then the gold's colour.
-  The site puts silver first everywhere, whatever the order here in Shopify, and shows a piece in
-  white gold until somebody chooses.
+  The site puts silver first everywhere, whatever the order here in Shopify. Until somebody
+  chooses, the shop is a mix of the golds, each piece in the one that suits it and its neighbours.
   Once a piece has prices, a purity without one can't be picked.
   A photo belongs to a gold when its file name says so (`…-white-gold-…`,
-  `…-yellow-gold-…`, `…-rose-gold-…`); any other photo is shown with all of them. The first
-  photo is the one on the card: the front, in white gold. Silver is shown with white gold's
+  `…-yellow-gold-…`, `…-rose-gold-…`); any other photo is shown with all of them. The first photo
+  of each gold is the one on the card: from the front, on white. Silver is shown with white gold's
   photos and film, and the window says so, until it has photos of its own (`…-silver-…`).
   The codes (SKU) end in -WG, -YG, -RG and -SS; the three purities of a colour share one.
 - **Its film** — one film that shows the golds one after another. The `spec.film` field says
