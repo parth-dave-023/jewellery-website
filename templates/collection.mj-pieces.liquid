@@ -18,10 +18,13 @@
   show the ones that go with the gold chosen; a photo without one goes with them all.
   Silver has none and is shown in white gold.
 
-  Each product is written with echo so it comes out as one compact line. Every video
-  source is kept: Shopify gives one adaptive stream (m3u8) and one MP4, and browsers
-  that can't play the stream need the MP4.
+  `turn` is the file (Content > Files) with the pictures to turn the piece by hand, and
+  which of its bytes show which gold. That list is snippets/mj-turns.liquid.
+
+  Each product is written with echo so it comes out as one compact line. Every copy of
+  its video is kept: the app plays the small one on a small screen or a slow line.
 {%- endcomment -%}
+{%- capture turns -%}{%- render 'mj-turns' -%}{%- endcapture -%}
 {%- paginate collection.products by 100 -%}
 {"pages":{{ paginate.pages | json }},"products":[
   {%- for product in collection.products -%}
@@ -117,6 +120,17 @@
       echo product.metafields.spec.design.value | json
       echo ',"film":'
       echo product.metafields.spec.film.value | json
+      echo ',"turn":'
+      assign turn = product.handle | split: '-' | last | prepend: 'turn-' | append: '.bin'
+      if turns contains turn
+        echo '{"src":'
+        echo turn | file_url | json
+        echo ',"parts":'
+        echo turns | split: turn | last | split: ';' | first | remove_first: ':' | strip | json
+        echo '}'
+      else
+        echo 'null'
+      endif
       echo '}'
     -%}
   {%- endfor -%}
