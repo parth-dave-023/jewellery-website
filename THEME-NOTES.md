@@ -64,9 +64,13 @@ whole storefront (browsing, filters, quick view, bag) is that one app.
   The codes (SKU) end in -WG, -YG, -RG and -SS; the three purities of a colour share one.
 - **Its film** — one film that shows the golds one after another. The `spec.film` field says
   how long each part is, in seconds and in order (`White Gold 20.03, Yellow Gold 20.03, Rose
-  Gold 20.03`). With it the piece can be turned by hand on the site ("Turn it yourself", and the
-  360° on its photo), so each part has to be one slow, even turn that begins at the front, on
-  white. Leave the field empty for any other film: it goes with every gold, and just plays.
+  Gold 20.03`), so that "Video" on the site plays only the part with the chosen gold. Each part
+  has to be one slow, even turn that begins at the front, on white. Leave the field empty for any
+  other film: it goes with every gold.
+- **Turning a piece by hand ("360°")** — `turn-<code>.bin` in Content → Files holds the pictures
+  of that turn, made from the film, and `snippets/mj-turns.liquid` says which part of the file shows
+  which gold. Never delete these files: without one, its piece can't be turned. How to make them for
+  new pieces is in the README on `main`.
 - **One design in several sizes** — make each size a product and give them all the same
   design name (`spec.design`): the site shows them as one card with the carat weights to
   pick from.
