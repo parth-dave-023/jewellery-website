@@ -3819,10 +3819,12 @@ input[type='range'].turn-slider {
   scroll-snap-stop: always;
 }
 
+/* A hair of white on both sides: a window's width is not always a whole number of pixels, and
+   then the edge of the next photo would show as a thin line. */
 .qv-slide > img {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 1px;
+  width: calc(100% - 2px);
   height: 100%;
   object-fit: cover;
 }
@@ -6245,7 +6247,7 @@ input[type='range'].turn-slider {
   /* As on phones held upright, but the cross is beside the name. */
   .quickview {
     --qv-under: 44px;
-    --qv-beside: 0px;
+    --qv-beside: 1px;
   }
 
   .qv-close {
