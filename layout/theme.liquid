@@ -17,8 +17,22 @@
       assign mj_share_type = 'website'
       if request.page_type == 'product'
         assign mj_share_type = 'product'
-        if product.featured_image
-          assign mj_share_image = product.featured_image | image_url: width: 1200
+        # The photo of the gold the link names (?variant=…; its three purities share one).
+        if product.selected_variant
+          assign mj_photo = product.selected_variant.image
+          if mj_photo == blank
+            for v in product.variants
+              if v.option1 == product.selected_variant.option1 and v.image
+                assign mj_photo = v.image
+                break
+              endif
+            endfor
+          endif
+          assign mj_photo = mj_photo | default: product.featured_image
+        endif
+        assign mj_picture = mj_photo | default: product.featured_image
+        if mj_picture
+          assign mj_share_image = mj_picture | image_url: width: 1200
         endif
       endif
     -%}
@@ -35,21 +49,10 @@
     {%- endcomment -%}
     {%- render 'mj-catalog' %}
     <script type="module" src="{{ 'mj-app.js' | asset_url | prepend: 'https:' | replace_first: 'https:https:', 'https:' }}"></script>
-    <link rel="preload" href="{{ 'mj-jost.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ 'mj-marcellus.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
-    {%- if request.page_type == 'product' and product.images.size > 0 -%}
-      {%- comment -%} The gold the link names (?variant=…; its three purities share its photo), or else the first photo. {%- endcomment -%}
-      {%- assign mj_first = product.selected_variant.image -%}
-      {%- if mj_first == blank and product.selected_variant -%}
-        {%- for v in product.variants -%}
-          {%- if v.option1 == product.selected_variant.option1 and v.image -%}
-            {%- assign mj_first = v.image -%}
-            {%- break -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-      {%- assign mj_first = mj_first | default: product.images.first %}
-    <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_first | image_url: width: 600 }} 600w, {{ mj_first | image_url: width: 900 }} 900w, {{ mj_first | image_url: width: 1200 }} 1200w, {{ mj_first | image_url: width: 1600 }} 1600w" imagesizes="(max-width: 900px) 100vw, 50vw">
+    <link rel="preload" href="{{ 'mj-montserrat.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+    {%- if mj_photo -%}
+      {%- comment -%} A link that names no gold opens in one the app picks (src/data/mix.ts on `main`): nothing to fetch beforehand. {%- endcomment %}
+    <link rel="preload" as="image" fetchpriority="high" imagesrcset="{{ mj_photo | image_url: width: 600 }} 600w, {{ mj_photo | image_url: width: 900 }} 900w, {{ mj_photo | image_url: width: 1200 }} 1200w, {{ mj_photo | image_url: width: 1600 }} 1600w" imagesizes="(max-width: 900px) 100vw, 50vw">
     {%- elsif request.page_type == 'index' -%}
       {%- comment -%} Same stills and media query as the hero in src/components/Hero.tsx (and snippets/mj-shell.liquid). {%- endcomment %}
     <link rel="preload" as="image" fetchpriority="high" href="/cdn/shop/files/preview_images/9f3d797af7bc46dd96289c7fabad6f0e.thumbnail.0000000000.jpg?v=1798114525&width=720" media="(max-aspect-ratio: 11/10)">
@@ -71,6 +74,13 @@
         font-display: swap;
         src: url({{ 'mj-marcellus.woff2' | asset_url }}) format('woff2');
         unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Montserrat';
+        font-style: normal;
+        font-weight: 300 500;
+        font-display: swap;
+        src: url({{ 'mj-montserrat.woff2' | asset_url }}) format('woff2');
       }
     </style>
 
