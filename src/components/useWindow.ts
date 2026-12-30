@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 /** Tells a page that Back was pressed to close something: only in Chrome and its relatives so far. */
 const BackButton = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher
@@ -16,11 +16,15 @@ export function useWindow(box: RefObject<HTMLElement | null>, close: () => void,
   const now = useRef({ close, behind })
   now.current = { close, behind }
   const last = useRef<HTMLElement | null>(null)
+  const before = useRef(document.activeElement)
 
-  useEffect(() => {
+  // As part of the tap that opens it: its keys work from the first moment.
+  useLayoutEffect(() => {
     const el = box.current!
-    const opener = document.activeElement as HTMLElement | null
-    if (!el.contains(opener)) el.focus({ preventScroll: true })
+    // A field in the window may have taken the focus already.
+    const inside = el.contains(document.activeElement)
+    const opener = (inside ? before.current : document.activeElement) as HTMLElement | null
+    if (!inside) el.focus({ preventScroll: true })
     const onFocus = (e: FocusEvent) => {
       last.current = e.target as HTMLElement
     }

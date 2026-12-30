@@ -7,9 +7,9 @@ import {
   countCards,
   hasPurities,
   listed,
+  metalsOf,
   puritiesIn,
   toCards,
-  wornPhoto,
   type Filters,
   type Product,
   type ProductType,
@@ -17,38 +17,27 @@ import {
 
 /* Every picture on the page is a piece from the store. Each slot names the pieces it
    would like to show, best first: a Shopify handle, or the code a new piece's handle
-   ends with (MJR2605386; "MJR2605386~rose-gold" is that piece in rose gold). It shows
-   the first one that is in the store, and if none is, another piece that fits. The
-   picks are of different kinds of piece, so no picture comes twice down the page.
+   ends with (MJR2605386). It shows the first one that is in the store, and if none is,
+   another piece that fits. The picks are of different kinds of piece, so no picture comes
+   twice down the page. Every picture is in the metal chosen for the whole shop (seenIn), or
+   in the one the piece has in the mix: for these pieces that is set in SEEN_IN (curation.ts).
 
    The new collection's picks come first; the ones after them are the first collection's
    (photos on blue), for when its pieces are back on the site. */
 
-export interface Photo {
-  src: string
-  /** The piece shown — used as alt text and caption. */
-  alt: string
-  productId: string
-}
-
 const pickPiece = (handles: string[], fits: (p: Product) => boolean = () => true): Product | undefined =>
   handles.map(byHandle).find((p): p is Product => !!p && p.images.length > 0 && fits(p)) ??
   PRODUCTS.find((p) => p.images.length > 0 && fits(p))
-
-const photoOf = (p: Product | undefined, src = p?.images[0]): Photo | undefined =>
-  p && src ? { src, alt: p.name, productId: p.id } : undefined
 
 /* ---------------- Shop by category ---------------- */
 
 export interface CategoryTile {
   type: ProductType
   count: number
+  /** The piece in its picture, worn. */
+  piece: Product
   /** The piece beside the category's name in the menu. */
   menuPiece: Product
-  /** The piece worn, or its front photo when there is no worn one. */
-  photo: Photo
-  /** The photo shown on hover: the front, or a second angle. */
-  alt?: Photo
 }
 
 const CATEGORY_PICKS: Partial<Record<ProductType, string[]>> = {
@@ -68,11 +57,9 @@ const MENU_PICKS: Partial<Record<ProductType, string[]>> = {
 
 export const CATEGORY_TILES: CategoryTile[] = TYPES.flatMap((type) => {
   const piece = pickPiece(CATEGORY_PICKS[type] ?? [], (p) => p.type === type)
-  const worn = piece && wornPhoto(piece)
-  const photo = photoOf(piece, worn)
-  if (!piece || !photo) return []
+  if (!piece) return []
   const count = countCards(PRODUCTS.filter((p) => p.type === type))
-  return [{ type, count, menuPiece: pickPiece(MENU_PICKS[type] ?? [], (p) => p.type === type) ?? piece, photo, alt: photoOf(piece, piece.images.find((u) => u !== photo.src)) }]
+  return [{ type, count, piece, menuPiece: pickPiece(MENU_PICKS[type] ?? [], (p) => p.type === type) ?? piece }]
 })
 
 /* ---------------- Ask us ---------------- */
@@ -86,7 +73,8 @@ export interface Edit {
   id: string
   title: string
   blurb: string
-  photo: Photo
+  /** The piece in its picture. */
+  piece: Product
   filters: Partial<Filters>
   count: number
 }
@@ -139,15 +127,15 @@ const matches = (p: Product, f: Partial<Filters>) =>
 export const EDITS: Edit[] = EDIT_LIST.flatMap(({ pick, ...edit }) => {
   if (edit.id === 'fancy' && FANCY_SHAPES.length === 0) return []
   const count = countCards(PRODUCTS.filter((p) => matches(p, edit.filters)))
-  const photo = photoOf(pickPiece(pick, (p) => matches(p, edit.filters)))
-  return photo && count ? [{ ...edit, photo, count }] : []
+  const piece = pickPiece(pick, (p) => matches(p, edit.filters))
+  return piece && count ? [{ ...edit, piece, count }] : []
 }).slice(0, 4)
 
 /* ---------------- Turn it yourself ---------------- */
 
 /**
  * The pieces to turn by hand on the home page: one of each kind, in this order, or else
- * the first that can be turned. Like the cards, they start in white gold.
+ * the first that can be turned.
  */
 export const TURN_PIECES: Product[] = (() => {
   const picked = ['MJR2605394', 'MJN2605063', 'MJE2605103', 'MJB2606031'].map(byHandle)
@@ -165,6 +153,15 @@ export const SPEC_EXAMPLE = pickPiece(
 
 /** The gold purities to choose from, once every piece offers them (10K, 14K, 18K). */
 const PURITIES = PRODUCTS.every((p) => hasPurities(p) || p.metals[0] === 'Silver') ? puritiesIn(PRODUCTS) : []
+
+/** What every piece comes in, when that is the same for all of them. Said wherever pieces are shown in one metal of the many. */
+export const EVERY_METAL: string | undefined = (() => {
+  const golds = METALS.filter((m) => m.endsWith('Gold'))
+  const all = PRODUCTS.every((p) => metalsOf(p).length === METALS.length)
+  if (!PURITIES.length || golds.length < 2 || !all) return undefined
+  const colours = listed(golds.map((m) => m.replace(' Gold', '').toLowerCase()), 'and')
+  return `${METALS.includes('Silver') ? 'silver and in ' : ''}${listed(PURITIES, 'and')} ${colours} gold`
+})()
 
 /** The words in our names and lists that not everyone knows. */
 export const GLOSSARY: { term: string; meaning: string }[] = [

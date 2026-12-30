@@ -16,19 +16,23 @@ import {
   canHover,
   caratLabel,
   displayName,
+  offerLine,
   optionsOf,
+  seenIn,
   shapeLabel,
   sized,
   specLine,
   srcSetFor,
   toCards,
   wornPhoto,
+  type Product,
 } from '../data/products'
 import { contactPageText } from '../native'
 import { isShopify } from '../shopify'
 import { pageCovered, scrollToSection, useStore } from '../store'
 import ContactForm, { sentOnContactPage } from './ContactForm'
-import OptionPicker from './OptionPicker'
+import MetalSwitch from './MetalSwitch'
+import OptionPicker, { usePicked } from './OptionPicker'
 import ProductCard from './ProductCard'
 import Turntable, { canTurn } from './Turntable'
 
@@ -48,8 +52,13 @@ const tileSizes = (n: number) =>
 const WIDE_WIDTHS = [400, 600, 800, 1000, 1200]
 
 export function CategoryTiles() {
-  const { shopWithFilters } = useStore()
+  const { state, shopWithFilters } = useStore()
   if (CATEGORY_TILES.length === 0) return null
+  const tiles = CATEGORY_TILES.map((t) => {
+    const piece = seenIn(t.piece, state.metal)
+    const photo = wornPhoto(piece) ?? piece.images[0]
+    return { ...t, piece, photo, alt: piece.images.find((u) => u !== photo) }
+  })
   return (
     <section className="cats container" aria-labelledby="cats-title">
       <div className="sec-head row">
@@ -59,7 +68,7 @@ export function CategoryTiles() {
         </div>
       </div>
       <div className={`cats-grid n${CATEGORY_TILES.length}`}>
-        {CATEGORY_TILES.map((t) => (
+        {tiles.map((t) => (
           <a
             key={t.type}
             className="cat-tile"
@@ -71,10 +80,10 @@ export function CategoryTiles() {
           >
             <span className="cat-media">
               <img
-                src={sized(t.photo.src, 600)}
-                srcSet={srcSetFor(t.photo.src, PHOTO_WIDTHS)}
-                sizes={tileSizes(CATEGORY_TILES.length)}
-                alt={t.photo.alt}
+                src={sized(t.photo, 600)}
+                srcSet={srcSetFor(t.photo, PHOTO_WIDTHS)}
+                sizes={tileSizes(tiles.length)}
+                alt={t.piece.name}
                 loading="lazy"
                 decoding="async"
               />
@@ -82,9 +91,9 @@ export function CategoryTiles() {
               {t.alt && canHover && (
                 <img
                   className="cat-alt"
-                  src={sized(t.alt.src, 600)}
-                  srcSet={srcSetFor(t.alt.src, PHOTO_WIDTHS)}
-                  sizes={tileSizes(CATEGORY_TILES.length)}
+                  src={sized(t.alt, 600)}
+                  srcSet={srcSetFor(t.alt, PHOTO_WIDTHS)}
+                  sizes={tileSizes(tiles.length)}
                   alt=""
                   aria-hidden
                   loading="lazy"
@@ -114,13 +123,11 @@ const PAGE = 4
  * a bracelet with a ring.
  */
 export function NewArrivals() {
-  const tabs = useMemo(
-    () =>
-      TYPES.map((type) => ({ type, cards: toCards(NEW_ARRIVALS.filter((p) => p.type === type)) })).filter(
-        (t) => t.cards.length > 0,
-      ),
-    [],
-  )
+  const { metal } = useStore().state
+  const tabs = useMemo(() => {
+    const pieces = NEW_ARRIVALS.map((p) => seenIn(p, metal))
+    return TYPES.map((type) => ({ type, cards: toCards(pieces.filter((p) => p.type === type)) })).filter((t) => t.cards.length > 0)
+  }, [metal])
   const [tab, setTab] = useState(0)
   const [page, setPage] = useState(0)
   if (tabs.length === 0) return null
@@ -136,9 +143,7 @@ export function NewArrivals() {
           <div>
             <span className="eyebrow">JUST IN</span>
             <h2 id="newin-title">New this season</h2>
-            <p className="newin-sub">
-              {tabs.reduce((n, t) => n + t.cards.length, 0)} of our newest pieces. Open one to see more photos and choose its metal.
-            </p>
+            <MetalSwitch />
           </div>
           {tabs.length > 1 && (
             <div className="seg newin-tabs" role="tablist" aria-label="New pieces by category">
@@ -190,8 +195,9 @@ export function NewArrivals() {
 /* ---------- Collections (curated edits) ---------- */
 
 export function EditsBand() {
-  const { shopWithFilters } = useStore()
+  const { state, shopWithFilters } = useStore()
   if (EDITS.length === 0) return null
+  const photo = (p: Product) => seenIn(p, state.metal).images[0]
   return (
     <section className="edits container" aria-labelledby="edits-title">
       <div className="sec-head row">
@@ -206,8 +212,8 @@ export function EditsBand() {
           <button key={e.id} className="edit-card" onClick={() => shopWithFilters(e.filters)}>
             <span className="edit-media">
               <img
-                src={sized(e.photo.src, 600)}
-                srcSet={srcSetFor(e.photo.src, PHOTO_WIDTHS)}
+                src={sized(photo(e.piece), 600)}
+                srcSet={srcSetFor(photo(e.piece), PHOTO_WIDTHS)}
                 sizes="(max-width: 560px) 92vw, (max-width: 1024px) 46vw, 25vw"
                 alt=""
                 loading="lazy"
@@ -232,11 +238,12 @@ export function EditsBand() {
 /** One piece, large, to turn by hand in any of its metals, and three more to put in its place. */
 export function TurnStage() {
   const { state, dispatch } = useStore()
-  const [first, setFirst] = useState(TURN_PIECES[0])
-  const [pickedId, setPickedId] = useState<string | null>(null)
-  if (TURN_PIECES.length < 2) return null
-  const options = optionsOf(first).filter((o) => o.handle === first.handle && canTurn(o))
-  const product = options.find((o) => o.id === pickedId) ?? first
+  const [at, setAt] = useState(0)
+  const pieces = TURN_PIECES.map((p) => seenIn(p, state.metal))
+  const first = pieces[at]
+  const options = first ? optionsOf(first).filter((o) => o.handle === first.handle && canTurn(o)) : []
+  const { product, picked, pick } = usePicked(first, options)
+  if (pieces.length < 2) return null
   return (
     <section id="films" className="turnit" aria-labelledby="turnit-title">
       <div className="container turnit-inner">
@@ -254,23 +261,20 @@ export function TurnStage() {
         <div className="turnit-side">
           <div className="turnit-piece">
             <h3>{displayName(product)}</h3>
-            <p>{specLine(product)}</p>
-            <OptionPicker options={options} current={product} onPick={(p) => setPickedId(p.id)} />
+            <p>{picked || state.metal ? specLine(product) : offerLine(product)}</p>
+            <OptionPicker options={options} current={product} onPick={pick} />
             <button className="text-link" onClick={() => dispatch({ type: 'openQuick', id: product.id })}>
               See this piece →
             </button>
           </div>
           <div className="turnit-picks" role="group" aria-label="Pieces to turn">
-            {TURN_PIECES.map((p) => (
+            {pieces.map((p, i) => (
               <button
-                key={p.id}
-                className={p === first ? 'on' : ''}
-                aria-pressed={p === first}
+                key={p.handle}
+                className={i === at ? 'on' : ''}
+                aria-pressed={i === at}
                 aria-label={displayName(p)}
-                onClick={() => {
-                  setFirst(p)
-                  setPickedId(null)
-                }}
+                onClick={() => setAt(i)}
               >
                 <img src={sized(p.images[0], 200)} alt="" loading="lazy" decoding="async" />
               </button>
@@ -285,8 +289,8 @@ export function TurnStage() {
 /* ---------- How we list a piece ---------- */
 
 export function HowWeList() {
-  const { dispatch } = useStore()
-  const p = SPEC_EXAMPLE
+  const { state, dispatch } = useStore()
+  const p = SPEC_EXAMPLE && seenIn(SPEC_EXAMPLE, state.metal)
   const rows: [string, string | undefined][] = p
     ? [
         ['Metal', allMetalsLabel(p)],
@@ -374,8 +378,8 @@ export function Faq() {
 
 /** The contact form beside a photo: near the foot of the home page, and the whole of the contact page. */
 export function AskUs({ page = false }: { page?: boolean }) {
-  const { dispatch } = useStore()
-  const feature = ASK_PIECE
+  const { state, dispatch } = useStore()
+  const feature = ASK_PIECE && seenIn(ASK_PIECE, state.metal)
   const photo = feature && (wornPhoto(feature) ?? feature.images[0])
   const Title = page ? 'h1' : 'h2'
   return (

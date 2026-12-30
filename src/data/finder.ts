@@ -6,7 +6,7 @@ import {
   STYLES,
   TYPES,
   listed,
-  passes,
+  piecesIn,
   puritiesIn,
   styleLabel,
   toCards,
@@ -74,26 +74,22 @@ const LOOKS: Partial<Record<ProductType, Look[]>> = {
   ],
 }
 
-const PIECES = PRODUCTS.filter((p) => p.images.length > 0)
-
-/** The same answers as the shop's filters. */
-export const filtersOf = ({ type, look, shape, metal }: Picks): Partial<Filters> => ({
+/** The same answers as the shop's filters. (The metal is the shop's own choice: `metal` in store.tsx.) */
+export const filtersOf = ({ type, look, shape }: Picks): Partial<Filters> => ({
   ...(type && { types: [type] }),
   ...(look && { styles: look.styles }),
   ...(shape && { shapes: [shape] }),
-  ...(metal && { metals: [metal] }),
 })
 
-const find = (picks: Picks): Product[] => {
-  const filters = { ...EMPTY_FILTERS, ...filtersOf(picks) }
-  return PIECES.filter((p) => passes(p, filters))
-}
+/** `seen`: the metal the whole shop is seen in, until they answer with one here. */
+const find = (picks: Picks, seen: Metal | null = null): Product[] =>
+  piecesIn({ ...EMPTY_FILTERS, ...filtersOf(picks) }, picks.metal ?? seen).filter((p) => p.images.length > 0)
 
-export const piecesFor = (picks: Picks): Card[] => toCards(find(picks))
+export const piecesFor = (picks: Picks, seen: Metal | null = null): Card[] => toCards(find(picks, seen))
 
 /** The piece in the picture for these answers. For a stone alone: a plain one, which shows the stone best. */
-export const pieceFor = (picks: Picks): Product | undefined => {
-  const cards = piecesFor(picks)
+export const pieceFor = (picks: Picks, seen: Metal | null = null): Product | undefined => {
+  const cards = piecesFor(picks, seen)
   return (cards.find((c) => picks.shape && !picks.look && c.product.style === 'Solitaire' && c.product.shapes[0] === picks.shape) ??
     cards.find((c) => picks.shape && c.product.shapes[0] === picks.shape) ??
     cards[0])?.product
@@ -115,7 +111,7 @@ export const metalsFor = ({ type, look, shape }: Picks): Metal[] => METALS.filte
 export const possible = ({ type, look, shape, metal }: Picks): Picks =>
   [{ type, look, shape, metal }, { type, look, shape }, { type, look, metal }, { type, look }].find((p) => find(p).length > 0) ?? { type }
 
-const PURITIES = puritiesIn(PIECES)
+const PURITIES = puritiesIn(PRODUCTS)
 
 /** The purities gold comes in, for the question about the metal. */
 export const PURITY_NOTE = PURITIES.length > 1 ? `Gold comes in ${listed(PURITIES)}. You choose that on the piece.` : ''

@@ -7,6 +7,7 @@ import {
   canHover,
   displayName,
   lightMode,
+  seenIn,
   shopLink,
   sized,
   srcSetFor,
@@ -219,15 +220,15 @@ function OpenFinder({ type }: { type?: ProductType }) {
     go(after(step, now))
   }
 
-  const cards = piecesFor(picks)
+  const cards = piecesFor(picks, state.metal)
   const kind = picks.type ? SINGULAR[picks.type].toLowerCase() : 'piece'
-  const shown = pieceFor(possible({ ...picks, ...pointed }))
+  const shown = pieceFor(possible({ ...picks, ...pointed }), state.metal)
 
   // The mouse can run over all the stones, so their photos are fetched ahead of it.
   useEffect(() => {
     if (!canHover || lightMode || step !== 2) return
     for (const shape of shapesFor(picks)) {
-      const src = pieceFor({ ...picks, shape })?.images[0]
+      const src = pieceFor({ ...picks, shape }, state.metal)?.images[0]
       if (!src) continue
       const img = new Image()
       img.fetchPriority = 'low'
@@ -244,6 +245,10 @@ function OpenFinder({ type }: { type?: ProductType }) {
     [3, picks.metal],
   ] as [number, string | undefined][]).filter((a): a is [number, string] => !!a[1] && a[0] !== step)
 
+  const kindPicture = (t: ProductType) => {
+    const piece = CATEGORY_TILES.find((c) => c.type === t)?.menuPiece
+    return piece && seenIn(piece, state.metal).images[0]
+  }
   const question = [
     {
       ask: 'What are you looking for?',
@@ -254,7 +259,7 @@ function OpenFinder({ type }: { type?: ProductType }) {
           on={t === picks.type}
           name={t}
           note={`${piecesFor({ type: t }).length} pieces`}
-          picture={small(CATEGORY_TILES.find((c) => c.type === t)?.menuPiece.images[0], '(max-width: 700px) 46vw, 250px')}
+          picture={small(kindPicture(t), '(max-width: 700px) 46vw, 250px')}
           onPick={() => pick({ type: t })}
           onPoint={() => {}}
         />
@@ -270,7 +275,7 @@ function OpenFinder({ type }: { type?: ProductType }) {
           on={look.name === picks.look?.name}
           name={look.name}
           note={look.note}
-          picture={small(pieceFor({ type: picks.type, look })?.images[0], '(max-width: 700px) 96px, 150px')}
+          picture={small(pieceFor({ type: picks.type, look }, state.metal)?.images[0], '(max-width: 700px) 96px, 150px')}
           onPick={() => pick({ look })}
           onPoint={() => setPointed({ look })}
         />
@@ -321,7 +326,7 @@ function OpenFinder({ type }: { type?: ProductType }) {
     question || cards.length > 3
       ? []
       : [{ ...picks, shape: undefined }, { ...picks, look: undefined }]
-          .flatMap((p) => piecesFor(p))
+          .flatMap((p) => piecesFor(p, state.metal))
           .filter((c, i, all) => all.findIndex((x) => x.key === c.key) === i && !cards.some((x) => x.key === c.key))
           .slice(0, 8)
 
@@ -403,11 +408,11 @@ function OpenFinder({ type }: { type?: ProductType }) {
               ) : (
                 <p className="finder-note">Open one to see every side of it.</p>
               )}
-              <PieceGrid cards={cards.slice(0, MOST)} />
+              <PieceGrid cards={cards.slice(0, MOST)} chosen={!!picks.metal} />
               {near.length > 0 && (
                 <>
                   <h3>You may also like</h3>
-                  <PieceGrid cards={near} />
+                  <PieceGrid cards={near} chosen={!!picks.metal} />
                 </>
               )}
             </>
@@ -429,11 +434,11 @@ function OpenFinder({ type }: { type?: ProductType }) {
                 </button>
                 <a
                   className="btn-outline"
-                  href={shopLink(inShop)}
+                  href={shopLink(inShop, picks.metal)}
                   onClick={(e) => {
                     if (nativeHtml) return
                     e.preventDefault()
-                    shopWithFilters(inShop)
+                    shopWithFilters(inShop, picks.metal)
                   }}
                 >
                   {cards.length > MOST ? `See all ${cards.length} in the shop` : 'See them in the shop'}
@@ -459,10 +464,10 @@ function OpenFinder({ type }: { type?: ProductType }) {
   )
 }
 
-const PieceGrid = ({ cards }: { cards: Card[] }) => (
+const PieceGrid = ({ cards, chosen }: { cards: Card[]; chosen: boolean }) => (
   <div className="product-grid">
     {cards.map((c) => (
-      <ProductCard key={c.key} product={c.product} options={c.options} sizes="(max-width: 345px) 92vw, (max-width: 700px) 47vw, 260px" />
+      <ProductCard key={c.key} product={c.product} options={c.options} chosen={chosen} sizes="(max-width: 345px) 92vw, (max-width: 700px) 47vw, 260px" />
     ))}
   </div>
 )

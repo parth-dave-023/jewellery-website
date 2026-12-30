@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { KINDS } from '../data/finder'
-import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, SINGULAR, priceRangeLabel, styleLabel, type Card, type ProductType, type SortKey } from '../data/products'
+import { CARAT_BUCKETS, HAS_CARATS, HAS_PRICES, PRICE_CAP, PRODUCTS, SINGULAR, namesMetal, priceRangeLabel, styleLabel, type Card, type ProductType, type SortKey } from '../data/products'
 import { catalogState } from '../shopify'
 import { useStore } from '../store'
 import FilterRail from './FilterRail'
@@ -8,6 +8,7 @@ import DiscoverPanel from './DiscoverPanel'
 import ProductCard from './ProductCard'
 import { useFinderLink } from './Finder'
 import { CloseIcon } from './Icons'
+import MetalSwitch from './MetalSwitch'
 
 function ActiveChips() {
   const { state, dispatch, activeChipCount } = useStore()
@@ -19,7 +20,6 @@ function ActiveChips() {
     ...(f.query ? [{ label: `“${f.query}”`, onRemove: () => dispatch({ type: 'setFilters', filters: { ...f, query: '' } }) }] : []),
     ...f.types.map((v) => ({ label: v, onRemove: () => dispatch({ type: 'toggleFilter', kind: 'types' as const, value: v }) })),
     ...f.shapes.map((v) => ({ label: v, onRemove: () => dispatch({ type: 'toggleFilter', kind: 'shapes' as const, value: v }) })),
-    ...f.metals.map((v) => ({ label: v, onRemove: () => dispatch({ type: 'toggleFilter', kind: 'metals' as const, value: v }) })),
     ...f.carats.map((v) => ({ label: caratLabel(v), onRemove: () => dispatch({ type: 'toggleFilter', kind: 'carats' as const, value: v }) })),
     ...f.styles.map((v) => ({ label: styleLabel(v), onRemove: () => dispatch({ type: 'toggleFilter', kind: 'styles' as const, value: v }) })),
   ]
@@ -80,13 +80,16 @@ function HelpChoose({ type }: { type: ProductType }) {
   )
 }
 
-const Grid = ({ cards }: { cards: Card[] }) => (
-  <div className="product-grid">
-    {cards.map((c) => (
-      <ProductCard key={c.key} product={c.product} options={c.options} />
-    ))}
-  </div>
-)
+function Grid({ cards }: { cards: Card[] }) {
+  const { query } = useStore().state.filters
+  return (
+    <div className="product-grid">
+      {cards.map((c) => (
+        <ProductCard key={c.key} product={c.product} options={c.options} chosen={namesMetal(query, c.product)} />
+      ))}
+    </div>
+  )
+}
 
 export default function Collection() {
   const { state, dispatch, cards, activeChipCount, shopWithFilters } = useStore()
@@ -208,6 +211,7 @@ export default function Collection() {
         <div>
           <span className="eyebrow">THE COLLECTION</span>
           <h2>All our pieces</h2>
+          <MetalSwitch />
         </div>
         <div className="seg" role="tablist" aria-label="How to narrow them down">
           <button

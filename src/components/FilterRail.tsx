@@ -5,8 +5,10 @@ import {
   SHAPES,
   STYLES,
   TYPES,
+  countCards,
   countFor,
   hasPriceRange,
+  piecesIn,
   styleLabel,
 } from '../data/products'
 import { useStore } from '../store'
@@ -36,7 +38,7 @@ function CheckRow({
 
 export default function FilterRail({ open = false }: { open?: boolean }) {
   const { state, dispatch } = useStore()
-  const f = state.filters
+  const { filters: f, metal } = state
 
   return (
     <aside className={`rail ${open ? 'open' : ''}`} aria-label="Filters">
@@ -52,7 +54,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
             <CheckRow
               key={t}
               label={t}
-              count={countFor(f, 'types', t)}
+              count={countFor(f, metal, 'types', t)}
               active={f.types.includes(t)}
               onClick={() => dispatch({ type: 'toggleFilter', kind: 'types', value: t })}
             />
@@ -82,16 +84,17 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
       {METALS.length > 0 && (
         <section className="rail-sec">
           <h4 className="rail-title">METAL</h4>
+          {/* The same choice as above the pieces (MetalSwitch): one metal at a time. */}
           {METALS.map((m) => (
             <button
               key={m}
-              className={`check-row ${f.metals.includes(m) ? 'active' : ''}`}
-              onClick={() => dispatch({ type: 'toggleFilter', kind: 'metals', value: m })}
-              aria-pressed={f.metals.includes(m)}
+              className={`check-row ${m === metal ? 'active' : ''}`}
+              onClick={() => dispatch({ type: 'setMetal', metal: m === metal ? null : m })}
+              aria-pressed={m === metal}
             >
               <span className="metal-dot" style={{ background: METAL_DOTS[m] }} />
               <span className="check-label">{m}</span>
-              <span className="check-count">{countFor(f, 'metals', m)}</span>
+              <span className="check-count">{countCards(piecesIn(f, m))}</span>
             </button>
           ))}
         </section>
@@ -104,7 +107,7 @@ export default function FilterRail({ open = false }: { open?: boolean }) {
             <CheckRow
               key={b.value}
               label={b.label}
-              count={countFor(f, 'carats', b.value)}
+              count={countFor(f, metal, 'carats', b.value)}
               active={f.carats.includes(b.value)}
               onClick={() => dispatch({ type: 'toggleFilter', kind: 'carats', value: b.value })}
             />

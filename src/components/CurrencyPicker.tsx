@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { chooseCountry, currencyName, findPlaces, hasRates, retryRates, type Place } from '../currency'
 import { canHover } from '../data/products'
 import { shopCurrency } from '../shopify'
@@ -19,12 +19,17 @@ export default function CurrencyPicker() {
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
     void retryRates()
     const onPress = (e: PointerEvent) => !box.current!.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('pointerdown', onPress)
-    return () => window.removeEventListener('pointerdown', onPress)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', onPress)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   const close = () => {
@@ -37,7 +42,6 @@ export default function CurrencyPicker() {
     <div
       className="cur"
       ref={box}
-      onKeyDown={(e) => e.key === 'Escape' && open && close()}
       // Tab leads out of the list: it closes behind them.
       onBlur={(e) => e.relatedTarget && !box.current!.contains(e.relatedTarget as Node) && setOpen(false)}
     >

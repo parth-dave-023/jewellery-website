@@ -1,5 +1,6 @@
-import { useRef } from 'react'
-import { METAL_DOTS, canBuy, hasPurities, metalLabel, puritiesIn, type Product, type Variant } from '../data/products'
+import { useRef, useState } from 'react'
+import { METAL_DOTS, canBuy, hasPurities, metalLabel, puritiesIn, seenIn, type Metal, type Product, type Variant } from '../data/products'
+import { useStore } from '../store'
 
 /** Pieces in the same metal(s) share a swatch. */
 const metalKey = (p: Product): string => p.metals.join(' & ')
@@ -12,6 +13,23 @@ const swatch = (p: Product): string => {
 }
 
 const caratText = (c: number | undefined): string => (c === undefined ? '—' : c.toFixed(2))
+
+/**
+ * Which of a design's options is on show where it can be changed on the page itself: `first`
+ * until one is picked there. A new metal for the whole shop (MetalSwitch) goes for this piece
+ * too; the carat weight picked stays.
+ */
+export function usePicked(first: Product, options: Product[]): { product: Product; picked: boolean; pick: (p: Product) => void } {
+  const { metal } = useStore().state
+  const [own, setOwn] = useState<{ id: string; under: Metal | null } | null>(null)
+  const found = own ? options.find((o) => o.id === own.id) : undefined
+  const picked = !!found && own!.under === metal
+  return {
+    product: !found ? first : picked ? found : seenIn(found, metal),
+    picked,
+    pick: (p) => setOwn({ id: p.id, under: metal }),
+  }
+}
 
 /**
  * Which of the piece's own facts the picker already says, so the details needn't: its

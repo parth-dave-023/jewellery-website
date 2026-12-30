@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { NEW_ARRIVALS, PRODUCTS, displayName, matchesSearch, priceLabel, specLine, toCards } from '../data/products'
+import { EMPTY_FILTERS, NEW_ARRIVALS, displayName, namesMetal, offerLine, piecesIn, priceLabel, specLine, toCards } from '../data/products'
 import { isShopify } from '../shopify'
 import { asset } from '../shopifyAssets'
 import { nativeHtml } from '../native'
@@ -8,6 +8,7 @@ import { useContactLink } from './ContactForm'
 import CurrencyPicker from './CurrencyPicker'
 import { SearchIcon, AccountIcon, HeartIcon, BagIcon, CloseIcon, MailIcon, MenuIcon } from './Icons'
 import Menu from './Menu'
+import { useWindow } from './useWindow'
 
 /** Pieces listed under the search box; "See all" opens the rest in the collection. */
 const SEARCH_HITS = 7
@@ -15,41 +16,30 @@ const SEARCH_HITS = 7
 function SearchOverlay() {
   const { state, dispatch, shopWithFilters } = useStore()
   const [q, setQ] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLInputElement>(null)
+  const close = () => dispatch({ type: 'setSearch', open: false })
 
-  useEffect(() => {
-    if (state.searchOpen) {
-      setQ('')
-      inputRef.current?.focus()
-    }
-  }, [state.searchOpen])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dispatch({ type: 'setSearch', open: false })
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [dispatch])
-
-  if (!state.searchOpen) return null
+  useWindow(box, close)
+  // At once, still part of the tap: only then does an iPhone bring up its keyboard.
+  useLayoutEffect(() => field.current!.focus({ preventScroll: true }), [])
 
   const query = q.trim()
   // A design in several sizes or metals is listed once (its window offers the rest).
-  const found = query ? toCards(PRODUCTS.filter((p) => matchesSearch(p, query))) : []
+  const found = query ? toCards(piecesIn({ ...EMPTY_FILTERS, query }, state.metal)) : []
   const seeAll = () => {
     // On a Shopify content page the collection isn't there: go to it, already searched.
     if (nativeHtml) {
       window.location.href = `/search?q=${encodeURIComponent(query)}`
       return
     }
-    dispatch({ type: 'setSearch', open: false })
+    close()
     shopWithFilters({ query })
   }
 
   return (
-    <div className="search-overlay" onClick={() => dispatch({ type: 'setSearch', open: false })}>
-      <div className="search-panel rise" onClick={(e) => e.stopPropagation()}>
+    <div className="search-overlay" onClick={close}>
+      <div className="search-panel rise" role="dialog" aria-modal="true" aria-label="Search" tabIndex={-1} ref={box} onClick={(e) => e.stopPropagation()}>
         <form
           className="search-row"
           role="search"
@@ -61,14 +51,14 @@ function SearchOverlay() {
         >
           <SearchIcon size={17} />
           <input
-            ref={inputRef}
+            ref={field}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search halo ring, oval, yellow gold…"
             aria-label="Search products"
             enterKeyHint="search"
           />
-          <button type="button" className="icon-btn" aria-label="Close search" onClick={() => dispatch({ type: 'setSearch', open: false })}>
+          <button type="button" className="icon-btn" aria-label="Close search" onClick={close}>
             <CloseIcon size={16} />
           </button>
         </form>
@@ -78,7 +68,7 @@ function SearchOverlay() {
               <li key={key}>
                 <button onClick={() => dispatch({ type: 'openQuick', id: p.id })}>
                   <span className="search-name">{displayName(p)}</span>
-                  <span className="search-spec">{specLine(p)}</span>
+                  <span className="search-spec">{state.metal || namesMetal(query, p) ? specLine(p) : offerLine(p)}</span>
                   <span className="search-price">{priceLabel(p)}</span>
                 </button>
               </li>
@@ -155,7 +145,9 @@ export default function Header() {
             <img className="wm-cat" src={asset('/img/cat.png')} alt="" width={90} height={112} />
             <span className="wm-main">MINIMALIST</span>
             <span className="wm-sub">Jewellery</span>
-            <span className="wm-by">by Dave’s</span>
+            <span className="wm-by">
+              by <b>D<i>A</i>VE’S</b>
+            </span>
           </button>
           <div className="header-icons">
             <button className="icon-btn" aria-label="Search" onClick={() => dispatch({ type: 'setSearch', open: true })}>
@@ -186,7 +178,7 @@ export default function Header() {
         </div>
       </header>
       <Menu />
-      <SearchOverlay />
+      {state.searchOpen && <SearchOverlay />}
     </>
   )
 }

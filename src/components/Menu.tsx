@@ -11,10 +11,12 @@ import {
   cardImageFor,
   countCards,
   priceBands,
+  seenIn,
   shopLink,
   sized,
   styleLabel,
   type Filters,
+  type Metal,
 } from '../data/products'
 import { KINDS } from '../data/finder'
 import { nativeHtml } from '../native'
@@ -61,12 +63,12 @@ function OpenMenu() {
   const [headerTop] = useState(() => Math.max(0, document.querySelector('.header')?.getBoundingClientRect().top ?? 0))
 
   /* Real links, so they also work in a new tab and from the policy and contact pages. */
-  const shop = (filters: Partial<Filters>) => ({
-    href: shopLink(filters),
+  const shop = (filters: Partial<Filters>, metal?: Metal) => ({
+    href: shopLink(filters, metal),
     onClick: (e: MouseEvent) => {
       if (nativeHtml || newTab(e)) return
       e.preventDefault()
-      shopWithFilters(filters)
+      shopWithFilters(filters, metal)
     },
   })
   const section = (id: string) => ({
@@ -118,7 +120,7 @@ function OpenMenu() {
             <div className="menu-cats">
               {CATEGORY_TILES.map(({ type, count, menuPiece }) => (
                 <a key={type} className="menu-line" {...shop({ types: [type] })}>
-                  <img src={sized(cardImageFor(menuPiece)!, 200)} alt="" width={52} height={52} decoding="async" />
+                  <img src={sized(cardImageFor(seenIn(menuPiece, state.metal))!, 200)} alt="" width={52} height={52} decoding="async" />
                   <span className="menu-name">{type}</span>
                   <span className="menu-count">{count}</span>
                 </a>
@@ -143,7 +145,7 @@ function OpenMenu() {
             <Group area="colour" title={METALS.every((m) => m.endsWith('Gold')) ? 'Shop by gold colour' : 'Shop by metal'}>
               <div className="menu-links">
                 {METALS.map((m) => (
-                  <a key={m} className="menu-link" {...shop({ metals: [m] })}>
+                  <a key={m} className="menu-link" {...shop({}, m)}>
                     <span className="metal-dot" style={{ background: METAL_DOTS[m] }} />
                     {m}
                   </a>

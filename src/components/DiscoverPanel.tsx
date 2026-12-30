@@ -3,8 +3,10 @@ import {
   METAL_DOTS,
   SHAPES,
   STYLES,
+  countCards,
   countFor,
   hasPriceRange,
+  piecesIn,
   styleLabel,
 } from '../data/products'
 import { useStore } from '../store'
@@ -13,7 +15,7 @@ import PriceSlider from './PriceSlider'
 
 export default function DiscoverPanel() {
   const { state, dispatch } = useStore()
-  const f = state.filters
+  const { filters: f, metal } = state
   const priced = hasPriceRange()
 
   return (
@@ -31,7 +33,7 @@ export default function DiscoverPanel() {
               >
                 <DiamondIcon shape={sh} size={62} />
                 <span>{sh}</span>
-                <span className="tile-count">{countFor(f, 'shapes', sh)}</span>
+                <span className="tile-count">{countFor(f, metal, 'shapes', sh)}</span>
               </button>
             ))}
           </div>
@@ -46,13 +48,13 @@ export default function DiscoverPanel() {
                 {METALS.map((m) => (
                   <button
                     key={m}
-                    className={`metal-tile ${f.metals.includes(m) ? 'active' : ''}`}
-                    onClick={() => dispatch({ type: 'toggleFilter', kind: 'metals', value: m })}
-                    aria-pressed={f.metals.includes(m)}
+                    className={`metal-tile ${m === metal ? 'active' : ''}`}
+                    onClick={() => dispatch({ type: 'setMetal', metal: m === metal ? null : m })}
+                    aria-pressed={m === metal}
                   >
                     <span className="metal-dot" style={{ background: METAL_DOTS[m] }} />
                     {m}
-                    <span className="tile-count">{countFor(f, 'metals', m)}</span>
+                    <span className="tile-count">{countCards(piecesIn(f, m))}</span>
                   </button>
                 ))}
               </div>

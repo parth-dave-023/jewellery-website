@@ -5,12 +5,16 @@ import {
   PRODUCTS,
   canBuy,
   filtersFromLink,
-  passes,
+  knownMetal,
+  metalFromLink,
+  piecesIn,
   resolveHandle,
+  seenIn,
   sortProducts,
   toCards,
   type Card,
   type Filters,
+  type Metal,
   type Product,
   type ProductType,
   type SortKey,
@@ -54,6 +58,8 @@ const SAVED_KEY = 'mj-bag-v1'
 const CHECKOUT_KEY = 'mj-checkout-v1'
 /** The visitor's ring size, once they have picked or measured it. */
 const SIZE_KEY = 'mj-ring-size-v1'
+/** The metal they want to see every piece in, once they have chosen one. */
+const METAL_KEY = 'mj-metal-v1'
 
 /** This browser's own storage; blocked or full, everything still works on the page. */
 export const local = {
@@ -117,6 +123,8 @@ const readSaved = (): { cart: CartLine[]; wishlist: string[] } => {
   return { cart, wishlist }
 }
 
+const savedMetal = knownMetal(local.get(METAL_KEY))
+
 const savedRingSize = (): State['ringSize'] => {
   const us = local.get(SIZE_KEY)
   return us && RING_SIZES.includes(us) ? { us } : null
@@ -139,6 +147,8 @@ export interface ContactWindowState {
 interface State {
   view: View
   browseMode: BrowseMode
+  /** The metal every piece on the site is seen in (MetalSwitch.tsx); null: a mix of them, until they choose. */
+  metal: Metal | null
   filters: Filters
   sort: SortKey
   cart: CartLine[]
@@ -177,30 +187,32 @@ const LINKED: Record<string, Pick<Partial<State>, 'finder' | 'sizerOpen'>> = {
  * Shopify gives every product and collection its own URL (the admin's "View"
  * link, shared links, search engines). The storefront is a single page, so when
  * it is opened on one of those URLs it starts on that piece (in the metal and purity
- * the link names, ?variant=…) or that category, with any filters the link asks for.
+ * the link names, ?variant=…) or that category, with any filters and metal the link asks for.
  */
 const startFromUrl = (): Partial<State> => {
   if (typeof window === 'undefined') return {}
-  const path = window.location.pathname
+  const { pathname: path, search } = window.location
   const linked = path.match(/\/products\/([^/?#]+)/)?.[1]
   if (linked) {
     const handle = resolveHandle(linked)
-    const variant = Number(new URLSearchParams(window.location.search).get('variant'))
+    const variant = Number(new URLSearchParams(search).get('variant'))
     const of = PRODUCTS.filter((p) => p.handle === handle)
     const named = of.find((p) => p.variantId === variant || p.variants?.some((v) => v.id === variant))
-    const product = named ?? of.find((p) => p.id === handle)
+    const product = named ?? (of.length ? seenIn(of[0], savedMetal) : undefined)
     if (product) return { quickViewId: product.id, quickVariantId: named && variant }
   }
   if (LINKED[window.location.hash]) return LINKED[window.location.hash]
   // Shopify's own search address (/search?q=…): start on the pieces that match.
-  const query = /\/search$/.test(path) && new URLSearchParams(window.location.search).get('q')?.trim()
+  const query = /\/search$/.test(path) && new URLSearchParams(search).get('q')?.trim()
   if (query) return { filters: { ...EMPTY_FILTERS, query } }
-  return /\/collections\//.test(path) ? { filters: { ...EMPTY_FILTERS, ...filtersFromLink(path, window.location.search) } } : {}
+  if (!/\/collections\//.test(path)) return {}
+  return { filters: { ...EMPTY_FILTERS, ...filtersFromLink(path, search) }, metal: metalFromLink(search) ?? savedMetal }
 }
 
 const initialState: State = {
   view: 'shop',
   browseMode: 'rail',
+  metal: savedMetal,
   filters: EMPTY_FILTERS,
   sort: 'featured',
   ...readSaved(),
@@ -229,11 +241,12 @@ export const startsFiltered = initialState.filters !== EMPTY_FILTERS
 /** Opened on a product or category link: the hero starts covered or scrolled past. */
 export const startsDeepLinked = startsFiltered || initialState.quickViewId !== null
 
-type FacetKind = 'types' | 'shapes' | 'metals' | 'carats' | 'styles'
+type FacetKind = 'types' | 'shapes' | 'carats' | 'styles'
 
 type Action =
   | { type: 'toggleFilter'; kind: FacetKind; value: string }
-  | { type: 'setFilters'; filters: Partial<Filters> }
+  | { type: 'setFilters'; filters: Partial<Filters>; metal?: Metal }
+  | { type: 'setMetal'; metal: Metal | null }
   | { type: 'setPrice'; value: number }
   | { type: 'clearFilters' }
   | { type: 'setSort'; sort: SortKey }
@@ -269,7 +282,9 @@ const reducer = (s: State, a: Action): State => {
       return { ...s, filters: { ...s.filters, [a.kind]: next } }
     }
     case 'setFilters':
-      return { ...s, view: 'shop', menuOpen: false, finder: null, sizerOpen: false, filters: { ...EMPTY_FILTERS, ...a.filters } }
+      return { ...s, view: 'shop', menuOpen: false, finder: null, sizerOpen: false, filters: { ...EMPTY_FILTERS, ...a.filters }, metal: a.metal ?? s.metal }
+    case 'setMetal':
+      return { ...s, metal: a.metal }
     case 'setPrice':
       return { ...s, filters: { ...s.filters, priceMin: 0, priceMax: a.value } }
     case 'clearFilters':
@@ -396,7 +411,8 @@ export interface Store {
   money: Money
   /* helpers */
   scrollToShop: () => void
-  shopWithFilters: (filters: Partial<Filters>) => void
+  /** Go to the pieces that pass these filters, all seen in this metal if one is named. */
+  shopWithFilters: (filters: Partial<Filters>, metal?: Metal) => void
   /** Go to a section of the home page (#new, #films…) from anywhere on the site. */
   goToSection: (id: string) => void
   /** Proceed to checkout: Shopify's hosted checkout when live, else the demo flow. */
@@ -457,7 +473,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('pageshow', onShow)
   }, [])
 
-  // Keep the bag and wishlist in this browser whenever they change: as part of the tap itself
+  // Keep the bag, the wishlist, the ring size and the metal in this browser whenever they change: as part of the tap itself
   // (useLayoutEffect), so nothing is lost when the page is left straight after it.
   useLayoutEffect(() => {
     const cart = [...state.cart, ...heldBack.cart]
@@ -465,7 +481,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     local.set(SAVED_KEY, JSON.stringify({ cart, wishlist }))
   }, [state.cart, state.wishlist])
 
-  useEffect(() => local.set(SIZE_KEY, state.ringSize?.us ?? null), [state.ringSize])
+  useLayoutEffect(() => local.set(SIZE_KEY, state.ringSize?.us ?? null), [state.ringSize])
+  useLayoutEffect(() => local.set(METAL_KEY, state.metal), [state.metal])
 
   // The links to share, opened in a tab that shows the shop already: the page doesn't load again then.
   useEffect(() => {
@@ -487,8 +504,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state.finder, state.sizerOpen])
 
   const store = useMemo<Store>(() => {
-    const filtered = PRODUCTS.filter((p) => passes(p, state.filters))
-    const results = sortProducts(filtered, state.sort)
+    const results = sortProducts(piecesIn(state.filters, state.metal), state.sort)
     const cartProducts = state.cart.flatMap((c) => {
       const { product, variant } = findLine(c)
       if (!product) return []
@@ -501,11 +517,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const tax = Math.round(subtotal * TAX_RATE)
     const f = state.filters
     const activeChipCount =
-      f.types.length + f.shapes.length + f.metals.length + f.carats.length + f.styles.length +
+      f.types.length + f.shapes.length + f.carats.length + f.styles.length +
       (f.priceMin > 0 || f.priceMax < EMPTY_FILTERS.priceMax ? 1 : 0) + (f.query ? 1 : 0)
 
-    const shopWithFilters = (filters: Partial<Filters>) => {
-      dispatch({ type: 'setFilters', filters })
+    const shopWithFilters = (filters: Partial<Filters>, metal?: Metal) => {
+      dispatch({ type: 'setFilters', filters, metal })
       // let the shop view mount before scrolling
       setTimeout(scrollToShopEl, 60)
     }

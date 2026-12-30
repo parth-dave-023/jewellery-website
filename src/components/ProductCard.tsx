@@ -7,6 +7,7 @@ import {
   displayName,
   hoverImageFor,
   mediaBackground,
+  offerLine,
   priceLabel,
   sized,
   specLine,
@@ -16,7 +17,7 @@ import {
 import { fitFor } from '../data/fit'
 import { useStore } from '../store'
 import { HeartIcon, PlayIcon, TurnIcon } from './Icons'
-import OptionPicker from './OptionPicker'
+import OptionPicker, { usePicked } from './OptionPicker'
 import { canTurn, startsLoading } from './Turntable'
 
 /** Fallback width for card photos (browsers without srcset support). */
@@ -32,7 +33,8 @@ export const GRID_SIZES = '(max-width: 345px) 92vw, (max-width: 560px) 47vw, (ma
 /**
  * One piece, or one design with its other sizes and metals (`options`, from a Card)
  * to pick from under its name. Picking one swaps the card to that piece: its photos,
- * details, wishlist heart and quick view.
+ * details, wishlist heart and quick view. Until a metal is chosen, there or for the whole
+ * shop, the card says how many it comes in, not the one that happens to be on show.
  *
  * A press on the photo opens the piece's window on its photos; "360°" and "Video" open it on
  * the piece to turn by hand and on its video.
@@ -40,22 +42,24 @@ export const GRID_SIZES = '(max-width: 345px) 92vw, (max-width: 560px) 47vw, (ma
 export default function ProductCard({
   product: first,
   options = [],
+  chosen = false,
   sizes = GRID_SIZES,
 }: {
   product: Product
   options?: Product[]
+  /** The list it is in was asked for in a certain metal (in the finder, or in the words searched for). */
+  chosen?: boolean
   sizes?: string
 }) {
   const { state, dispatch } = useStore()
   const [hovered, setHovered] = useState(false)
-  const [pickedId, setPickedId] = useState<string | null>(null)
-  const product = options.find((o) => o.id === pickedId) ?? first
+  const { product, picked, pick } = usePicked(first, options)
   const name = displayName(product)
   const wished = state.wishlist.includes(product.id)
   const base = cardImageFor(product)
   // The second photo only swaps in on mouse hover, so touch screens never download it.
   const alt = canHover ? hoverImageFor(product) : undefined
-  const spec = specLine(product)
+  const spec = picked || chosen || state.metal ? specLine(product) : offerLine(product)
   const openAt = (at?: 'video' | 'turn') => dispatch({ type: 'openQuick', id: product.id, at })
   const openQuick = () => openAt()
 
@@ -64,8 +68,9 @@ export default function ProductCard({
       <div
         className={`card-media ${base ? 'has-photo' : ''}`}
         style={{ background: mediaBackground(product) }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        // Only a mouse: after a tap the photo would stay as it is under the pointer.
+        onPointerEnter={(e) => setHovered(e.pointerType === 'mouse')}
+        onPointerLeave={() => setHovered(false)}
         onClick={openQuick}
         role="button"
         tabIndex={0}
@@ -137,7 +142,7 @@ export default function ProductCard({
         </div>
         <h3>{name}</h3>
         {spec && <p className="card-spec">{spec}</p>}
-        <OptionPicker options={options} current={product} onPick={(p) => setPickedId(p.id)} />
+        <OptionPicker options={options} current={product} onPick={pick} />
         <div className="card-foot">
           <span className={`card-price ${product.price > 0 ? '' : 'on-request'}`}>{priceLabel(product)}</span>
           {canBuy(product) ? (

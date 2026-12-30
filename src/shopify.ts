@@ -181,7 +181,7 @@ const comesInMetals = (p: InjectedProduct): boolean =>
   /^(metal|gold)\b/i.test(p.optionName ?? '') && !!p.variants?.length && p.variants.every((v) => madeOf(v).metal)
 
 /** The metal a photo shows, said in its file name ("…-yellow-gold-…"); none: it goes with every metal. */
-const metalInPhoto = (url: string): Metal | undefined => {
+export const metalInPhoto = (url: string): Metal | undefined => {
   const name = fileName(url).toLowerCase()
   return METALS.find((m) => name.includes(slug(m)))
 }
@@ -231,7 +231,7 @@ const inEachMetal = (whole: Product, p: InjectedProduct): Product[] => {
       ...pricesOf(purities),
       // The first metal keeps the product's own name on the site; "~" never occurs in a Shopify handle.
       id: i === 0 ? whole.id : `${whole.id}~${slug(metal)}`,
-      link: i === 0 ? whole.link : `${whole.link}?variant=${first.id}`,
+      link: `${whole.link}?variant=${first.id}`,
       metals: [metal],
       twoTone: undefined,
       purity: purities.length > 1 ? undefined : first.label || whole.purity,

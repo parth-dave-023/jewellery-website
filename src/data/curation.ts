@@ -1,3 +1,5 @@
+import type { Metal } from './products'
+
 /* How the catalogue is arranged on the page, so every row looks deliberate. Shopify
    holds the pieces themselves; this file only decides their order, which photo each
    one leads with, and which pieces are really one design in several sizes or metals.
@@ -41,6 +43,58 @@ export const LEAD_PHOTO: Record<string, string> = {
   'round-claw-set-eternity-band': 'round-claw-set-eternity-band-3',
   'oval-half-eternity-stacking-bands': 'oval-half-eternity-stacking-bands-3',
   'east-west-emerald-cut-stacking-bands': 'east-west-emerald-cut-stacking-bands-2',
+}
+
+/**
+ * The gold a piece of the new collection is seen in until somebody chooses a metal, where that
+ * isn't left to the mix (mix.ts): the ones in the large pictures of the home page and the menu,
+ * so that those go well together.
+ */
+export const SEEN_IN: Record<string, Metal> = {
+  // Shop by category
+  MJB2605124: 'Yellow Gold',
+  MJN2605192: 'White Gold',
+  MJE2605119: 'Yellow Gold',
+  MJR2605386: 'Rose Gold',
+  // The menu and the finder's first question
+  MJB2605122: 'Yellow Gold',
+  MJN2605146: 'White Gold',
+  MJE2605199: 'Rose Gold',
+  MJR2605069: 'Yellow Gold',
+  // Turn it yourself
+  MJR2605394: 'Yellow Gold',
+  MJN2605063: 'Rose Gold',
+  MJE2605103: 'White Gold',
+  MJB2606031: 'Yellow Gold',
+  // Shop by style
+  MJB2605176: 'Yellow Gold',
+  MJR2605150: 'White Gold',
+  MJE2607031: 'Rose Gold',
+  MJN2606022: 'Yellow Gold',
+  // How to read the details, and Ask us
+  MJN2605195: 'Rose Gold',
+  MJR2605184: 'Yellow Gold',
+  // The first ring: the one beside it is yellow (Turn it yourself)
+  MJR2607051: 'Rose Gold',
+}
+
+/**
+ * Golds in which a piece's photos don't look their best: the mix leaves those out for it.
+ * (A visitor who chooses that metal sees them, of course.)
+ */
+export const NOT_SEEN_IN: Partial<Record<Metal, string[]>> = {
+  // The stones or the rim look grey or black.
+  'White Gold': [
+    'MJN2605133', 'MJE2605157', 'MJE2607032', 'MJE2607036', 'MJE2607037', 'MJE2607039', 'MJR2605125', 'MJR2605171',
+    'MJR2605376', 'MJR2605377', 'MJR2605381', 'MJR2605383', 'MJR2605387', 'MJR2607038', 'MJR2607049', 'MJR2607054',
+    'MJR2607055',
+  ],
+  // Red shows between the stones; the last two have no photo from the front in it.
+  'Yellow Gold': ['MJB2605126', 'MJR2605368', 'MJR2605384', 'MJR2605215', 'MJN2605003'],
+  'Rose Gold': [
+    'MJB2605126', 'MJR2605368', 'MJR2605384', 'MJB2605161', 'MJE2605039', 'MJE2605112', 'MJE2605170', 'MJR2605034',
+    'MJR2605375',
+  ],
 }
 
 /**

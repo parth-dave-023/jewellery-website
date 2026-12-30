@@ -9,7 +9,7 @@ Shopify theme.
 
 - **`main` branch** — the app's source code (this branch).
 - **`shopify` branch** — the Shopify theme: the compiled app (`assets/mj-app.js`, with its
-  styles inlined from `snippets/mj-style.liquid`), the fonts and the logo pictures, plus a
+  styles inlined from `snippets/mj-style.liquid`), the font and the logo pictures, plus a
   handful of Liquid files. Shopify is connected to this branch and updates the live theme on every
   push.
 - **Shopify admin** — products, prices, stock, photos and videos. None of that lives in
@@ -35,8 +35,8 @@ card. A piece whose only option is `Metal` works too. Silver has no photos of it
 shown in white gold, and its window says so (`shownIn`).
 
 Wherever there is a metal to choose, silver comes first, then white, yellow and rose gold,
-whatever their order in Shopify (`ALL_METALS` in `src/data/products.ts`). What is on show until
-somebody chooses is white gold (`SHOWN_FIRST`). Both are the client's wish (30 Dec 2026).
+whatever their order in Shopify (`ALL_METALS` in `src/data/products.ts`), as the client wishes
+(30 Dec 2026).
 
 A piece shows "Price on request" and cannot be added to the bag until it has both a price
 and stock in Shopify.
@@ -63,6 +63,24 @@ Checkout can only charge other currencies with Shopify Payments, which isn't off
 in India (December 2026). If that changes, switch the currencies on in Shopify admin → Markets
 and send the visitor's country along with the cart; the note about dollars then has to go.
 
+## The metal the shop is seen in
+
+Every piece comes in every metal, and the shop has to look like it (the client's wish, 30 Dec
+2026; until then every photo was in white gold, which looks grey on rows of small stones).
+
+- **Until somebody chooses, the shop is a mix** of yellow, rose and white gold, led by yellow
+  (`src/data/mix.ts`). A piece has the same gold everywhere on the site, neighbours differ
+  where they can, and a new piece finds its place by itself. White gold is only seen where one
+  large, bright stone carries the photo. `SEEN_IN` in `src/data/curation.ts` fixes the pieces in the
+  large pictures by hand, and `NOT_SEEN_IN` lists the golds in which a piece's photos aren't good.
+- **One press puts the whole shop in one metal**: the row "All, Silver, White gold, Yellow gold,
+  Rose gold" above both lists of pieces (`src/components/MetalSwitch.tsx`). The filters, the stone
+  shapes, the menu, the finder's last answer and links with `?metal=…` set the same choice
+  (`metal` in `src/store.tsx`), which is remembered in the visitor's browser. It changes the photos,
+  not which pieces are listed.
+- **No card names a metal nobody chose**: it says "4 metals" beside its four dots, and "Yellow
+  Gold" once that is chosen, there or for the whole shop.
+
 ## How the shop is arranged
 
 `src/data/curation.ts` decides the order pieces appear in, which photo each one leads
@@ -80,8 +98,8 @@ The arrangement follows the client's rules (December 2026):
 - The pieces in "Turn it yourself" (`TURN_PIECES` in `src/data/content.ts`): one from each
   category, all with a film that goes all the way round.
 
-When a new piece is added in Shopify, give it a first photo from the front in white gold, on
-white, or name the photo it should lead with in `LEAD_PHOTO`.
+When a new piece is added in Shopify, give it a photo from the front in each gold, on white, as
+the first of that gold's photos, or name the photo it should lead with in `LEAD_PHOTO`.
 
 Every page is pure white, like the photos, so a piece sits straight on it (the client's wish,
 30 Dec 2026; the pages were ivory and cream before). On the white stand his own brand colours,
@@ -91,8 +109,10 @@ are set once, at the top of `src/styles/global.css`, with how well each can be r
 
 The logo is the client's cat mark (thin warm-brown lines, terracotta eyes and nose)
 beside "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size (styles
-under "The logo" in `src/styles/global.css`). On phones narrower than 360px the cat steps
-aside so the words and the four header buttons still fit. The icon in browser tabs, in
+under "The logo" in `src/styles/global.css`). "DΛVE’S" is lettered as on his Etsy shop, with an
+A without its bar; for a screen reader it is "Dave’s". The whole site is in the logo's font,
+Montserrat, in its thin weights (SIL Open Font License, `public/fonts/OFL.txt`): one file,
+`public/fonts/mj-montserrat.woff2`, made with `tools/make-font.py`. The icon in browser tabs, in
 Google's results and on home screens (`public/img/icon-96.png`, `icon-192.png`, `icon-180.png`)
 is the client's cat on cream, a picture he chose for it (29 Dec 2026), cropped a little closer
 and with stronger lines so it still reads at 16 pixels. The top banner links this season's
@@ -190,9 +210,10 @@ says that too.
 
 ## Windows
 
-The finder, the sizer and a piece's window share `src/components/useWindow.ts`: the focus goes
-into the window and back, Tab stays inside it, and Escape or an Android phone's Back button
-closes only the one on top.
+Everything that opens over the page shares `src/components/useWindow.ts`: the finder, the sizer,
+a piece's window, the menu, the search, the bag and the saved pieces (the last two are a `Drawer`,
+in `CartDrawer.tsx`). The focus goes into the window and back, Tab stays inside it, and Escape or an
+Android phone's Back button closes only the one on top.
 
 ## A piece's window
 
@@ -207,9 +228,9 @@ nothing is cut off, with the photos, with 360° and with the video. The finder a
 follow the same rule: every question fits one screen, and only the list of pieces found scrolls.
 
 The metal is asked for in two steps (`src/components/OptionPicker.tsx`): Silver, 10K, 14K or
-18K, then the gold's colour. A window opens on 14K white gold, or on what its link names
-(`?variant=…`), and a choice stays when another one changes. "Ask for the price" puts all of
-them in the message.
+18K, then the gold's colour. A window opens in 14K and in the gold its card shows, or on what
+its link names (`?variant=…`), and a choice stays when another one changes. "Ask for the price"
+puts all of them in the message.
 
 ## Shape pictures
 
@@ -255,10 +276,11 @@ contact form (above), under any text that page has in Shopify admin.
 
 The site is built to stay quick on low-end phones and slow connections:
 - Photos come from Shopify's image CDN at the width each screen needs (`srcset`), and the
-  second "hover" photo is only fetched on devices with a mouse.
+  second "hover" photo is only fetched on devices with a mouse. Nor do the `:hover` styles count
+  anywhere else, or they would stay after a tap: `hoverNeedsMouse` in `vite.config.ts` sees to it.
 - The hero opens on a still from the client's films (one for upright screens, one for wide
   ones), preloaded by the theme with the same media query as `src/components/Hero.tsx`.
-- Fonts are self-hosted and preloaded; the styles are inlined; the script loads from the
+- The font is self-hosted and preloaded; the styles are inlined; the script loads from the
   top of the page.
 - The theme writes the top of the page (offer banner, header and, on the home page, the
   hero still and text) into the HTML itself (`snippets/mj-shell.liquid`), so it appears
@@ -277,8 +299,8 @@ The site is built to stay quick on low-end phones and slow connections:
 ## Bag and checkout
 
 - The bag and wishlist are kept in the shopper's browser (`localStorage`: pieces,
-  quantities and the ring size they chose, nothing else about them), so they survive moving between pages and coming
-  back from checkout. Pieces no longer for sale (or saved without the ring size or length
+  quantities, the ring size and the metal they chose, nothing else about them), so they survive
+  moving between pages and coming back from checkout. Pieces no longer for sale (or saved without the ring size or length
   they need) are dropped and quantities are capped at the stock when the page opens.
 - Rings, bracelets, the bangle and necklaces ask for a ring size or length before they go
   in the bag; earrings don't. The lists are in `src/data/fit.ts`. It never changes the

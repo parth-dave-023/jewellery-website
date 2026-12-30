@@ -15,7 +15,6 @@
   --photo: #ffffff;       /* behind a photo until it has loaded: white, like the photos themselves */
   --tint: #fbf6f0;        /* under the pointer */
   --chosen: rgba(180, 101, 63, 0.08); /* behind what is chosen */
-  --breath: radial-gradient(ellipse 58% 50% at 42% 50%, rgba(255, 255, 255, 0.88) 45%, rgba(255, 255, 255, 0));
   --veil: rgba(70, 48, 36, 0.4);      /* over the page while a window is open */
   --ink: #573a2b;         /* words: the brown a little deeper, so thin letters stay clear on white — 10:1 */
   --text-2: #6d5446;      /* secondary words — 7:1 */
@@ -33,9 +32,9 @@
   --accent: #a5552f;      /* terracotta deep enough for white words on it — 5.3:1 */
   --accent-deep: #8f4826; /* the same under the pointer */
   --on-accent: #ffffff;
-  --display: 'Marcellus', serif;
-  --ui: 'Jost', sans-serif;
-  --mono: ui-monospace, Menlo, monospace;
+  /* One font for the whole shop, the one of the client's DΛVE'S logo (his wish, 30 Dec 2026).
+     Thin when large (300), regular for reading (400), medium only for the smallest labels (500). */
+  --font: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
   /* the arrows on the slider under a piece to turn */
   --both-ways: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%239c5230' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 12l-5 5 5 5M21 12l5 5-5 5'/%3E%3C/svg%3E");
   --maxw: 1340px;
@@ -55,7 +54,7 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.65 var(--ui);
+  font: 400 16px/1.65 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -65,7 +64,7 @@ img {
 }
 
 button {
-  font-family: var(--ui);
+  font-family: var(--font);
   background: none;
   border: none;
   cursor: pointer;
@@ -73,10 +72,15 @@ button {
 }
 
 h1, h2, h3, .page-title {
-  font-family: var(--display);
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--font);
+  font-weight: 300;
+  line-height: 1.15;
   text-wrap: balance; /* even lines: never one word left alone on the last line */
+}
+
+/* The small ones (a piece's name on its card) as strong as the words around them. */
+h3 {
+  font-weight: 400;
 }
 
 /* ============ Primitives ============ */
@@ -89,7 +93,7 @@ h1, h2, h3, .page-title {
 
 .eyebrow {
   display: block;
-  font: 500 12.5px/1 var(--ui);
+  font: 500 12.5px/1 var(--font);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--rust);
@@ -102,14 +106,14 @@ h1, h2, h3, .page-title {
 }
 
 .mono {
-  font-family: var(--mono);
+  font-family: var(--font);
   font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--mono-cap);
 }
 
 .text-link {
-  font: 400 15px/1 var(--ui);
+  font: 400 15px/1 var(--font);
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -130,7 +134,7 @@ h1, h2, h3, .page-title {
   display: inline-block;
   background: var(--accent);
   color: var(--on-accent);
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 17px 30px;
@@ -159,7 +163,7 @@ h1, h2, h3, .page-title {
   justify-content: center;
   border: 1px solid var(--hair-30);
   color: var(--ink);
-  font: 400 12.5px/1 var(--ui);
+  font: 400 12.5px/1 var(--font);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 14px 24px;
@@ -249,7 +253,7 @@ h1, h2, h3, .page-title {
   border-radius: 2px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 500 11.5px/19px var(--ui);
+  font: 500 11.5px/19px var(--font);
   text-align: center;
 }
 
@@ -320,7 +324,7 @@ h1, h2, h3, .page-title {
   padding: 0 var(--pad);
   background: var(--accent);
   color: var(--on-accent);
-  font: 400 12.5px/1 var(--ui);
+  font: 400 12.5px/1 var(--font);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -373,11 +377,11 @@ h1, h2, h3, .page-title {
 }
 
 /* The logo: the client's cat mark (in the site's ink, its orange eyes kept), then
-   MINIMALIST over "JEWELLERY — by Dave's", two lines at every screen size.
-   "by Dave's", the house the brand belongs to, is in MINIMALIST's typeface and a deep
-   terracotta dark enough to read on white. The gold line sits between the two words, and
-   the second line comes out about as wide as the first, so the logo stays one neat
-   block. Outer columns keep the second line centred under the first. */
+   MINIMALIST over "JEWELLERY — by DΛVE'S", two lines at every screen size.
+   DΛVE'S, the house the brand belongs to, is lettered as in his own logo (the one on his
+   Etsy shop), its A without the bar, in a deep terracotta dark enough to read on white. The
+   gold line sits between the two words, and the second line comes out as wide as the first,
+   so the logo stays one neat block. Outer columns keep the second line centred under the first. */
 .wordmark {
   display: inline-grid;
   grid-template-columns: auto 1fr auto auto 1fr;
@@ -397,9 +401,9 @@ h1, h2, h3, .page-title {
 .wordmark .wm-main {
   grid-area: 1 / 2 / 2 / -1;
   justify-self: center;
-  font: 400 22px/1 var(--display);
-  letter-spacing: 0.34em;
-  padding-left: 0.34em; /* optically centre the tracked wordmark */
+  font: 300 22px/1 var(--font);
+  letter-spacing: 0.36em;
+  padding-left: 0.36em; /* optically centre the tracked wordmark */
   color: var(--ink);
 }
 
@@ -408,26 +412,42 @@ h1, h2, h3, .page-title {
   display: flex;
   align-items: center;
   gap: 8px; /* plus the letter spacing after the last letter */
-  font: 400 11px/1 var(--ui);
-  letter-spacing: 0.42em;
+  font: 400 10.5px/1 var(--font);
+  letter-spacing: 0.32em;
   color: var(--text-3);
   text-transform: uppercase;
 }
 
 .wordmark .wm-sub::after {
   content: '';
-  width: 16px;
+  width: 14px;
   height: 1px;
   background: var(--amber);
 }
 
 .wordmark .wm-by {
+  --by: 12.5px;
   grid-area: 2 / 4;
-  margin-left: 12px;
-  font: 400 13px/1 var(--display);
-  letter-spacing: 0.05em;
+  margin-left: 10px;
+  font: 400 var(--by) / 1 var(--font);
+  letter-spacing: 0.02em;
   color: var(--rust);
   white-space: nowrap;
+}
+
+.wordmark .wm-by b {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+/* The A of DΛVE'S, drawn without its bar; in the page's text it stays an A. */
+.wordmark .wm-by i {
+  font-size: 0;
+}
+
+.wordmark .wm-by i::before {
+  content: 'Λ';
+  font: 500 var(--by) / 1 var(--font);
 }
 
 .header-icons {
@@ -458,7 +478,7 @@ a.icon-btn {
   margin-left: -10px;
   padding: 0 14px 0 10px;
   border-radius: 2px;
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink);
@@ -481,7 +501,7 @@ a.icon-btn {
   height: 44px;
   padding: 0 10px;
   border-radius: 2px;
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   letter-spacing: 0.1em;
   color: var(--ink);
   transition: background 0.15s;
@@ -530,7 +550,7 @@ a.icon-btn {
   border-bottom: 1px solid var(--hair-12);
   background: none;
   color: var(--ink);
-  font: 400 15px/1 var(--ui);
+  font: 400 15px/1 var(--font);
   appearance: none;
 }
 
@@ -558,7 +578,7 @@ a.icon-btn {
   min-height: 40px;
   padding: 8px 16px;
   text-align: left;
-  font: 400 15px/1.3 var(--ui);
+  font: 400 15px/1.3 var(--font);
   color: var(--ink);
   transition: background 0.15s;
 }
@@ -605,7 +625,7 @@ a.icon-btn {
 
 .cur-note {
   padding: 12px 16px 10px;
-  font: 400 13.5px/1.45 var(--ui);
+  font: 400 13.5px/1.45 var(--font);
   color: var(--text-3);
 }
 
@@ -687,7 +707,7 @@ a.icon-btn {
 
 .menu-title {
   margin-bottom: 12px;
-  font: 400 12px/1.2 var(--ui);
+  font: 400 12px/1.2 var(--font);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -723,11 +743,11 @@ a.icon-btn {
 }
 
 .menu-name {
-  font: 400 19px/1.2 var(--display);
+  font: 400 19px/1.2 var(--font);
 }
 
 .menu-count {
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   color: var(--text-3);
 }
 
@@ -744,7 +764,7 @@ a.icon-btn {
   gap: 4px;
   padding: 6px 2px 8px;
   border-radius: 2px;
-  font: 400 13.5px/1.2 var(--ui);
+  font: 400 13.5px/1.2 var(--font);
   transition: background 0.15s;
 }
 
@@ -765,7 +785,7 @@ a.icon-btn {
   align-items: center;
   gap: 10px;
   min-height: 32px;
-  font: 400 15.5px/1.25 var(--ui);
+  font: 400 15.5px/1.25 var(--font);
   color: var(--ink);
   text-align: left;
   white-space: nowrap;
@@ -786,6 +806,9 @@ a.icon-btn {
 
 .menu-more {
   display: flex;
+  /* As wide as the columns above it make it, never the other way round. */
+  width: 0;
+  min-width: 100%;
   align-items: center;
   gap: 14px 34px;
   padding-top: 20px;
@@ -911,6 +934,11 @@ a.icon-btn {
     display: none;
   }
 
+  /* "New this season" needs its whole half of the row. */
+  .menu-shop > .menu-line:nth-of-type(2) .menu-count {
+    display: none;
+  }
+
   .menu-cats {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1010,7 +1038,12 @@ a.icon-btn {
 
   .menu-more .menu-links {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .menu-more .menu-link:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .menu-contact {
@@ -1052,6 +1085,12 @@ a.icon-btn {
 
   .menu-name {
     font-size: 15px;
+  }
+
+  .menu-shop > .menu-line {
+    gap: 6px;
+    padding: 0 8px;
+    letter-spacing: -0.01em;
   }
 
   .menu-gem {
@@ -1098,7 +1137,7 @@ a.icon-btn {
   border: none;
   outline: none;
   padding: 14px 0;
-  font: 400 16px/1.2 var(--ui);
+  font: 400 16px/1.2 var(--font);
   color: var(--ink);
   background: transparent;
 }
@@ -1140,18 +1179,18 @@ a.icon-btn {
 
 .search-name {
   grid-area: name;
-  font: 400 15px/1.35 var(--ui);
+  font: 400 15px/1.35 var(--font);
 }
 
 .search-spec {
   grid-area: spec;
-  font: 400 13.5px/1.4 var(--ui);
+  font: 400 13.5px/1.4 var(--font);
   color: var(--text-3);
 }
 
 .search-price {
   grid-area: price;
-  font: 400 13.5px/1.4 var(--ui);
+  font: 400 13.5px/1.4 var(--font);
   white-space: nowrap;
 }
 
@@ -1165,14 +1204,14 @@ a.icon-btn {
 .search-results .search-all button {
   display: block;
   text-align: center;
-  font: 400 14.5px/1.35 var(--ui);
+  font: 400 14.5px/1.35 var(--font);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .search-empty {
   padding: 18px;
-  font: 400 14.5px/1.5 var(--ui);
+  font: 400 14.5px/1.5 var(--font);
   color: var(--text-3);
 }
 
@@ -1268,8 +1307,34 @@ a.icon-btn {
   }
 }
 
+/* As low as they go, so that they lie under the piece in the film, not over it. */
+@media (max-width: 640px) and (max-aspect-ratio: 11 / 10) {
+  .hero-photo-inner {
+    padding-bottom: 28px;
+  }
+
+  .hero-photo-copy .hero-photo-lede {
+    margin-bottom: 22px;
+  }
+}
+
+/* The narrowest phones: room for the pause button beside the link. */
+@media (max-width: 359px) {
+  .hero-photo-copy .hero-photo-lede {
+    font-size: 16.5px;
+  }
+
+  .hero-photo-copy .hero-ctas {
+    gap: 14px;
+  }
+
+  .hero-ctas .btn-ink {
+    padding-inline: 16px;
+  }
+}
+
 .hero-photo-lede {
-  font: 300 clamp(18px, 2.1vw, 23px) / 1.6 var(--display);
+  font: 300 clamp(18px, 2.1vw, 23px) / 1.6 var(--font);
   color: var(--ink);
   margin-bottom: 32px;
   max-width: 440px;
@@ -1291,7 +1356,7 @@ a.icon-btn {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-2);
@@ -1427,7 +1492,7 @@ a.icon-btn {
 }
 
 .edit-title {
-  font: 400 19px/1.2 var(--display);
+  font: 400 19px/1.2 var(--font);
 }
 
 .edit-count {
@@ -1436,7 +1501,7 @@ a.icon-btn {
 }
 
 .edit-blurb {
-  font: 400 15px/1.6 var(--ui);
+  font: 400 15px/1.6 var(--font);
   color: var(--text-2);
 }
 
@@ -1472,11 +1537,14 @@ a.icon-btn {
 /* Tabs: thin letters on a fine line, with a terracotta line under the one on show. */
 .seg {
   display: flex;
+  flex: none;
+  max-width: 100%;
+  white-space: nowrap;
   box-shadow: inset 0 -1px 0 var(--hair-12);
 }
 
 .seg button {
-  font: 400 12.5px/1 var(--ui);
+  font: 400 12.5px/1 var(--font);
   letter-spacing: 0.12em;
   padding: 13px 20px 14px;
   color: var(--text-2);
@@ -1506,7 +1574,7 @@ a.icon-btn {
   gap: 7px;
   border: 1px solid var(--hair-16);
   color: var(--text-2);
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.04em;
   padding: 9px 14px;
   border-radius: 2px;
@@ -1555,7 +1623,7 @@ a.icon-btn {
 }
 
 .result-count {
-  font: 400 14.5px/1 var(--ui);
+  font: 400 14.5px/1 var(--font);
   color: var(--text-2);
 }
 
@@ -1563,16 +1631,17 @@ a.icon-btn {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  white-space: nowrap;
 }
 
 .sort span {
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.18em;
   color: var(--text-3);
 }
 
 .sort select {
-  font: 400 14.5px/1.2 var(--ui);
+  font: 400 14.5px/1.2 var(--font);
   color: var(--ink);
   border: 1px solid var(--field-line);
   border-radius: 2px;
@@ -1596,7 +1665,7 @@ a.icon-btn {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 10px 14px;
-  font: 400 22px/1.2 var(--display);
+  font: 400 22px/1.2 var(--font);
   letter-spacing: 0.02em;
   color: var(--ink);
   padding-bottom: 14px;
@@ -1605,7 +1674,7 @@ a.icon-btn {
 }
 
 .grid-section-count {
-  font: 400 12.5px/1 var(--ui);
+  font: 400 12.5px/1 var(--font);
   letter-spacing: 0.12em;
   color: var(--text-3);
 }
@@ -1613,7 +1682,7 @@ a.icon-btn {
 /* "Help me choose a ring", at the end of the line that says Rings. */
 .help-choose {
   margin-left: auto;
-  font: 400 15.5px/1.3 var(--ui);
+  font: 400 15.5px/1.3 var(--font);
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -1628,13 +1697,65 @@ a.icon-btn {
 }
 
 .grid-more-count {
-  font: 400 13.5px/1 var(--ui);
+  font: 400 13.5px/1 var(--font);
   color: var(--text-2);
 }
 
 .load-note {
   margin: 0 0 24px;
   color: var(--text-2);
+}
+
+/* ============ One metal for the whole shop (MetalSwitch) ============ */
+/* The same dots as under every piece, larger and with their names; the chosen one has the same ring. */
+.metals {
+  margin-top: 14px;
+}
+
+.metals p {
+  max-width: 600px;
+  font-size: 15.5px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.metals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-top: 10px;
+}
+
+.metals-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  font: 400 14.5px/1 var(--font);
+  color: var(--text-2);
+  transition: color 0.15s;
+}
+
+.metals-row .metal-dot {
+  width: 20px;
+  height: 20px;
+  transition: box-shadow 0.15s;
+}
+
+.metals-row button:hover,
+.metals-row .on {
+  color: var(--ink);
+}
+
+.metals-row button:hover .metal-dot {
+  box-shadow: inset 0 0 0 1px var(--hair-30), 0 0 0 3px var(--bg), 0 0 0 4px var(--hair-30);
+}
+
+.metals-row .on .metal-dot,
+.metals-row .on:hover .metal-dot {
+  box-shadow: inset 0 0 0 1px var(--hair-30), 0 0 0 3px var(--bg), 0 0 0 4px var(--ink);
 }
 
 /* ============ Sizes and metals of one design (OptionPicker) ============ */
@@ -1646,7 +1767,8 @@ a.icon-btn {
 }
 
 .opts-card {
-  margin: 10px 0 8px;
+  margin-bottom: 8px;
+  padding-top: 10px;
 }
 
 .opt-row {
@@ -1663,8 +1785,10 @@ a.icon-btn {
   gap: 5px;
 }
 
-/* The first dot, not its tap area, lines up with the words above it. */
+/* The first dot, not its tap area, lines up with the words above it. As high as with carat
+   weights beside it, so the dots in a row of cards are level. */
 .opts-card .opt-row.metal {
+  min-height: 29px;
   margin-left: -4px;
 }
 
@@ -1696,7 +1820,7 @@ a.icon-btn {
 
 /* Each purity and carat weight is a framed button, so they read as choices at a glance. */
 .opt-chip {
-  font: 400 12.5px/1 var(--ui);
+  font: 400 12.5px/1 var(--font);
   letter-spacing: 0.02em;
   color: var(--text-2);
   min-width: 40px;
@@ -1718,7 +1842,7 @@ a.icon-btn {
 }
 
 .opt-unit {
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   color: var(--text-3);
   margin-left: 3px;
 }
@@ -1738,7 +1862,7 @@ a.icon-btn {
 }
 
 .opt-label {
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -1794,7 +1918,7 @@ a.icon-btn {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
-  font: 400 13.5px/1.3 var(--ui);
+  font: 400 13.5px/1.3 var(--font);
   color: var(--text-2);
 }
 
@@ -1810,7 +1934,7 @@ a.icon-btn {
 }
 
 .empty-panel p {
-  font: 400 18px/1.4 var(--display);
+  font: 400 18px/1.4 var(--font);
 }
 
 /* ============ Filter rail ============ */
@@ -1831,7 +1955,7 @@ a.icon-btn {
 .rail-head {
   display: flex;
   justify-content: space-between;
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.18em;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--hair-10);
@@ -1843,7 +1967,7 @@ a.icon-btn {
 }
 
 .rail-title {
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.18em;
   color: var(--text-3);
   margin-bottom: 14px;
@@ -1857,7 +1981,7 @@ a.icon-btn {
   padding: 10px 6px;
   border-radius: 2px;
   color: var(--text-2);
-  font: 400 14.5px/1.25 var(--ui);
+  font: 400 14.5px/1.25 var(--font);
   text-align: left;
   transition: color 0.12s;
 }
@@ -1916,7 +2040,7 @@ a.icon-btn {
   background: var(--surface);
   color: var(--text-2);
   border-radius: 2px;
-  font: 400 12px/1.1 var(--ui);
+  font: 400 12px/1.1 var(--font);
   transition: all 0.15s;
 }
 
@@ -1946,7 +2070,7 @@ input[type='range'] {
 
 .price-readout {
   margin-top: 10px;
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   color: var(--text-2);
 }
 
@@ -2021,7 +2145,7 @@ input[type='range'] {
   gap: 8px;
   border: 1px solid var(--hair-16);
   color: var(--text-2);
-  font: 400 12.5px/1 var(--ui);
+  font: 400 12.5px/1 var(--font);
   padding: 10px 14px;
   border-radius: 2px;
   transition: all 0.15s;
@@ -2090,21 +2214,25 @@ input[type='range'] {
   opacity: 0;
 }
 
+/* "New" and the heart stand in white corners of the photo: not to be seen on a white photo,
+   cut sharply out of the one that comes under the pointer. */
 .card-tag {
   position: absolute;
-  top: 6px;
+  top: 0;
   left: 0;
-  font: 500 12px/1 var(--ui);
+  font: 500 12px/1 var(--font);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  background: var(--breath);
-  padding: 6px 8px 6px 0;
+  background: var(--bg);
+  border-bottom-right-radius: 3px;
+  padding: 12px 12px 12px 0;
   z-index: 2;
 }
 
 .card-tag.static {
   position: static;
   display: inline-block;
+  padding: 0;
   margin-bottom: 14px;
 }
 
@@ -2131,9 +2259,14 @@ input[type='range'] {
   transition: color 0.15s;
 }
 
-.card-heart svg {
-  /* Its edge stays clear over a dark photo (a piece shown worn). */
-  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 1px #fff);
+.card-heart::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 32px;
+  background: var(--bg);
+  border-bottom-left-radius: 3px;
 }
 
 .card-heart:hover {
@@ -2152,7 +2285,7 @@ input[type='range'] {
   background: rgba(255, 255, 255, 0.94);
   border-top: 1px solid var(--hair-10);
   color: var(--ink);
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: center;
@@ -2169,8 +2302,18 @@ input[type='range'] {
   transform: translateY(0);
 }
 
+/* The dots, the price and the button stand at the foot of the card, level with those of its
+   neighbours, whether a name takes one line or two. */
 .card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding-top: 14px;
+}
+
+.card-info > .opts,
+.card-spec + .card-foot {
+  margin-top: auto;
 }
 
 /* "360°" and "Video", right under the photo. What can be pressed is taller than the words, and
@@ -2182,7 +2325,7 @@ input[type='range'] {
   display: flex;
   gap: 4px;
   height: var(--way);
-  margin-top: calc(21px - var(--way) / 2 - 27px);
+  margin: calc(4px - var(--way) / 2) 0 -4px;
   pointer-events: none;
 }
 
@@ -2191,7 +2334,7 @@ input[type='range'] {
   align-items: center;
   gap: 6px;
   padding-right: 10px;
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   letter-spacing: 0.04em;
   color: var(--text-2);
   transition: color 0.15s;
@@ -2207,7 +2350,7 @@ input[type='range'] {
 }
 
 .card-spec {
-  font: 400 14px/1.45 var(--ui);
+  font: 400 14px/1.45 var(--font);
   color: var(--text-2);
   margin: 4px 0 10px;
 }
@@ -2221,7 +2364,7 @@ input[type='range'] {
 }
 
 .card-price {
-  font: 400 15px/1 var(--ui);
+  font: 400 15px/1 var(--font);
 }
 
 .card-price.on-request {
@@ -2303,11 +2446,11 @@ input[type='range'] {
 }
 
 .cat-name {
-  font: 400 22px/1.1 var(--display);
+  font: 400 22px/1.1 var(--font);
 }
 
 .cat-count {
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -2335,13 +2478,6 @@ input[type='range'] {
   font-size: clamp(30px, 3.4vw, 42px);
 }
 
-.newin-sub {
-  margin: 12px 0 0;
-  color: var(--text-2);
-  font-size: 16.5px;
-  max-width: 460px;
-}
-
 .newin-tabs {
   flex-wrap: wrap;
 }
@@ -2365,7 +2501,7 @@ input[type='range'] {
   height: 44px;
   border: 1px solid var(--hair-16);
   border-radius: 2px;
-  font: 400 17px/1 var(--ui);
+  font: 400 17px/1 var(--font);
   color: var(--ink);
   transition: background 0.18s, color 0.18s, border-color 0.18s;
 }
@@ -2518,7 +2654,7 @@ input[type='range'] {
 
 .turn-hint {
   margin-top: -3px;
-  font: 400 14px/1.3 var(--ui);
+  font: 400 14px/1.3 var(--font);
   color: var(--text-2);
 }
 
@@ -2611,7 +2747,7 @@ input[type='range'].turn-slider {
 
 .turnit-copy p {
   max-width: 44ch;
-  font: 400 16.5px/1.7 var(--ui);
+  font: 400 16.5px/1.7 var(--font);
   color: var(--text-2);
 }
 
@@ -2641,7 +2777,7 @@ input[type='range'].turn-slider {
 }
 
 .turnit-piece p {
-  font: 400 14.5px/1.45 var(--ui);
+  font: 400 14.5px/1.45 var(--font);
   color: var(--text-2);
 }
 
@@ -2791,7 +2927,7 @@ input[type='range'].turn-slider {
 }
 
 .tag-title {
-  font: 400 16px/1.3 var(--display);
+  font: 400 16px/1.3 var(--font);
   margin-bottom: 10px;
 }
 
@@ -2804,14 +2940,14 @@ input[type='range'].turn-slider {
 }
 
 .tag-row dt {
-  font: 400 12px/1.5 var(--mono);
+  font: 400 12px/1.5 var(--font);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 
 .tag-row dd {
-  font: 400 14.5px/1.45 var(--ui);
+  font: 400 14.5px/1.45 var(--font);
   text-align: right;
 }
 
@@ -2847,7 +2983,7 @@ input[type='range'].turn-slider {
 }
 
 .gloss-row dd {
-  font: 400 15.5px/1.6 var(--ui);
+  font: 400 15.5px/1.6 var(--font);
   color: var(--text-2);
 }
 
@@ -2867,12 +3003,12 @@ input[type='range'].turn-slider {
 }
 
 .faq-item dt {
-  font: 400 19px/1.3 var(--display);
+  font: 400 19px/1.3 var(--font);
   margin-bottom: 8px;
 }
 
 .faq-item dd {
-  font: 400 16px/1.7 var(--ui);
+  font: 400 16px/1.7 var(--font);
   color: var(--text-2);
   max-width: 520px;
 }
@@ -2913,7 +3049,7 @@ input[type='range'].turn-slider {
 }
 
 .askus-copy p {
-  font: 400 16.5px/1.75 var(--ui);
+  font: 400 16.5px/1.75 var(--font);
   color: var(--text-2);
   max-width: 470px;
 }
@@ -2963,7 +3099,7 @@ input[type='range'].turn-slider {
 
 .native-page p,
 .native-page li {
-  font: 400 16.5px/1.75 var(--ui);
+  font: 400 16.5px/1.75 var(--font);
   color: var(--text-2);
 }
 
@@ -3026,7 +3162,7 @@ input[type='range'].turn-slider {
   justify-content: space-between;
   align-items: flex-end;
   gap: 12px;
-  font: 400 12px/1.3 var(--ui);
+  font: 400 12px/1.3 var(--font);
   color: var(--cf-label);
   white-space: nowrap;
 }
@@ -3057,7 +3193,7 @@ input[type='range'].turn-slider {
   background: transparent;
   color: var(--cf-ink);
   caret-color: var(--cf-ink);
-  font: 400 17px/24px var(--ui);
+  font: 400 17px/24px var(--font);
   appearance: none;
 }
 
@@ -3099,7 +3235,7 @@ input[type='range'].turn-slider {
   margin-top: 20px;
   padding: 2px 0 2px 14px;
   border-left: 2px solid var(--cf-wrong);
-  font: 400 15px/1.55 var(--ui);
+  font: 400 15px/1.55 var(--font);
   color: var(--cf-ink);
 }
 
@@ -3120,7 +3256,7 @@ input[type='range'].turn-slider {
 
 .cf .cf-note {
   max-width: 330px;
-  font: 400 12.5px/1.5 var(--ui);
+  font: 400 12.5px/1.5 var(--font);
   color: var(--cf-label);
 }
 
@@ -3166,7 +3302,7 @@ input[type='range'].turn-slider {
 
 .cf-sent p {
   max-width: 420px;
-  font: 400 16.5px/1.7 var(--ui);
+  font: 400 16.5px/1.7 var(--font);
   color: var(--cf-label);
 }
 
@@ -3249,7 +3385,7 @@ input[type='range'].turn-slider {
 /* The gold, carat and size they chose, which go along with the message. */
 .cw-spec {
   margin-top: 6px;
-  font: 400 14.5px/1.4 var(--ui);
+  font: 400 14.5px/1.4 var(--font);
   color: var(--text-2);
 }
 
@@ -3360,7 +3496,7 @@ input[type='range'].turn-slider {
   background: var(--surface);
   border-radius: 2px;
   padding: 15px 16px;
-  font: 400 16px/1.2 var(--ui);
+  font: 400 16px/1.2 var(--font);
   color: var(--ink);
 }
 
@@ -3370,7 +3506,7 @@ input[type='range'].turn-slider {
 
 .newsletter-done {
   margin-top: 16px;
-  font: 400 15px/1.5 var(--display);
+  font: 400 15px/1.5 var(--font);
 }
 
 /* ============ Overlays / drawer ============ */
@@ -3443,12 +3579,12 @@ input[type='range'].turn-slider {
 }
 
 .drawer-empty p {
-  font: 400 18px/1.3 var(--display);
+  font: 400 18px/1.3 var(--font);
   color: var(--ink);
 }
 
 .drawer-empty-sub {
-  font: 400 14.5px/1.55 var(--ui);
+  font: 400 14.5px/1.55 var(--font);
   color: var(--text-3);
 }
 
@@ -3495,11 +3631,11 @@ input[type='range'].turn-slider {
 }
 
 .line-name {
-  font: 400 15px/1.3 var(--display);
+  font: 400 15px/1.3 var(--font);
 }
 
 .line-spec {
-  font: 400 13.5px/1.45 var(--ui);
+  font: 400 13.5px/1.45 var(--font);
   color: var(--text-3);
 }
 
@@ -3513,16 +3649,16 @@ input[type='range'].turn-slider {
 }
 
 .line-price {
-  font: 400 14px/1 var(--ui);
+  font: 400 14px/1 var(--font);
 }
 
 .line-total {
-  font: 400 15px/1 var(--ui);
+  font: 400 15px/1 var(--font);
   align-self: center;
 }
 
 .line-remove {
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   color: var(--text-3);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -3561,7 +3697,7 @@ input[type='range'].turn-slider {
 .stepper span {
   min-width: 26px;
   text-align: center;
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
 }
 
 .drawer-foot {
@@ -3572,7 +3708,7 @@ input[type='range'].turn-slider {
 .foot-row {
   display: flex;
   justify-content: space-between;
-  font: 400 14.5px/1.5 var(--ui);
+  font: 400 14.5px/1.5 var(--font);
   color: var(--text-2);
   padding: 5px 0;
 }
@@ -3587,7 +3723,7 @@ input[type='range'].turn-slider {
 }
 
 .foot-row.grand span:last-child {
-  font: 400 22px/1 var(--display);
+  font: 400 22px/1 var(--font);
 }
 
 .foot-row.mini {
@@ -3719,7 +3855,7 @@ input[type='range'].turn-slider {
   gap: 7px;
   height: 44px;
   padding: 0 11px;
-  font: 400 14.5px/1 var(--ui);
+  font: 400 14.5px/1 var(--font);
   white-space: nowrap;
   color: var(--rust);
   background: rgba(255, 255, 255, 0.78);
@@ -3784,7 +3920,7 @@ input[type='range'].turn-slider {
   justify-content: center;
   gap: 6px;
   height: var(--qv-thumb);
-  font: 400 13px/1 var(--ui);
+  font: 400 13px/1 var(--font);
   color: var(--rust);
   border: 1px solid var(--accent);
   border-radius: 3px;
@@ -3826,12 +3962,12 @@ input[type='range'].turn-slider {
 }
 
 .qv-price {
-  font: 400 19px/1 var(--ui);
+  font: 400 19px/1 var(--font);
 }
 
 /* What checkout charges, beside a price in the visitor's own currency. */
 .qv-charged {
-  font: 400 13.5px/1 var(--ui);
+  font: 400 13.5px/1 var(--font);
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -3858,7 +3994,7 @@ input[type='range'].turn-slider {
 
 .qv-option-label {
   display: block;
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -3895,7 +4031,7 @@ input[type='range'].turn-slider {
   display: block;
   width: 100%;
   max-width: 320px;
-  font: 400 15px/1.2 var(--ui);
+  font: 400 15px/1.2 var(--font);
   color: var(--ink);
   border: 1px solid var(--field-line);
   border-radius: 2px;
@@ -3953,7 +4089,7 @@ input[type='range'].turn-slider {
 }
 
 .qv-spec dt {
-  font: 400 11px/1.2 var(--ui);
+  font: 400 11px/1.2 var(--font);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -3961,13 +4097,13 @@ input[type='range'].turn-slider {
 }
 
 .qv-spec dd {
-  font: 400 14.5px/1.45 var(--ui);
+  font: 400 14.5px/1.45 var(--font);
   color: var(--ink);
 }
 
 .qv-blurb {
   margin-top: 14px;
-  font: 400 14.5px/1.6 var(--ui);
+  font: 400 14.5px/1.6 var(--font);
   color: var(--text-2);
 }
 
@@ -4019,13 +4155,13 @@ input[type='range'].turn-slider {
 
 .findband-copy p {
   max-width: 44ch;
-  font: 400 16.5px/1.7 var(--ui);
+  font: 400 16.5px/1.7 var(--font);
   color: var(--text-2);
 }
 
 .findband-ask h3 {
   margin-bottom: 14px;
-  font: 400 19px/1.3 var(--ui);
+  font: 400 19px/1.3 var(--font);
 }
 
 .findband-kinds {
@@ -4041,7 +4177,7 @@ input[type='range'].turn-slider {
   padding: 28px 6px 24px;
   border: 1px solid var(--accent);
   border-radius: 3px;
-  font: 400 17px/1.2 var(--ui);
+  font: 400 17px/1.2 var(--font);
   color: var(--ink);
   transition: background 0.2s;
 }
@@ -4103,7 +4239,7 @@ input[type='range'].turn-slider {
 /* How far along: in words, and as a line along the top edge. */
 .finder-progress {
   flex: none;
-  font: 400 14px/1 var(--ui);
+  font: 400 14px/1 var(--font);
   color: var(--text-3);
 }
 
@@ -4140,7 +4276,7 @@ input[type='range'].turn-slider {
 
 .finder-so-far button {
   padding: 6px 0;
-  font: 400 15px/1.2 var(--ui);
+  font: 400 15px/1.2 var(--font);
   color: var(--rust);
   text-decoration: underline;
   text-decoration-color: var(--hair-30);
@@ -4170,7 +4306,7 @@ input[type='range'].turn-slider {
 
 .finder-note {
   margin: 8px 0 18px;
-  font: 400 15.5px/1.45 var(--ui);
+  font: 400 15.5px/1.45 var(--font);
   color: var(--text-2);
 }
 
@@ -4245,11 +4381,11 @@ input[type='range'].turn-slider {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font: 400 16px/1.15 var(--ui);
+  font: 400 16px/1.15 var(--font);
 }
 
 .answer-words > span {
-  font: 400 13.5px/1.25 var(--ui);
+  font: 400 13.5px/1.25 var(--font);
   color: var(--text-2);
 }
 
@@ -4346,7 +4482,7 @@ input[type='range'].turn-slider {
   flex: none;
   padding: 0 10px;
   text-align: center;
-  font: 400 14.5px/1.3 var(--ui);
+  font: 400 14.5px/1.3 var(--font);
   color: var(--text-2);
 }
 
@@ -4422,7 +4558,7 @@ input[type='range'].turn-slider {
   align-items: center;
   gap: 8px 16px;
   margin: 12px 0 24px;
-  font: 400 15.5px/1.3 var(--ui);
+  font: 400 15.5px/1.3 var(--font);
   color: var(--text-2);
 }
 
@@ -4649,7 +4785,7 @@ input[type='range'].turn-slider {
   }
 
   .answers:not(.asks-kinds *) .answer-words b {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 
@@ -4695,7 +4831,7 @@ input[type='range'].turn-slider {
 }
 
 .sizer-step {
-  font: 400 14px/1 var(--ui);
+  font: 400 14px/1 var(--font);
   color: var(--text-3);
 }
 
@@ -4709,7 +4845,7 @@ input[type='range'].turn-slider {
 
 .sizer p,
 .sizer li {
-  font: 400 15.5px/1.5 var(--ui);
+  font: 400 15.5px/1.5 var(--font);
   color: var(--text-2);
 }
 
@@ -4753,12 +4889,14 @@ input[type='range'].turn-slider {
 }
 
 .sizer-ways b {
-  font: 400 19px/1.2 var(--ui);
+  font: 400 19px/1.2 var(--font);
+  text-wrap: balance;
 }
 
 .sizer-ways button span {
-  font: 400 15px/1.45 var(--ui);
+  font: 400 15px/1.45 var(--font);
   color: var(--text-2);
+  text-wrap: pretty;
 }
 
 /* Then: the card, the ring or the strip of paper, with what to do. */
@@ -4790,7 +4928,7 @@ input[type='range'].turn-slider {
   place-items: center;
   border: 2px solid var(--accent);
   border-radius: var(--corner);
-  font: 400 15px/1 var(--ui);
+  font: 400 15px/1 var(--font);
   color: var(--text-2);
 }
 
@@ -4802,7 +4940,7 @@ input[type='range'].turn-slider {
   border-radius: 50%;
   background: var(--chosen);
   box-shadow: inset 0 0 0 1.5px var(--accent);
-  font: 400 calc(var(--d) * 0.23) / 1 var(--display);
+  font: 400 calc(var(--d) * 0.23) / 1 var(--font);
   white-space: nowrap;
   transition: width 0.1s linear, height 0.1s linear;
 }
@@ -4813,7 +4951,7 @@ input[type='range'].turn-slider {
 }
 
 .sizer-ruler text {
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
 }
 
 .sizer-ruler .sizer-ruler-at {
@@ -4861,7 +4999,7 @@ input[type='range'].turn-slider {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font: 400 15.5px/1.3 var(--ui);
+  font: 400 15.5px/1.3 var(--font);
 }
 
 .sizer-strip input {
@@ -4870,7 +5008,7 @@ input[type='range'].turn-slider {
   padding: 0 12px;
   border: 1px solid var(--field-line);
   border-radius: 2px;
-  font: 400 20px/1 var(--ui);
+  font: 400 20px/1 var(--font);
   color: var(--ink);
 }
 
@@ -4891,7 +5029,7 @@ input[type='range'].turn-slider {
   height: 48px;
   border: 1px solid var(--accent);
   border-radius: 2px;
-  font: 300 26px/1 var(--ui);
+  font: 300 26px/1 var(--font);
   color: var(--rust);
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -5266,21 +5404,21 @@ input[type='range'].turn-slider {
   justify-content: center;
   gap: 7px;
   margin-top: 14px;
-  font: 400 13px/1.2 var(--ui);
+  font: 400 13px/1.2 var(--font);
   color: var(--text-3);
 }
 
 .foot-note {
   margin: 4px 0 14px;
   text-align: center;
-  font: 400 13px/1.45 var(--ui);
+  font: 400 13px/1.45 var(--font);
   color: var(--text-3);
 }
 
 /* Why the bag couldn't be handed to checkout (same look as the contact form's notes). */
 .checkout-error {
   margin: 12px 0 4px;
-  font: 400 14px/1.5 var(--ui);
+  font: 400 14px/1.5 var(--font);
   color: var(--ink);
   border-left: 2px solid var(--terracotta);
   padding: 2px 0 2px 12px;
@@ -5320,7 +5458,7 @@ input[type='range'].turn-slider {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font: 400 12px/1 var(--ui);
+  font: 400 12px/1 var(--font);
   letter-spacing: 0.18em;
   padding-bottom: 12px;
   margin-bottom: 18px;
@@ -5340,7 +5478,7 @@ input[type='range'].turn-slider {
   background: var(--surface);
   border-radius: 2px;
   padding: 14px 15px;
-  font: 400 16px/1.2 var(--ui);
+  font: 400 16px/1.2 var(--font);
   color: var(--ink);
   margin-bottom: 12px;
 }
@@ -5368,7 +5506,7 @@ input[type='range'].turn-slider {
 }
 
 .field-note {
-  font: 400 13.5px/1.6 var(--ui);
+  font: 400 13.5px/1.6 var(--font);
   color: var(--text-3);
 }
 
@@ -5392,7 +5530,7 @@ input[type='range'].turn-slider {
 }
 
 .order-no {
-  font: 400 24px/1 var(--display);
+  font: 400 24px/1 var(--font);
   letter-spacing: 0.16em;
   margin: 16px 0 46px;
 }
@@ -5459,7 +5597,7 @@ input[type='range'].turn-slider {
 }
 
 .next-card p {
-  font: 400 14.5px/1.6 var(--ui);
+  font: 400 14.5px/1.6 var(--font);
   color: var(--text-2);
 }
 
@@ -5478,7 +5616,7 @@ input[type='range'].turn-slider {
 }
 
 .footer-mark {
-  font: 400 19px/1.3 var(--display);
+  font: 400 19px/1.3 var(--font);
   letter-spacing: 0.22em;
   color: var(--ink);
   display: block;
@@ -5486,13 +5624,13 @@ input[type='range'].turn-slider {
 }
 
 .footer-brand p {
-  font: 400 15px/1.7 var(--ui);
+  font: 400 15px/1.7 var(--font);
   color: var(--text-2);
   max-width: 300px;
 }
 
 .footer-col h3 {
-  font: 500 12px/1 var(--ui);
+  font: 500 12px/1 var(--font);
   letter-spacing: 0.2em;
   color: var(--text-2);
   margin-bottom: 16px;
@@ -5506,7 +5644,7 @@ input[type='range'].turn-slider {
 }
 
 .footer-col a {
-  font: 400 15px/1.3 var(--ui);
+  font: 400 15px/1.3 var(--font);
   color: var(--ink);
   text-decoration: none;
   transition: color 0.15s;
@@ -5529,7 +5667,7 @@ input[type='range'].turn-slider {
   padding-top: 22px;
   padding-bottom: 26px;
   border-top: 1px solid var(--hair-16);
-  font: 400 13.5px/1.4 var(--ui);
+  font: 400 13.5px/1.4 var(--font);
   color: var(--text-2);
 }
 
@@ -6198,28 +6336,72 @@ input[type='range'].turn-slider {
     gap: 14px;
   }
 
+  .cats-grid {
+    row-gap: 24px;
+  }
+
+  /* The number under the name: beside it there is no room. */
+  .cat-label {
+    display: grid;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
   .cat-name {
     font-size: 18px;
+  }
+
+  .cat-count {
+    font-size: 12px;
   }
 
   .newin-grid {
     gap: 22px 14px;
   }
 
+  /* Five in one row, each name under its dot. */
+  .metals-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 14px;
+  }
+
+  .metals-row button {
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+
+  .metals-row .metal-dot {
+    width: 24px;
+    height: 24px;
+  }
+
+  .metals-gold {
+    display: none;
+  }
+
   .newin-head {
     margin-bottom: 26px;
   }
 
-  /* The category tabs share one even row instead of wrapping. */
+  .newin-head > div,
+  .collection-head > div {
+    width: 100%;
+  }
+
+  /* The category tabs share one row instead of wrapping: each its word and the same space. */
   .newin-tabs {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    flex-wrap: nowrap;
     width: 100%;
   }
 
   .newin-tabs button {
-    padding: 13px 2px;
+    flex: 1 1 auto;
+    padding: 13px 0;
     font-size: 11px;
     letter-spacing: 0.08em;
   }
@@ -6343,14 +6525,14 @@ input[type='range'].turn-slider {
 
   .wordmark .wm-main {
     font-size: 18px;
-    letter-spacing: 0.24em;
-    padding-left: 0.24em;
+    letter-spacing: 0.25em;
+    padding-left: 0.25em;
   }
 
   .wordmark .wm-sub {
     gap: 5px;
-    font-size: 10px;
-    letter-spacing: 0.3em;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
   }
 
   .wordmark .wm-sub::after {
@@ -6358,8 +6540,12 @@ input[type='range'].turn-slider {
   }
 
   .wordmark .wm-by {
-    margin-left: 8px;
-    font-size: 12px;
+    --by: 11.5px;
+    margin-left: 6px;
+  }
+
+  .wordmark .wm-by b {
+    letter-spacing: 0.07em;
   }
 
   /* No gaps between the icons (their tap areas still touch edge to edge), and the row
@@ -6405,8 +6591,28 @@ input[type='range'].turn-slider {
 }
 
 @media (max-width: 359px) {
+  /* The words are as long for silver as for the others: the row under them stays where it is. */
+  .metals p {
+    font-size: 14.5px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1.35fr;
+    column-gap: 16px;
+  }
+
   .grid-section-title .help-choose {
     flex-basis: 100%;
+  }
+
+  .btn-ink.block,
+  .btn-ink.grow {
+    padding-inline: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .discover-shapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sort span {
@@ -6465,11 +6671,20 @@ input[type='range'].turn-slider {
 
 .announce :focus-visible {
   outline-color: var(--on-accent);
+  outline-offset: -4px;
+}
+
+/* Inside its own edges: the photo would cut the frame off, and the name lies close below. */
+.card-heart:focus-visible,
+.card-way:focus-visible {
+  outline-offset: -5px;
 }
 
 /* These take the focus only so that a screen reader starts reading there. */
 .contact-window:focus-visible,
 .quickview:focus-visible,
+.drawer:focus-visible,
+.search-panel:focus-visible,
 .finder:focus-visible,
 .sizer:focus-visible,
 .cf-sent:focus-visible {
@@ -6517,7 +6732,8 @@ input[type='range'].turn-slider {
 
   /* In line with the heart, which is taller here. */
   .card-tag {
-    top: 10px;
+    padding-top: 16px;
+    padding-bottom: 16px;
   }
 
   .card-ways {
