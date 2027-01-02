@@ -376,68 +376,62 @@ h3 {
   align-items: center;
 }
 
-/* The logo: the client's cat mark (in the site's ink, its orange eyes kept), then
-   MINIMALIST over "JEWELLERY — by DΛVE'S", two lines at every screen size.
-   DΛVE'S, the house the brand belongs to, is lettered as in his own logo (the one on his
-   Etsy shop), its A without the bar, in a deep terracotta dark enough to read on white. The
-   gold line sits between the two words, and the second line comes out as wide as the first,
-   so the logo stays one neat block. Outer columns keep the second line centred under the first. */
+/* The logo: the client's cat mark (in the site's ink, its orange eyes kept) beside two lines, on
+   every screen: MINIMALIST JEWELLERY, and under its middle "by DΛVE'S" (as asked for on
+   2 Jan 2027). Everything follows --size, the size of the name's letters, so the logo keeps its
+   shape and never touches what stands beside it: --sides is what the menu and the icons take,
+   --long the whole logo in letter sizes, --apart the space between the letters (it is in --long).
+   DΛVE'S, the house the brand belongs to, is lettered as in his own logo (the one on his Etsy
+   shop), its A without the bar, in a deep terracotta dark enough to read on white. */
 .wordmark {
+  --sides: 452px;
+  --long: 19.5;
+  --most: 21px;
+  --apart: 0.28em;
+  --size: min(var(--most), calc((100vw - var(--sides)) / var(--long)));
+  --by: max(11px, calc(var(--size) * 0.6));
   display: inline-grid;
-  grid-template-columns: auto 1fr auto auto 1fr;
-  align-items: baseline;
-  row-gap: 5px;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: center;
+  font-size: var(--size);
   line-height: 1;
+  white-space: nowrap;
 }
 
 .wordmark .wm-cat {
   grid-area: 1 / 1 / 3 / 2;
-  align-self: center;
   width: auto;
-  height: 46px;
-  margin-right: 14px;
+  height: 2.19em;
+  margin-right: 0.76em;
 }
 
+/* No space after the last letter of either line: the second stands exactly in the middle. */
 .wordmark .wm-main {
-  grid-area: 1 / 2 / 2 / -1;
-  justify-self: center;
-  font: 300 22px/1 var(--font);
-  letter-spacing: 0.36em;
-  padding-left: 0.36em; /* optically centre the tracked wordmark */
+  grid-area: 1 / 2;
+  align-self: end;
+  font: 300 1em/1 var(--font);
+  letter-spacing: var(--apart);
+  margin-right: calc(-1 * var(--apart));
   color: var(--ink);
 }
 
-.wordmark .wm-sub {
-  grid-area: 2 / 3;
+.wordmark .wm-by {
+  grid-area: 2 / 2;
+  align-self: start;
   display: flex;
   align-items: center;
-  gap: 8px; /* plus the letter spacing after the last letter */
-  font: 400 10.5px/1 var(--font);
-  letter-spacing: 0.32em;
-  color: var(--text-3);
-  text-transform: uppercase;
-}
-
-.wordmark .wm-sub::after {
-  content: '';
-  width: 14px;
-  height: 1px;
-  background: var(--amber);
-}
-
-.wordmark .wm-by {
-  --by: 12.5px;
-  grid-area: 2 / 4;
-  margin-left: 10px;
+  margin-top: 0.4em;
   font: 400 var(--by) / 1 var(--font);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  white-space: pre;
   color: var(--rust);
-  white-space: nowrap;
 }
 
 .wordmark .wm-by b {
   font-weight: 500;
   letter-spacing: 0.1em;
+  margin-right: -0.1em;
 }
 
 /* The A of DΛVE'S, drawn without its bar; in the page's text it stays an A. */
@@ -448,6 +442,25 @@ h3 {
 .wordmark .wm-by i::before {
   content: 'Λ';
   font: 500 var(--by) / 1 var(--font);
+}
+
+/* A short gold line on either side of it, where the name above is long (not on phones). */
+@media (min-width: 561px) {
+  .wordmark .wm-by::before,
+  .wordmark .wm-by::after {
+    content: '';
+    width: 1.8em;
+    height: 1px;
+    background: var(--amber);
+  }
+
+  .wordmark .wm-by::before {
+    margin-right: 0.85em;
+  }
+
+  .wordmark .wm-by::after {
+    margin-left: 0.85em;
+  }
 }
 
 .header-icons {
@@ -5750,9 +5763,10 @@ input[type='range'].turn-slider {
     gap: 0;
   }
 
+  /* From edge to edge of the page (100vw would count a Windows scrollbar in). */
   .turnit-stage {
     margin: 0 calc(-1 * var(--pad));
-    width: min(100vw, 600px, 100svh - 180px);
+    width: min(100% + 2 * var(--pad), 600px, 100svh - 180px);
   }
 
   .turnit-side {
@@ -6462,6 +6476,14 @@ input[type='range'].turn-slider {
   }
 }
 
+/* Tablets held upright: the name's letters closer together, and larger for it. */
+@media (max-width: 859px) {
+  .wordmark {
+    --long: 17.6;
+    --apart: 0.18em;
+  }
+}
+
 /* Phones and small tablets: the menu's three lines alone, a full 44px square, so the
    currency fits beside them and the logo stays in the middle of the row. */
 @media (max-width: 719px) {
@@ -6476,9 +6498,13 @@ input[type='range'].turn-slider {
     display: none;
   }
 
-  /* The account and the saved pieces are in the menu. */
+  /* The account and the saved pieces are in the menu, which leaves the logo more room. */
   .wide-only {
     display: none;
+  }
+
+  .wordmark {
+    --sides: 272px;
   }
 }
 
@@ -6680,34 +6706,21 @@ input[type='range'].turn-slider {
     max-width: 360px;
   }
 
+  /* Every pixel for the letters: they stand closer, and a little stronger to be read as well. */
+  .wordmark {
+    --sides: 187px;
+    --long: 15.2;
+    --most: 16px;
+    --apart: 0.06em;
+  }
+
   .wordmark .wm-cat {
-    height: 32px;
-    margin-right: 8px;
+    height: 2.3em;
+    margin-right: 0.5em;
   }
 
   .wordmark .wm-main {
-    font-size: 18px;
-    letter-spacing: 0.25em;
-    padding-left: 0.25em;
-  }
-
-  .wordmark .wm-sub {
-    gap: 5px;
-    font-size: 9.5px;
-    letter-spacing: 0.18em;
-  }
-
-  .wordmark .wm-sub::after {
-    width: 8px;
-  }
-
-  .wordmark .wm-by {
-    --by: 11.5px;
-    margin-left: 6px;
-  }
-
-  .wordmark .wm-by b {
-    letter-spacing: 0.07em;
+    font-weight: 400;
   }
 
   /* No gaps between the icons (their tap areas still touch edge to edge), and the row
@@ -6743,15 +6756,9 @@ input[type='range'].turn-slider {
   }
 }
 
-/* The narrowest phones (320px): the logo a touch smaller, the icon tap areas 40px wide,
-   and the banner a little tighter, so the top of the page fits and the page isn't shrunk
-   to fit it. */
-@media (max-width: 374px) {
-  .header-inner > .wordmark {
-    zoom: 0.94;
-  }
-}
-
+/* The narrowest phones (320px): the logo without the cat, so that the name can be read, the
+   icon tap areas 40px wide, and the banner a little tighter, so the top of the page fits and
+   the page isn't shrunk to fit it. */
 @media (max-width: 359px) {
   /* The words are as long for silver as for the others: the row under them stays where it is. */
   .metals p {
@@ -6781,8 +6788,14 @@ input[type='range'].turn-slider {
     display: none;
   }
 
-  .header-inner > .wordmark {
-    zoom: 0.84;
+  .wordmark {
+    --sides: 167px;
+    --long: 12.8;
+    --most: 13px;
+  }
+
+  .wordmark .wm-cat {
+    display: none;
   }
 
   .cur-btn {
@@ -6941,7 +6954,8 @@ input[type='range'].turn-slider {
   }
 
   .header-inner > .wordmark {
-    padding: 6px 0;
+    min-height: 44px;
+    align-content: center;
   }
 
   .text-link {

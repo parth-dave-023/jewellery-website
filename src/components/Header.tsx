@@ -143,8 +143,7 @@ export default function Header() {
           </div>
           <button className="wordmark" onClick={home} aria-label="Minimalist Jewellery by Dave’s — home">
             <img className="wm-cat" src={asset('/img/cat.png')} alt="" width={90} height={112} />
-            <span className="wm-main">MINIMALIST</span>
-            <span className="wm-sub">Jewellery</span>
+            <span className="wm-main">MINIMALIST JEWELLERY</span>
             <span className="wm-by">
               by <b>D<i>A</i>VE’S</b>
             </span>

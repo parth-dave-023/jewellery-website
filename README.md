@@ -108,8 +108,10 @@ press and what is chosen, amber for the finest lines. There are no cream or brow
 are set once, at the top of `src/styles/global.css`, with how well each can be read on white.
 
 The logo is the client's cat mark (thin warm-brown lines, terracotta eyes and nose)
-beside "MINIMALIST" over "JEWELLERY — by Dave’s", two lines on every screen size (styles
-under "The logo" in `src/styles/global.css`). "DΛVE’S" is lettered as on his Etsy shop, with an
+beside two lines, "MINIMALIST JEWELLERY" and under its middle "by Dave’s" (asked for on
+2 Jan 2027), on every screen size (styles under "The logo" in `src/styles/global.css`). It is one
+shape that grows and shrinks with the room between the menu and the icons; phones narrower
+than 360px leave the cat out. "DΛVE’S" is lettered as on his Etsy shop, with an
 A without its bar; for a screen reader it is "Dave’s". The whole site is in the logo's font,
 Montserrat, in its thin weights (SIL Open Font License, `public/fonts/OFL.txt`): one file,
 `public/fonts/mj-montserrat.woff2`, made with `tools/make-font.py`. The icon in browser tabs, in
