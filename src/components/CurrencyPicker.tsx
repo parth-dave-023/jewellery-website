@@ -7,8 +7,8 @@ import { ChevronIcon, PinIcon } from './Icons'
 
 /**
  * The currency beside the menu: a small button with the one on show, and under it the list
- * of countries. It starts with the country the visitor is in ("My location"); a country
- * they pick is kept for their next visits. How prices are converted: src/currency.ts.
+ * of countries. It always starts with the country the visitor is in ("My location"); one they
+ * pick holds until they reload or open the shop again. How prices are converted: src/currency.ts.
  *
  * The button is part of the pre-written header (see Header.tsx), where it stands without
  * its letters: which currency it is, only the app knows.

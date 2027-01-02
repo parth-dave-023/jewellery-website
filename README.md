@@ -45,8 +45,10 @@ and stock in Shopify.
 
 Prices are typed into Shopify in US dollars, and Shopify's checkout charges US dollars. The
 pages show them in the currency of the country the visitor is in; the small button beside
-"Menu" opens a list where they can pick another country, which their browser remembers. All of
-it is in `src/currency.ts`, the button and list in `src/components/CurrencyPicker.tsx`:
+"Menu" opens a list where they can pick another country. That holds while they go through the
+shop; after a reload, or when they open the shop again, it is their own country's currency once
+more, and they pick again if they want to (asked for on 2 Jan 2027). All of it is in
+`src/currency.ts`, the button and list in `src/components/CurrencyPicker.tsx`:
 
 - The country comes from Shopify, which works it out from the visitor's internet address and
   sends it with every page; no other service is asked. If it can't tell, prices stay in dollars.

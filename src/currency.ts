@@ -2,7 +2,8 @@
 //
 // Every price in Shopify is in the shop's currency (US dollars), and that is what checkout
 // charges. The pages show them in the currency of the country the visitor is in, at the
-// day's rate, or of the country they choose beside the menu (components/CurrencyPicker.tsx).
+// day's rate. To see another country's, they choose it beside the menu each time they come
+// (components/CurrencyPicker.tsx).
 //
 // Both come from Shopify, so nobody else learns anything about the visitor:
 // - the country: Shopify reads it from their internet address and sends it along with the
@@ -134,13 +135,40 @@ const askCountry = async (): Promise<string | undefined> => {
   }
 }
 
-/** The country they chose themselves, kept in this browser. */
-const CHOSEN_KEY = 'mj-country-v1'
+/**
+ * The country they chose themselves. It holds for this tab while they walk through the shop,
+ * whose pages of text load afresh, and no longer: after a reload, or when the shop is opened
+ * again, prices are back in the currency of where they are (as asked for on 2 Jan 2027).
+ */
+const CHOSEN_KEY = 'mj-country-v2'
 const readChosen = (): string | undefined => {
   try {
-    return known(localStorage.getItem(CHOSEN_KEY))
+    return known(sessionStorage.getItem(CHOSEN_KEY))
   } catch {
     return undefined
+  }
+}
+const keepChosen = (country?: string): void => {
+  try {
+    if (country) sessionStorage.setItem(CHOSEN_KEY, country)
+    else sessionStorage.removeItem(CHOSEN_KEY)
+    localStorage.removeItem('mj-country-v1') // kept for every visit, until 2 Jan 2027
+  } catch {
+    /* storage blocked: it holds until they leave the page */
+  }
+}
+
+/** Here by a link in the shop, or by Back; not by a reload, by the address, or in a closed tab opened again. */
+const walkedHere = (): boolean => {
+  try {
+    const [page] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+    // A tab opened again looks like Back, but no page of the shop was there just before. Browsers that
+    // can't tell count as opened again; they keep most pages for Back just as they were (see 'pageshow').
+    const { navigation } = window as { navigation?: { activation?: { from: unknown } } }
+    if (page.type === 'back_forward') return !!navigation?.activation?.from
+    return page.type === 'navigate' && document.referrer.startsWith(`${location.origin}/`)
+  } catch {
+    return false
   }
 }
 
@@ -188,7 +216,8 @@ export interface Money {
 }
 
 let here = countryOfPage()
-let chosen = readChosen()
+let chosen = walkedHere() ? readChosen() : undefined
+keepChosen(chosen)
 
 const placeOf = (country?: string): Place | undefined =>
   country ? { country, name: countryName(country), currency: CURRENCY_OF.get(country)! } : undefined
@@ -218,17 +247,17 @@ export function useMoney(): Money {
   return now
 }
 
-/** Show prices for this country from now on; without one, for wherever they are ("My location"). */
+/** Show prices for this country during this visit; without one, for wherever they are ("My location"). */
 export const chooseCountry = (country?: string): void => {
   chosen = country
-  try {
-    if (country) localStorage.setItem(CHOSEN_KEY, country)
-    else localStorage.removeItem(CHOSEN_KEY)
-  } catch {
-    /* storage blocked: it holds until they leave the page */
-  }
+  keepChosen(country)
   update()
 }
+
+// Back to a page the browser had kept just as it was: they may have chosen another country since.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) chooseCountry(readChosen())
+})
 
 const gotRates = getRates(ratesAsked).then(update)
 const gotCountry = here
